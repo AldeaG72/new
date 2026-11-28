@@ -116,7 +116,7 @@
     "waveSoldOut": "Sold out",
     "left": "{count, plural, one {# left} other {# left}}",
     "maxPerOrder": "Max {count} per order",
-    "friendsGoing": "{name}{rest, plural, =0 {} one { and # friend} other { and # friends}} going",
+    "friendsGoing": "{name}{rest, plural, =0 { is going} one { and # friend are going} other { and # friends are going}}",
     "share": "Share",
     "copied": "Link copied",
     "openMap": "Open in OpenStreetMap",
