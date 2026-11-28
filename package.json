@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/seed/generate.mjs && next build",
+    "build": "node scripts/seed/generate.mjs && node scripts/db/deploy-db.mjs && next build",
     "start": "next start",
     "lint": "eslint",
     "db:check": "node scripts/db/check-local.mjs"
