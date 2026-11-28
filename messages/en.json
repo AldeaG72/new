@@ -13,6 +13,41 @@
     "tickets": "Tickets",
     "profile": "Profile"
   },
+  "auth": {
+    "signedInAs": "Signed in as {name}",
+    "demoBadge": "Demo",
+    "signOut": "Sign out",
+    "organizerDashboard": "Organizer dashboard",
+    "errorRateLimited": "Too many demo logins from your network. Try again in a few minutes.",
+    "errorDemoUnavailable": "The demo account is being reset. Try again in a minute.",
+    "demoFanNote": "You get your own private copy of the demo fan: 12 friends, favourite genres and tickets already bought.",
+    "loading": "Signing you in…"
+  },
+  "welcome": {
+    "title": "Welcome back, {name}",
+    "tickets": "{count, plural, one {# ticket} other {# tickets}}",
+    "friends": "{count, plural, one {# friend} other {# friends}}",
+    "following": "{count} following",
+    "feedSoon": "Your personal feed lands here in the next step."
+  },
+  "organizer": {
+    "title": "Your events",
+    "subtitle": "{name} · demo organizer",
+    "colEvent": "Event",
+    "colDate": "Date",
+    "colStatus": "Status",
+    "colSold": "Sold",
+    "colRevenue": "Revenue",
+    "notOrganizer": "This area is for organizers.",
+    "signInPrompt": "Sign in as the demo organizer to see the dashboard.",
+    "status": {
+      "draft": "Draft",
+      "published": "Launch scheduled",
+      "on_sale": "On sale",
+      "sold_out": "Sold out",
+      "ended": "Ended"
+    }
+  },
   "landing": {
     "eyebrow": "Prototype · fictional data",
     "headline": "Fair tickets. Launches that don't crash.",

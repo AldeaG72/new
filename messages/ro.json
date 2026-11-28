@@ -13,6 +13,41 @@
     "tickets": "Bilete",
     "profile": "Profil"
   },
+  "auth": {
+    "signedInAs": "Conectat ca {name}",
+    "demoBadge": "Demo",
+    "signOut": "Ieși din cont",
+    "organizerDashboard": "Panoul organizatorului",
+    "errorRateLimited": "Prea multe logări demo din rețeaua ta. Încearcă din nou peste câteva minute.",
+    "errorDemoUnavailable": "Contul demo se resetează. Încearcă din nou peste un minut.",
+    "demoFanNote": "Primești propria copie a fanului demo: 12 prieteni, genuri favorite și bilete deja cumpărate.",
+    "loading": "Te conectăm…"
+  },
+  "welcome": {
+    "title": "Bine ai revenit, {name}",
+    "tickets": "{count, plural, one {# bilet} few {# bilete} other {# de bilete}}",
+    "friends": "{count, plural, one {# prieten} few {# prieteni} other {# de prieteni}}",
+    "following": "{count} urmăriți",
+    "feedSoon": "Feed-ul tău personalizat apare aici la pasul următor."
+  },
+  "organizer": {
+    "title": "Evenimentele tale",
+    "subtitle": "{name} · organizator demo",
+    "colEvent": "Eveniment",
+    "colDate": "Data",
+    "colStatus": "Stare",
+    "colSold": "Vândute",
+    "colRevenue": "Încasări",
+    "notOrganizer": "Zona asta e pentru organizatori.",
+    "signInPrompt": "Intră ca organizator demo ca să vezi panoul.",
+    "status": {
+      "draft": "Draft",
+      "published": "Lansare programată",
+      "on_sale": "În vânzare",
+      "sold_out": "Sold out",
+      "ended": "Încheiat"
+    }
+  },
   "landing": {
     "eyebrow": "Prototip · date fictive",
     "headline": "Bilete corecte. Lansări care nu cad.",

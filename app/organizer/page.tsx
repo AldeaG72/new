@@ -1,0 +1,108 @@
+import { getLocale, getTranslations } from "next-intl/server";
+import { DemoLoginButtons } from "@/components/demo-login-buttons";
+import { SiteHeader } from "@/components/site-header";
+import { formatEventDate, formatMoney, formatNumber } from "@/lib/format";
+import { createClient, getViewer } from "@/lib/supabase/server";
+import { cn } from "@/lib/utils";
+
+type EventRow = {
+  id: string;
+  title: string;
+  slug: string;
+  status: "draft" | "published" | "on_sale" | "sold_out" | "ended";
+  starts_at: string;
+  currency: string;
+  venues: { name: string; city: string } | null;
+  ticket_types: { price_cents: number; quantity_total: number; quantity_sold: number }[];
+};
+
+const STATUS_STYLE: Record<EventRow["status"], string> = {
+  draft: "bg-surface-2 text-muted",
+  published: "bg-warning/15 text-warning",
+  on_sale: "bg-accent/15 text-accent",
+  sold_out: "bg-danger/15 text-danger",
+  ended: "bg-surface-2 text-muted",
+};
+
+// D0: the organizer's event list. Everything is read as the signed-in organizer, so RLS
+// guarantees only their own events (including drafts) come back.
+export default async function OrganizerHome() {
+  const [t, locale, viewer] = await Promise.all([getTranslations("organizer"), getLocale(), getViewer()]);
+
+  if (!viewer || viewer.role !== "organizer") {
+    return (
+      <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col px-5 pb-10 pt-5 sm:px-8">
+        <SiteHeader viewer={viewer} />
+        <main className="flex flex-1 flex-col items-start justify-center gap-4 py-14">
+          <h1 className="font-display text-3xl font-bold">{t("notOrganizer")}</h1>
+          <p className="text-muted">{t("signInPrompt")}</p>
+          <DemoLoginButtons only="organizer" next="/organizer" />
+        </main>
+      </div>
+    );
+  }
+
+  const supabase = await createClient();
+  const { data: org } = await supabase.from("organizers").select("id, name").eq("owner_id", viewer.id).single();
+  const { data: events } = await supabase
+    .from("events")
+    .select("id, title, slug, status, starts_at, currency, venues(name, city), ticket_types(price_cents, quantity_total, quantity_sold)")
+    .eq("organizer_id", org?.id ?? "00000000-0000-0000-0000-000000000000")
+    .order("starts_at", { ascending: false })
+    .returns<EventRow[]>();
+
+  return (
+    <div className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col px-5 pb-10 pt-5 sm:px-8">
+      <SiteHeader viewer={viewer} />
+      <main className="py-10">
+        <h1 className="font-display text-3xl font-bold">{t("title")}</h1>
+        <p className="mt-1 text-muted">{t("subtitle", { name: org?.name ?? viewer.displayName })}</p>
+
+        <div className="mt-8 overflow-x-auto rounded-card border border-line">
+          <table className="w-full min-w-[640px] text-left text-sm">
+            <thead className="bg-surface text-xs uppercase tracking-wide text-muted">
+              <tr>
+                <th className="px-4 py-3 font-medium">{t("colEvent")}</th>
+                <th className="px-4 py-3 font-medium">{t("colDate")}</th>
+                <th className="px-4 py-3 font-medium">{t("colStatus")}</th>
+                <th className="px-4 py-3 text-right font-medium">{t("colSold")}</th>
+                <th className="px-4 py-3 text-right font-medium">{t("colRevenue")}</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {(events ?? []).map((e) => {
+                const sold = e.ticket_types.reduce((s, tt) => s + tt.quantity_sold, 0);
+                const total = e.ticket_types.reduce((s, tt) => s + tt.quantity_total, 0);
+                const revenue = e.ticket_types.reduce((s, tt) => s + tt.quantity_sold * tt.price_cents, 0);
+                const pct = total ? Math.round((sold / total) * 100) : 0;
+                return (
+                  <tr key={e.id} className="hover:bg-surface/60">
+                    <td className="px-4 py-4">
+                      <div className="font-semibold">{e.title}</div>
+                      <div className="text-xs text-muted">
+                        {e.venues?.name}, {e.venues?.city}
+                      </div>
+                    </td>
+                    <td className="px-4 py-4 whitespace-nowrap">{formatEventDate(e.starts_at, locale, e.venues?.city)}</td>
+                    <td className="px-4 py-4">
+                      <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", STATUS_STYLE[e.status])}>
+                        {t(`status.${e.status}`)}
+                      </span>
+                    </td>
+                    <td className="px-4 py-4 text-right tabular-nums">
+                      {formatNumber(sold, locale)} / {formatNumber(total, locale)}
+                      <div className="ml-auto mt-1.5 h-1.5 w-24 overflow-hidden rounded-full bg-surface-2">
+                        <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
+                      </div>
+                    </td>
+                    <td className="px-4 py-4 text-right tabular-nums">{formatMoney(revenue, e.currency, locale)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+      </main>
+    </div>
+  );
+}

@@ -51,6 +51,19 @@ console.log("seed #1:", JSON.stringify(await seed()));
 console.log("seed #2 (reset is repeatable):", JSON.stringify(await seed()));
 
 const one = async (sql, params) => (await db.query(sql, params)).rows;
+
+// Per-visitor demo fan copy (0004)
+await db.exec(`set role service_role;`);
+const visitor = (await db.query(`select public.create_demo_fan('visitor-password-1234567') as id`)).rows[0].id;
+await db.exec(`reset role;`);
+console.log("visitor copy:", JSON.stringify(await one(`
+  select (select email from auth.users where id = $1) email,
+         (select count(*)::int from public.tickets where owner_id = $1) tickets,
+         (select count(*)::int from public.friendships where user_id = $1) friends,
+         (select count(*)::int from public.follows where user_id = $1) follows,
+         (select city from public.profiles where id = $1) city`, [visitor])));
+console.log("seed after visitor removes visitors:", JSON.stringify(await seed()),
+  JSON.stringify(await one(`select count(*)::int n from auth.users where email like '%@visitors.pulse.test'`)));
 const checks = {
   "events by status": await one(`select status, count(*)::int n from public.events group by 1 order by 1`),
   "upcoming public": await one(`select count(*)::int n from public.events where status in ('on_sale','published','sold_out') and starts_at > now()`),

@@ -139,7 +139,8 @@ begin
   perform setseed(0.2026);
 
   -- ───────── Wipe previous demo data ─────────
-  delete from auth.users where email like '%@seed.pulse.test' or email like '%@demo.pulse.test';
+  delete from auth.users
+   where email like '%@seed.pulse.test' or email like '%@demo.pulse.test' or email like '%@visitors.pulse.test';
   delete from public.organizers where id = any (array[${orgIds.map(q).join(",")}]::uuid[]);
   delete from public.events where is_sandbox;
   delete from public.artists where id = any (array[${Object.values(artistIds).map(q).join(",")}]::uuid[]);
