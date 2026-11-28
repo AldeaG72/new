@@ -1,0 +1,53 @@
+import { cn } from "@/lib/utils";
+
+// Generated avatars (gradient + initials) — no real photos of people anywhere in the prototype.
+const GRADIENTS = [
+  "from-[#c6ff3d] to-[#3dd6ff]",
+  "from-[#ff7a59] to-[#ffcf3d]",
+  "from-[#a78bfa] to-[#f472b6]",
+  "from-[#34d399] to-[#3b82f6]",
+  "from-[#f59e0b] to-[#ef4444]",
+  "from-[#22d3ee] to-[#a3e635]",
+];
+
+function hash(s: string) {
+  let h = 0;
+  for (const c of s) h = (h * 31 + c.charCodeAt(0)) | 0;
+  return Math.abs(h);
+}
+
+export function initialsOf(name: string) {
+  return name
+    .replace(/\(.*?\)/g, "")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() ?? "")
+    .join("");
+}
+
+export function Avatar({ name, size = 32, className }: { name: string; size?: number; className?: string }) {
+  return (
+    <span
+      aria-hidden
+      style={{ width: size, height: size, fontSize: size * 0.38 }}
+      className={cn(
+        "grid shrink-0 place-items-center rounded-full bg-gradient-to-br font-bold text-[#0a0a0b] ring-2 ring-bg",
+        GRADIENTS[hash(name) % GRADIENTS.length],
+        className,
+      )}
+    >
+      {initialsOf(name)}
+    </span>
+  );
+}
+
+export function AvatarStack({ names, max = 3, size = 28 }: { names: string[]; max?: number; size?: number }) {
+  return (
+    <span className="flex -space-x-2">
+      {names.slice(0, max).map((n) => (
+        <Avatar key={n} name={n} size={size} />
+      ))}
+    </span>
+  );
+}

@@ -61,5 +61,75 @@
     "pillarAiText": "Descrii evenimentul într-o propoziție, verifici, publici.",
     "pillarScale": "Construit pentru ziua lansării",
     "pillarScaleText": "Rezervări atomice, coadă virtuală, simulare live cu 100.000 de oameni."
+  },
+  "feed": {
+    "forYou": "Pentru tine",
+    "popular": "Populare acum",
+    "inYourCity": "În {city}",
+    "friendsGoing": "Prietenii tăi merg",
+    "sellingFast": "Se vând repede",
+    "launchingSoon": "Lansări în curând",
+    "all": "Toate",
+    "anyCity": "Orice oraș",
+    "when": {
+      "all": "Orice dată",
+      "week": "Săptămâna asta",
+      "month": "Luna asta",
+      "later": "Mai târziu"
+    },
+    "results": "{count, plural, =0 {Niciun eveniment găsit} one {# eveniment} few {# evenimente} other {# de evenimente}}",
+    "clear": "Șterge filtrele",
+    "filters": "Filtre",
+    "from": "de la {price}",
+    "seeAll": "Vezi tot",
+    "empty": "Încă nu sunt evenimente aici."
+  },
+  "badge": {
+    "sold_out": "Sold out",
+    "last_tickets": "Ultimele bilete",
+    "launch": "Lansare în {time}",
+    "past": "Încheiat"
+  },
+  "genres": {
+    "techno": "Techno",
+    "rock": "Rock",
+    "hip-hop": "Hip-hop",
+    "indie": "Indie",
+    "jazz": "Jazz",
+    "pop": "Pop"
+  },
+  "event": {
+    "lineup": "Line-up",
+    "about": "Despre",
+    "venue": "Locația",
+    "tickets": "Bilete",
+    "organizer": "Organizat de",
+    "quantity": "Cantitate",
+    "buy": "Cumpără",
+    "joinQueue": "Intră în coadă",
+    "waitlist": "Intră pe lista de așteptare",
+    "notify": "Anunță-mă",
+    "launchIn": "Lansarea începe în",
+    "past": "Evenimentul s-a încheiat",
+    "waveActive": "În vânzare",
+    "waveLocked": "Se deschide când se termină valul curent",
+    "waveSoldOut": "Epuizat",
+    "left": "{count, plural, one {a mai rămas #} few {au mai rămas #} other {au mai rămas #}}",
+    "maxPerOrder": "Maximum {count} pe comandă",
+    "friendsGoing": "{name}{rest, plural, =0 { merge} one { și încă # prieten merg} few { și încă # prieteni merg} other { și încă # de prieteni merg}}",
+    "share": "Distribuie",
+    "copied": "Link copiat",
+    "openMap": "Deschide în OpenStreetMap",
+    "total": "Total",
+    "selectTicket": "Alege tipul de bilet",
+    "notifySet": "Te anunțăm",
+    "back": "Înapoi"
+  },
+  "pages": {
+    "ticketsSoon": "Biletele tale cu QR live apar la pasul 7.",
+    "profileSoon": "Profilul apare odată cu partea socială.",
+    "checkoutSoon": "Checkout-ul securizat, cu rezervare de 8 minute, apare la pasul 6.",
+    "waitlistSoon": "Lista de așteptare apare la pasul 12.",
+    "back": "Înapoi la feed"
   }
 }

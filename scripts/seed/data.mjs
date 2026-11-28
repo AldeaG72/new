@@ -3,6 +3,16 @@
 
 export const GENRES = ["techno", "rock", "hip-hop", "indie", "jazz", "pop"];
 
+// Cover photos available in public/covers (see SOURCES.md), rotated per genre.
+export const COVERS = {
+  techno: [1, 2, 3, 4],
+  rock: [1, 2, 3, 4],
+  "hip-hop": [2, 3, 4],
+  indie: [1, 2, 3, 4],
+  jazz: [1, 2, 4],
+  pop: [1, 2, 3, 4],
+};
+
 export const CITIES = {
   "Cluj-Napoca": { country: "RO", lat: 46.7712, lng: 23.6236, currency: "RON" },
   "București": { country: "RO", lat: 44.4268, lng: 26.1025, currency: "RON" },

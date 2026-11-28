@@ -61,5 +61,75 @@
     "pillarAiText": "Describe your event in one sentence, review, publish.",
     "pillarScale": "Built for launch day",
     "pillarScaleText": "Atomic reservations, virtual queue, live simulation of 100,000 people."
+  },
+  "feed": {
+    "forYou": "For you",
+    "popular": "Popular now",
+    "inYourCity": "In {city}",
+    "friendsGoing": "Your friends are going",
+    "sellingFast": "Selling fast",
+    "launchingSoon": "Launching soon",
+    "all": "All",
+    "anyCity": "Any city",
+    "when": {
+      "all": "Any date",
+      "week": "This week",
+      "month": "This month",
+      "later": "Later"
+    },
+    "results": "{count, plural, =0 {No events match} one {# event} other {# events}}",
+    "clear": "Clear filters",
+    "filters": "Filters",
+    "from": "from {price}",
+    "seeAll": "See all",
+    "empty": "No events here yet."
+  },
+  "badge": {
+    "sold_out": "Sold out",
+    "last_tickets": "Last tickets",
+    "launch": "Launch in {time}",
+    "past": "Ended"
+  },
+  "genres": {
+    "techno": "Techno",
+    "rock": "Rock",
+    "hip-hop": "Hip-hop",
+    "indie": "Indie",
+    "jazz": "Jazz",
+    "pop": "Pop"
+  },
+  "event": {
+    "lineup": "Line-up",
+    "about": "About",
+    "venue": "Venue",
+    "tickets": "Tickets",
+    "organizer": "Organized by",
+    "quantity": "Quantity",
+    "buy": "Buy",
+    "joinQueue": "Join the queue",
+    "waitlist": "Join the waitlist",
+    "notify": "Notify me",
+    "launchIn": "Launch in",
+    "past": "This event has ended",
+    "waveActive": "On sale",
+    "waveLocked": "Opens when the current wave sells out",
+    "waveSoldOut": "Sold out",
+    "left": "{count, plural, one {# left} other {# left}}",
+    "maxPerOrder": "Max {count} per order",
+    "friendsGoing": "{name}{rest, plural, =0 {} one { and # friend} other { and # friends}} going",
+    "share": "Share",
+    "copied": "Link copied",
+    "openMap": "Open in OpenStreetMap",
+    "total": "Total",
+    "selectTicket": "Choose a ticket type",
+    "notifySet": "We will remind you",
+    "back": "Back"
+  },
+  "pages": {
+    "ticketsSoon": "Your tickets with live QR codes arrive in step 7.",
+    "profileSoon": "Your profile arrives with the social features.",
+    "checkoutSoon": "Secure checkout with an 8-minute reservation arrives in step 6.",
+    "waitlistSoon": "The waitlist arrives in step 12.",
+    "back": "Back to the feed"
   }
 }

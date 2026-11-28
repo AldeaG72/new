@@ -212,8 +212,9 @@ for (const ev of D.EVENTS) {
   const [venueName, city, capacity] = D.VENUES[ev.venue];
   const currency = D.CITIES[city].currency;
   const genre = ev.genres[0];
-  coverCounter[genre] = (coverCounter[genre] ?? 0) % 4 + 1;
-  const cover = `/covers/${genre}-${coverCounter[genre]}.jpg`;
+  coverCounter[genre] = (coverCounter[genre] ?? -1) + 1;
+  const covers = D.COVERS[genre];
+  const cover = `/covers/${genre}-${covers[coverCounter[genre] % covers.length]}.jpg`;
 
   const artists = ev.artists ?? (() => {
     const pool = D.ARTISTS.filter(([, g]) => g.includes(genre)).map(([n]) => n);

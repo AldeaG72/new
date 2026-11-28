@@ -1,0 +1,26 @@
+﻿# Cover photos
+
+Free-license photos from Unsplash (https://unsplash.com/license), downloaded 2026-11-28 at 1600x900.
+
+- techno-1.jpg â€” https://unsplash.com/photos/ (image id photo-1535276811207-1bcae679870e)
+- techno-2.jpg â€” https://unsplash.com/photos/ (image id photo-1666682115302-a767a7b585f8)
+- techno-3.jpg â€” https://unsplash.com/photos/ (image id photo-1620021372003-b8da5fa30ad6)
+- techno-4.jpg â€” https://unsplash.com/photos/ (image id photo-1549873836-765d3157c324)
+- rock-1.jpg â€” https://unsplash.com/photos/ (image id photo-1524368535928-5b5e00ddc76b)
+- rock-2.jpg â€” https://unsplash.com/photos/ (image id photo-1600779547877-be592ef5aad3)
+- rock-3.jpg â€” https://unsplash.com/photos/ (image id photo-1499364615650-ec38552f4f34)
+- rock-4.jpg â€” https://unsplash.com/photos/ (image id photo-1546708770-589dab7b22c7)
+- hip-hop-2.jpg â€” https://unsplash.com/photos/ (image id photo-1533174072545-7a4b6ad7a6c3)
+- hip-hop-3.jpg â€” https://unsplash.com/photos/ (image id photo-1450044804117-534ccd6e6a3a)
+- hip-hop-4.jpg â€” https://unsplash.com/photos/ (image id photo-1508973379184-7517410fb0bc)
+- indie-1.jpg â€” https://unsplash.com/photos/ (image id photo-1510915361894-db8b60106cb1)
+- indie-2.jpg â€” https://unsplash.com/photos/ (image id photo-1471478331149-c72f17e33c73)
+- indie-3.jpg â€” https://unsplash.com/photos/ (image id photo-1501962679900-bea61483313b)
+- indie-4.jpg â€” https://unsplash.com/photos/ (image id photo-1504960868016-9a59a5172321)
+- jazz-1.jpg â€” https://unsplash.com/photos/ (image id photo-1415201364774-f6f0bb35f28f)
+- jazz-2.jpg â€” https://unsplash.com/photos/ (image id photo-1725830071503-d705ef4a0975)
+- jazz-4.jpg â€” https://unsplash.com/photos/ (image id photo-1698151923964-22149b074f8e)
+- pop-1.jpg â€” https://unsplash.com/photos/ (image id photo-1514525253161-7a46d19cd819)
+- pop-2.jpg â€” https://unsplash.com/photos/ (image id photo-1492684223066-81342ee5ff30)
+- pop-3.jpg â€” https://unsplash.com/photos/ (image id photo-1549342902-be005322599a)
+- pop-4.jpg â€” https://unsplash.com/photos/ (image id photo-1561907484-2cfeddf02318)

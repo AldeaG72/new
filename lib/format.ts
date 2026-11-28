@@ -37,6 +37,15 @@ export function formatEventDate(iso: string, locale: string, city?: string | nul
   }).format(new Date(iso));
 }
 
+/** Compact relative label for cards: "45 min", "2 h", "3 d". */
+export function shortUntil(iso: string, now = Date.now()) {
+  const mins = Math.max(1, Math.round((new Date(iso).getTime() - now) / 60000));
+  if (mins < 60) return `${mins} min`;
+  const hours = Math.round(mins / 60);
+  if (hours < 48) return `${hours} h`;
+  return `${Math.round(hours / 24)} d`;
+}
+
 export function formatNumber(n: number, locale: string) {
   return new Intl.NumberFormat(intlLocale(locale)).format(n);
 }

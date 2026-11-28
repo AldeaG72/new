@@ -1,104 +1,210 @@
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
-import { CircleAlert, Gauge, LayoutDashboard, ShieldCheck, Sparkles } from "lucide-react";
+import { getLocale, getTranslations } from "next-intl/server";
+import { CircleAlert } from "lucide-react";
+import { BottomNav } from "@/components/bottom-nav";
 import { DemoLoginButtons } from "@/components/demo-login-buttons";
+import { EventCard } from "@/components/event-card";
 import { SiteHeader } from "@/components/site-header";
-import { createClient, getViewer, type Viewer } from "@/lib/supabase/server";
+import { getPublicEvents, phase, totals, type PublicEvent } from "@/lib/events";
+import { getViewer } from "@/lib/supabase/server";
+import { getViewerContext, recommendationScore, type ViewerContext } from "@/lib/viewer-context";
+import { cn } from "@/lib/utils";
 
-// Landing + demo entry. The personal feed replaces the welcome card in step 4.
-export default async function Home({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
-  const [t, ta, viewer, { error }] = await Promise.all([
-    getTranslations("landing"),
-    getTranslations("auth"),
+const GENRES = ["techno", "rock", "hip-hop", "indie", "jazz", "pop"] as const;
+const CITIES = ["Cluj-Napoca", "București", "Berlin", "Amsterdam", "Barcelona", "Lisboa", "Budapest", "Praha", "Wien", "Warszawa"];
+const WHEN = ["all", "week", "month", "later"] as const;
+
+type Search = { error?: string; genre?: string; city?: string; when?: string };
+
+// A1 — the feed. Event data comes from a 60-second cache; only personal signals
+// (genres, city, friends, follows) are read per request, through RLS.
+export default async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
+  const [t, locale, viewer, params, all] = await Promise.all([
+    getTranslations(),
+    getLocale(),
     getViewer(),
     searchParams,
+    getPublicEvents(),
   ]);
 
-  const pillars = [
-    { icon: ShieldCheck, title: t("pillarFans"), text: t("pillarFansText") },
-    { icon: Sparkles, title: t("pillarAi"), text: t("pillarAiText") },
-    { icon: Gauge, title: t("pillarScale"), text: t("pillarScaleText") },
-  ];
+  const now = Date.now();
+  const upcoming = all.filter((e) => phase(e, now) !== "past");
+  const ctx = await getViewerContext(viewer, upcoming.map((e) => e.id));
+  const friendsOf = (e: PublicEvent) => ctx?.friendsGoing.get(e.id) ?? [];
+
+  const genre = GENRES.find((g) => g === params.genre);
+  const city = CITIES.find((c) => c === params.city);
+  const when = WHEN.find((w) => w === params.when) ?? "all";
+  const filtering = Boolean(genre || city || when !== "all");
+
+  const filtered = upcoming.filter((e) => {
+    if (genre && !e.genres.includes(genre)) return false;
+    if (city && e.venues?.city !== city) return false;
+    const days = (new Date(e.starts_at).getTime() - now) / 86_400_000;
+    if (when === "week" && days > 7) return false;
+    if (when === "month" && days > 31) return false;
+    if (when === "later" && days <= 31) return false;
+    return true;
+  });
+
+  const sections = filtering ? [] : buildSections(upcoming, ctx, t);
+
+  const href = (patch: Partial<Search>) => {
+    const next = { genre, city, when: when === "all" ? undefined : when, ...patch };
+    const qs = new URLSearchParams(Object.entries(next).filter(([, v]) => v) as [string, string][]).toString();
+    return qs ? `/?${qs}#filters` : "/#filters";
+  };
 
   return (
-    <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col px-5 pb-10 pt-5 sm:px-8">
+    <div className="mx-auto w-full max-w-6xl px-5 pb-28 pt-5 sm:px-8 md:pb-12">
       <SiteHeader viewer={viewer} />
 
-      <main className="flex flex-1 flex-col justify-center py-14">
-        {error && (
-          <p role="alert" className="mb-6 flex items-start gap-2 rounded-card border border-warning/40 bg-warning/10 p-4 text-sm">
-            <CircleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
-            {error === "rate_limited" ? ta("errorRateLimited") : ta("errorDemoUnavailable")}
-          </p>
-        )}
-
-        <p className="mb-4 inline-flex w-fit rounded-full border border-line px-3 py-1 text-xs font-medium text-muted">
-          {t("eyebrow")}
+      {params.error && (
+        <p role="alert" className="mt-6 flex items-start gap-2 rounded-card border border-warning/40 bg-warning/10 p-4 text-sm">
+          <CircleAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden />
+          {params.error === "rate_limited" ? t("auth.errorRateLimited") : t("auth.errorDemoUnavailable")}
         </p>
-        <h1 className="font-display text-4xl font-bold leading-[1.05] tracking-tight text-balance sm:text-6xl">
-          {t("headline")}
-        </h1>
-        <p className="mt-5 max-w-2xl text-base text-muted text-pretty sm:text-lg">{t("sub")}</p>
+      )}
 
-        <div className="mt-8">
-          {viewer ? <SignedIn viewer={viewer} /> : (
-            <>
-              <DemoLoginButtons />
-              <p className="mt-3 max-w-xl text-sm text-muted">{ta("demoFanNote")}</p>
-            </>
-          )}
-        </div>
+      {!viewer && (
+        <section className="py-10 sm:py-14">
+          <p className="mb-3 inline-flex rounded-full border border-line px-3 py-1 text-xs font-medium text-muted">
+            {t("landing.eyebrow")}
+          </p>
+          <h1 className="max-w-3xl font-display text-4xl font-bold leading-[1.05] tracking-tight text-balance sm:text-6xl">
+            {t("landing.headline")}
+          </h1>
+          <p className="mt-4 max-w-2xl text-muted text-pretty sm:text-lg">{t("landing.sub")}</p>
+          <div className="mt-7">
+            <DemoLoginButtons />
+            <p className="mt-3 max-w-xl text-sm text-muted">{t("auth.demoFanNote")}</p>
+          </div>
+        </section>
+      )}
 
-        <ul className="mt-14 grid gap-3 sm:grid-cols-3">
-          {pillars.map(({ icon: Icon, title, text }) => (
-            <li key={title} className="rounded-card border border-line bg-surface p-5">
-              <Icon className="mb-3 size-6 text-accent" aria-hidden />
-              <h2 className="font-display text-lg font-semibold">{title}</h2>
-              <p className="mt-1 text-sm text-muted">{text}</p>
-            </li>
+      {/* Filters */}
+      <nav id="filters" aria-label={t("feed.filters")} className={cn("scroll-mt-4 space-y-2", viewer ? "pt-8" : "")}>
+        <ChipRow>
+          <Chip href={href({ genre: undefined })} active={!genre}>{t("feed.all")}</Chip>
+          {GENRES.map((g) => (
+            <Chip key={g} href={href({ genre: genre === g ? undefined : g })} active={genre === g}>
+              {t(`genres.${g}`)}
+            </Chip>
           ))}
-        </ul>
-      </main>
+        </ChipRow>
+        <ChipRow>
+          <Chip href={href({ city: undefined })} active={!city}>{t("feed.anyCity")}</Chip>
+          {CITIES.map((c) => (
+            <Chip key={c} href={href({ city: city === c ? undefined : c })} active={city === c}>
+              {c}
+            </Chip>
+          ))}
+        </ChipRow>
+        <ChipRow>
+          {WHEN.map((w) => (
+            <Chip key={w} href={href({ when: w === "all" ? undefined : w })} active={when === w}>
+              {t(`feed.when.${w}`)}
+            </Chip>
+          ))}
+        </ChipRow>
+      </nav>
+
+      {filtering ? (
+        <section className="pt-8">
+          <div className="mb-4 flex items-baseline justify-between">
+            <h2 className="font-display text-2xl font-bold">{t("feed.results", { count: filtered.length })}</h2>
+            <Link href="/#filters" className="text-sm font-medium text-accent hover:underline">
+              {t("feed.clear")}
+            </Link>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {filtered.map((e) => (
+              <EventCard key={e.id} event={e} friends={friendsOf(e)} />
+            ))}
+          </div>
+        </section>
+      ) : (
+        sections.map((s, i) => (
+          <section key={s.title} className="pt-10">
+            <h2 className="mb-4 font-display text-2xl font-bold">{s.title}</h2>
+            {s.events.length ? (
+              <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:px-8 [scrollbar-width:thin]">
+                {s.events.map((e, j) => (
+                  <div key={e.id} className="w-[78vw] max-w-80 shrink-0 snap-start sm:w-72">
+                    <EventCard event={e} friends={friendsOf(e)} priority={i === 0 && j < 2} />
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-sm text-muted">{t("feed.empty")}</p>
+            )}
+          </section>
+        ))
+      )}
+
+      <p className="pt-12 text-center text-xs text-muted" lang={locale}>
+        {t("landing.eyebrow")}
+      </p>
+      <BottomNav />
     </div>
   );
 }
 
-async function SignedIn({ viewer }: { viewer: Viewer }) {
-  const [t, ta] = await Promise.all([getTranslations("welcome"), getTranslations("auth")]);
+function buildSections(
+  upcoming: PublicEvent[],
+  ctx: ViewerContext | null,
+  t: Awaited<ReturnType<typeof getTranslations>>,
+) {
+  const onSale = upcoming.filter((e) => phase(e) === "on_sale");
+  const sections: { title: string; events: PublicEvent[] }[] = [];
 
-  if (viewer.role === "organizer") {
-    return (
-      <Link
-        href="/organizer"
-        className="inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-6 font-semibold text-accent-fg hover:brightness-95"
-      >
-        <LayoutDashboard className="size-5" aria-hidden />
-        {ta("organizerDashboard")}
-      </Link>
-    );
+  if (ctx) {
+    const scored = upcoming
+      .map((e) => ({ e, score: recommendationScore(e, ctx) }))
+      .filter((x) => x.score > 0)
+      .sort((a, b) => b.score - a.score || a.e.starts_at.localeCompare(b.e.starts_at));
+    sections.push({ title: t("feed.forYou"), events: scored.slice(0, 10).map((x) => x.e) });
+    if (ctx.city) {
+      sections.push({ title: t("feed.inYourCity", { city: ctx.city }), events: upcoming.filter((e) => e.venues?.city === ctx.city) });
+    }
+    const withFriends = upcoming.filter((e) => (ctx.friendsGoing.get(e.id)?.length ?? 0) > 0);
+    if (withFriends.length) sections.push({ title: t("feed.friendsGoing"), events: withFriends });
+  } else {
+    sections.push({
+      title: t("feed.popular"),
+      events: [...onSale].sort((a, b) => totals(b).pct - totals(a).pct).slice(0, 10),
+    });
   }
 
-  // Counts come through RLS as the signed-in fan: proof the session and policies work.
-  const supabase = await createClient();
-  const [tickets, friends, follows] = await Promise.all([
-    supabase.from("tickets").select("id", { count: "exact", head: true }).eq("owner_id", viewer.id),
-    supabase.from("friendships").select("friend_id", { count: "exact", head: true }).eq("user_id", viewer.id),
-    supabase.from("follows").select("target_id", { count: "exact", head: true }).eq("user_id", viewer.id),
-  ]);
+  sections.push({
+    title: t("feed.sellingFast"),
+    events: onSale.filter((e) => totals(e).pct > 0.7).sort((a, b) => totals(b).pct - totals(a).pct),
+  });
+  sections.push({
+    title: t("feed.launchingSoon"),
+    events: upcoming.filter((e) => phase(e) === "before_launch"),
+  });
+  return sections;
+}
 
+function ChipRow({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-card border border-line bg-surface p-5">
-      <h2 className="font-display text-xl font-semibold">{t("title", { name: viewer.displayName })}</h2>
-      <ul className="mt-3 flex flex-wrap gap-2 text-sm">
-        {[t("tickets", { count: tickets.count ?? 0 }), t("friends", { count: friends.count ?? 0 }), t("following", { count: follows.count ?? 0 })].map(
-          (label) => (
-            <li key={label} className="rounded-full bg-surface-2 px-3 py-1.5 font-medium">
-              {label}
-            </li>
-          ),
-        )}
-      </ul>
-      <p className="mt-3 text-sm text-muted">{t("feedSoon")}</p>
-    </div>
+    <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:px-8 [scrollbar-width:none]">{children}</div>
+  );
+}
+
+function Chip({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
+  return (
+    <Link
+      href={href}
+      scroll={false}
+      aria-current={active ? "true" : undefined}
+      className={cn(
+        "inline-flex min-h-10 shrink-0 items-center rounded-full border px-4 text-sm font-medium whitespace-nowrap transition",
+        active ? "border-fg bg-fg text-bg" : "border-line text-muted hover:border-fg/40 hover:text-fg",
+      )}
+    >
+      {children}
+    </Link>
   );
 }
