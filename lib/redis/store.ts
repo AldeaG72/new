@@ -42,6 +42,10 @@ export class RedisReservationStore implements ReservationStore {
     return Object.fromEntries(ids.map((t, i) => [t, Number(values[i] ?? 0)]));
   }
 
+  async initHeld(eventId: string, userId: string, alreadyOwned: number) {
+    if (alreadyOwned > 0) await this.redis.set(keys.held(eventId, userId), alreadyOwned, { nx: true, ex: 172800 });
+  }
+
   async reserve(req: ReserveRequest): Promise<ReserveResult> {
     const [ok, reason, extra] = await this.scripts.reserve.exec(
       [keys.held(req.eventId, req.userId), keys.res(req.reservationId), keys.expiry(req.eventId), ...req.lines.map((l) => keys.stock(req.eventId, l.ticketTypeId))],

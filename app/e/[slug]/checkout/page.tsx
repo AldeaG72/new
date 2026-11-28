@@ -1,5 +1,56 @@
-import { ComingSoon } from "@/components/coming-soon";
+import { notFound } from "next/navigation";
+import { getLocale, getTranslations } from "next-intl/server";
+import { CheckoutClient } from "@/components/checkout-client";
+import { DemoLoginButtons } from "@/components/demo-login-buttons";
+import { SiteHeader } from "@/components/site-header";
+import { getPublicEvent } from "@/lib/events";
+import { formatEventDate } from "@/lib/format";
+import { getViewer } from "@/lib/supabase/server";
 
-export default function Page() {
-  return <ComingSoon messageKey="checkoutSoon" />;
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ type?: string; qty?: string }> };
+
+// A4 — checkout. The reservation is made on entry; prices shown here are informative only,
+// the server recomputes every amount from the database.
+export default async function CheckoutPage({ params, searchParams }: Props) {
+  const [{ slug }, sp, t, locale, viewer] = await Promise.all([params, searchParams, getTranslations("checkout"), getLocale(), getViewer()]);
+  const event = await getPublicEvent(slug);
+  if (!event) notFound();
+
+  const type = event.ticket_types.find((x) => x.id === sp.type) ?? null;
+  const qty = Math.min(event.max_per_order, Math.max(1, Number(sp.qty) || 1));
+  const here = `/e/${slug}/checkout?type=${sp.type ?? ""}&qty=${qty}`;
+
+  return (
+    <div className="mx-auto flex min-h-dvh w-full max-w-3xl flex-col px-5 pb-16 pt-5 sm:px-8">
+      <SiteHeader viewer={viewer} />
+      <p role="note" className="mt-5 rounded-card border border-accent/40 bg-accent/10 p-3 text-sm font-medium">
+        {t("demoBanner")}
+      </p>
+      <header className="mt-6">
+        <h1 className="font-display text-3xl font-bold">{t("title")}</h1>
+        <p className="mt-1 text-muted">
+          {event.title} · {formatEventDate(event.starts_at, locale, event.venues?.city)} · {event.venues?.city}
+        </p>
+      </header>
+
+      {!viewer ? (
+        <section className="mt-8 space-y-4">
+          <p>{t("signIn")}</p>
+          <DemoLoginButtons only="fan" next={here} />
+        </section>
+      ) : !type ? (
+        notFound()
+      ) : (
+        <CheckoutClient
+          eventId={event.id}
+          slug={event.slug}
+          ticket={{ id: type.id, name: type.name, price_cents: type.price_cents, currency: type.currency }}
+          qty={qty}
+          upsells={event.upsells.map((u) => ({ id: u.id, name: locale === "ro" && u.name_ro ? u.name_ro : u.name, price_cents: u.price_cents }))}
+          currency={event.currency}
+          publishableKey={process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ""}
+        />
+      )}
+    </div>
+  );
 }

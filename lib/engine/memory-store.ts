@@ -22,6 +22,11 @@ export class MemoryReservationStore implements ReservationStore {
     return Object.fromEntries(ids.map((t) => [t, this.stock.get(this.sk(eventId, t)) ?? 0]));
   }
 
+  async initHeld(eventId: string, userId: string, alreadyOwned: number) {
+    const k = `${eventId}:${userId}`;
+    if (!this.held.has(k) && alreadyOwned > 0) this.held.set(k, alreadyOwned);
+  }
+
   async reserve(req: ReserveRequest): Promise<ReserveResult> {
     return this.reserveSync(req);
   }

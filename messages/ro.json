@@ -131,5 +131,47 @@
     "checkoutSoon": "Checkout-ul securizat, cu rezervare de 8 minute, apare la pasul 6.",
     "waitlistSoon": "Lista de așteptare apare la pasul 12.",
     "back": "Înapoi la feed"
+  },
+  "checkout": {
+    "title": "Checkout",
+    "demoBanner": "Mod demo: folosește cardul 4242 4242 4242 4242, orice dată viitoare, orice CVC. Ca să vezi o plată refuzată: 4000 0000 0000 0002.",
+    "reserving": "Îți rezervăm biletele…",
+    "heldFor": "Bilete rezervate încă",
+    "expiredTitle": "Rezervarea a expirat",
+    "expiredText": "Biletele s-au întors la vânzare. Poți încerca din nou.",
+    "tryAgain": "Încearcă din nou",
+    "summary": "Rezumatul comenzii",
+    "extras": "Adaugă extra",
+    "total": "Total",
+    "continue": "Continuă spre plată",
+    "pay": "Plătește {amount}",
+    "paying": "Se procesează plata…",
+    "change": "Schimbă extra",
+    "processing": "Plata a fost primită. Îți emitem biletele…",
+    "doneTitle": "Mergi la eveniment!",
+    "doneText": "{count, plural, one {Biletul tău e gata.} few {Cele # bilete sunt gata.} other {Cele # de bilete sunt gata.}}",
+    "viewTickets": "Vezi biletele mele",
+    "refunded": "Plata a ajuns după ce biletele s-au epuizat, așa că a fost rambursată automat.",
+    "signIn": "Intră în cont ca să cumperi bilete",
+    "errors": {
+      "sold_out": "Ne pare rău, tipul ăsta de bilet tocmai s-a epuizat.",
+      "limit": "Ai deja numărul maxim de bilete pentru acest eveniment.",
+      "not_on_sale": "Biletele pentru acest eveniment nu sunt în vânzare acum.",
+      "rate_limited": "Prea multe încercări. Așteaptă un minut și încearcă din nou.",
+      "payments_not_configured": "Plățile nu sunt configurate încă.",
+      "reservation_expired": "Rezervarea a expirat.",
+      "generic": "Ceva n-a mers. Încearcă din nou."
+    },
+    "perTicket": "{qty} × {price}",
+    "secure": "Plățile sunt procesate de Stripe în mod test. Nu se mișcă bani reali."
+  },
+  "tickets": {
+    "title": "Biletele mele",
+    "upcoming": "Urmează",
+    "past": "Ai fost aici",
+    "empty": "Încă nu ai bilete. Caută ceva bun în feed.",
+    "ticketNo": "Biletul #{n}",
+    "qrSoon": "Codul QR live apare la pasul 7",
+    "signIn": "Intră în cont ca să-ți vezi biletele"
   }
 }

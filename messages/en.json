@@ -131,5 +131,47 @@
     "checkoutSoon": "Secure checkout with an 8-minute reservation arrives in step 6.",
     "waitlistSoon": "The waitlist arrives in step 12.",
     "back": "Back to the feed"
+  },
+  "checkout": {
+    "title": "Checkout",
+    "demoBanner": "Demo mode: use card 4242 4242 4242 4242, any future date, any CVC. To see a declined payment: 4000 0000 0000 0002.",
+    "reserving": "Reserving your tickets…",
+    "heldFor": "Tickets held for",
+    "expiredTitle": "Your reservation expired",
+    "expiredText": "The tickets went back on sale. You can try again.",
+    "tryAgain": "Try again",
+    "summary": "Order summary",
+    "extras": "Add extras",
+    "total": "Total",
+    "continue": "Continue to payment",
+    "pay": "Pay {amount}",
+    "paying": "Processing payment…",
+    "change": "Change extras",
+    "processing": "Payment received. Issuing your tickets…",
+    "doneTitle": "You are going!",
+    "doneText": "{count, plural, one {Your ticket is ready.} other {Your # tickets are ready.}}",
+    "viewTickets": "View my tickets",
+    "refunded": "The payment arrived after the tickets sold out, so it was refunded automatically.",
+    "signIn": "Sign in to buy tickets",
+    "errors": {
+      "sold_out": "Sorry, that ticket type just sold out.",
+      "limit": "You already hold the maximum number of tickets for this event.",
+      "not_on_sale": "Tickets for this event are not on sale right now.",
+      "rate_limited": "Too many attempts. Wait a minute and try again.",
+      "payments_not_configured": "Payments are not configured yet.",
+      "reservation_expired": "Your reservation expired.",
+      "generic": "Something went wrong. Please try again."
+    },
+    "perTicket": "{qty} × {price}",
+    "secure": "Payments are processed by Stripe in test mode. No real money moves."
+  },
+  "tickets": {
+    "title": "My tickets",
+    "upcoming": "Upcoming",
+    "past": "You were here",
+    "empty": "No tickets yet. Find something good in the feed.",
+    "ticketNo": "Ticket #{n}",
+    "qrSoon": "Live QR code arrives in step 7",
+    "signIn": "Sign in to see your tickets"
   }
 }

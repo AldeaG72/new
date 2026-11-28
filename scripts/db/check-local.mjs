@@ -62,6 +62,20 @@ console.log("visitor copy:", JSON.stringify(await one(`
          (select count(*)::int from public.friendships where user_id = $1) friends,
          (select count(*)::int from public.follows where user_id = $1) follows,
          (select city from public.profiles where id = $1) city`, [visitor])));
+// Orders (0005): prices from DB, idempotent creation, webhook-safe issuing.
+await db.exec(`set role service_role;`);
+const tt = (await db.query(`select tt.id, tt.event_id, tt.price_cents from public.ticket_types tt join public.events e on e.id = tt.event_id where e.slug = 'subsol-sessions-raze-mc' and tt.name = 'Wave 2'`)).rows[0];
+const up = (await db.query(`select id, price_cents from public.upsells where event_id = $1 limit 1`, [tt.event_id])).rows[0];
+const items = JSON.stringify([{ ticket_type_id: tt.id, qty: 2 }, { upsell_id: up.id, qty: 1 }]);
+const o1 = (await db.query(`select public.create_pending_order($1, $2, 'res-x', 'idem-1', $3::jsonb) r`, [visitor, tt.event_id, items])).rows[0].r;
+const o2 = (await db.query(`select public.create_pending_order($1, $2, 'res-x', 'idem-1', $3::jsonb) r`, [visitor, tt.event_id, items])).rows[0].r;
+const issued = [];
+for (let i = 0; i < 3; i++) issued.push((await db.query(`select public.issue_order($1) r`, [o1.order_id])).rows[0].r);
+await db.exec(`reset role;`);
+const tcount = (await db.query(`select count(*)::int n from public.tickets where order_id = $1`, [o1.order_id])).rows[0].n;
+console.log("order total from DB prices:", o1.total_cents === tt.price_cents * 2 + up.price_cents, "| same idempotency key → same order:", o1.order_id === o2.order_id && o2.existing);
+console.log("webhook x3 → tickets issued once:", JSON.stringify(issued.map((x) => x.already_paid)), "tickets =", tcount);
+
 console.log("seed after visitor removes visitors:", JSON.stringify(await seed()),
   JSON.stringify(await one(`select count(*)::int n from auth.users where email like '%@visitors.pulse.test'`)));
 const checks = {

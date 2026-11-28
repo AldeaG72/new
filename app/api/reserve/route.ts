@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { ownedLiveReservation, ownedTicketCount } from "@/lib/checkout";
 import { buyableTypes } from "@/lib/engine/waves";
 import { reserveTickets } from "@/lib/engine/reservations";
 import { getPublicEvents, phase } from "@/lib/events";
@@ -35,6 +36,9 @@ export async function POST(request: Request) {
   // Step 8 adds: when the queue is active, a valid queue access token is required here.
 
   const types = await liveTicketTypes(event);
+  // Tickets already bought count toward the per-person limit (Postgres → Redis, once).
+  await reservationStore.initHeld(event.id, viewer.id, await ownedTicketCount(viewer.id, event.id));
+
   const result = await reserveTickets(reservationStore, {
     eventId: event.id,
     userId: viewer.id,
@@ -50,4 +54,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: result.reason, ...result }, { status });
   }
   return NextResponse.json(result);
+}
+
+/** GET /api/reserve?id=… — the caller's own reservation, if it is still alive. */
+export async function GET(request: Request) {
+  const viewer = await getViewer();
+  if (!viewer) return NextResponse.json({ error: "sign_in_required" }, { status: 401 });
+  const id = new URL(request.url).searchParams.get("id") ?? "";
+  if (!z.string().uuid().safeParse(id).success) return NextResponse.json({ error: "invalid_id" }, { status: 400 });
+  const r = await ownedLiveReservation(id, viewer.id);
+  return r ? NextResponse.json(r) : NextResponse.json({ error: "expired" }, { status: 404 });
 }

@@ -1,0 +1,342 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
+import { loadStripe, type Stripe as StripeJs } from "@stripe/stripe-js";
+import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
+import { motion } from "framer-motion";
+import { CircleAlert, Loader2, PartyPopper, Timer } from "lucide-react";
+import { formatMoney } from "@/lib/format";
+import { cn } from "@/lib/utils";
+
+type Props = {
+  eventId: string;
+  slug: string;
+  ticket: { id: string; name: string; price_cents: number; currency: string };
+  qty: number;
+  upsells: { id: string; name: string; price_cents: number }[];
+  currency: string;
+  publishableKey: string;
+};
+
+type Phase =
+  | { kind: "reserving" }
+  | { kind: "held" }
+  | { kind: "payment"; orderId: string; clientSecret: string; totalCents: number }
+  | { kind: "processing"; orderId: string }
+  | { kind: "done"; tickets: number }
+  | { kind: "refunded" }
+  | { kind: "expired" }
+  | { kind: "error"; code: string };
+
+const stripePromises = new Map<string, Promise<StripeJs | null>>();
+const getStripe = (key: string) => {
+  if (!stripePromises.has(key)) stripePromises.set(key, loadStripe(key));
+  return stripePromises.get(key)!;
+};
+
+async function api<T>(url: string, init?: RequestInit): Promise<{ ok: boolean; status: number; data: T & { error?: string } }> {
+  const res = await fetch(url, { ...init, headers: { "content-type": "application/json", ...(init?.headers ?? {}) } });
+  return { ok: res.ok, status: res.status, data: await res.json().catch(() => ({})) };
+}
+
+export function CheckoutClient({ eventId, slug, ticket, qty, upsells, currency, publishableKey }: Props) {
+  const t = useTranslations("checkout");
+  const locale = useLocale();
+  const [phase, setPhase] = useState<Phase>({ kind: "reserving" });
+  const [reservation, setReservation] = useState<{ id: string; expiresAt: number } | null>(null);
+  const [extras, setExtras] = useState<Record<string, boolean>>({});
+  const [now, setNow] = useState(() => Date.now());
+  const started = useRef(false);
+  const storageKey = `pulse:res:${eventId}:${ticket.id}:${qty}`;
+
+  // 1) Reserve on entry (or resume the reservation from a refresh).
+  const reserve = useCallback(async () => {
+    setPhase({ kind: "reserving" });
+    const saved = sessionStorage.getItem(storageKey);
+    if (saved) {
+      const r = await api<{ expiresAt: number; status: string }>(`/api/reserve?id=${saved}`);
+      if (r.ok && r.data.status === "held") {
+        setReservation({ id: saved, expiresAt: r.data.expiresAt });
+        setPhase({ kind: "held" });
+        return;
+      }
+      sessionStorage.removeItem(storageKey);
+    }
+    const r = await api<{ reservationId: string; expiresAt: number; reason?: string }>("/api/reserve", {
+      method: "POST",
+      body: JSON.stringify({ eventId, lines: [{ ticketTypeId: ticket.id, qty }] }),
+    });
+    if (!r.ok) {
+      setPhase({ kind: "error", code: r.data.reason ?? r.data.error ?? "generic" });
+      return;
+    }
+    sessionStorage.setItem(storageKey, r.data.reservationId);
+    setReservation({ id: r.data.reservationId, expiresAt: r.data.expiresAt });
+    setPhase({ kind: "held" });
+  }, [eventId, qty, storageKey, ticket.id]);
+
+  useEffect(() => {
+    if (started.current) return;
+    started.current = true;
+    void reserve();
+  }, [reserve]);
+
+  // 2) Visible 8-minute timer; on expiry release stock and expire the order.
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), 500);
+    return () => clearInterval(id);
+  }, []);
+  const remainingMs = reservation ? reservation.expiresAt - now : 0;
+  const active = phase.kind === "held" || phase.kind === "payment";
+  useEffect(() => {
+    if (!reservation || !active || remainingMs > 0) return;
+    sessionStorage.removeItem(storageKey);
+    void api("/api/checkout/cancel", {
+      method: "POST",
+      body: JSON.stringify({ reservationId: reservation.id, orderId: phase.kind === "payment" ? phase.orderId : undefined }),
+    });
+    setPhase({ kind: "expired" });
+  }, [active, phase, remainingMs, reservation, storageKey]);
+
+  const chosen = upsells.filter((u) => extras[u.id]);
+  const estimate = ticket.price_cents * qty + chosen.reduce((s, u) => s + u.price_cents, 0);
+
+  // 3) Create the order + PaymentIntent (one Idempotency-Key per attempt).
+  async function toPayment() {
+    if (!reservation) return;
+    const r = await api<{ orderId: string; clientSecret: string; totalCents: number; error?: string }>("/api/checkout", {
+      method: "POST",
+      headers: { "idempotency-key": crypto.randomUUID() },
+      body: JSON.stringify({ reservationId: reservation.id, upsells: chosen.map((u) => ({ upsellId: u.id, qty: 1 })) }),
+    });
+    if (!r.ok) {
+      setPhase(r.data.error === "reservation_expired" ? { kind: "expired" } : { kind: "error", code: r.data.error ?? "generic" });
+      return;
+    }
+    setPhase({ kind: "payment", orderId: r.data.orderId, clientSecret: r.data.clientSecret, totalCents: r.data.totalCents });
+  }
+
+  // 5) After Stripe confirms in the browser, wait for the webhook to issue the tickets.
+  useEffect(() => {
+    if (phase.kind !== "processing") return;
+    const id = setInterval(async () => {
+      const r = await api<{ status: string; tickets: number }>(`/api/orders/${phase.orderId}`);
+      if (r.data.status === "paid" && r.data.tickets > 0) {
+        sessionStorage.removeItem(storageKey);
+        setPhase({ kind: "done", tickets: r.data.tickets });
+      } else if (r.data.status === "refunded") setPhase({ kind: "refunded" });
+    }, 1500);
+    return () => clearInterval(id);
+  }, [phase, storageKey]);
+
+  const mmss = useMemo(() => {
+    const s = Math.max(0, Math.ceil(remainingMs / 1000));
+    return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+  }, [remainingMs]);
+
+  if (phase.kind === "reserving")
+    return (
+      <p className="mt-10 flex items-center gap-2 text-muted">
+        <Loader2 className="size-5 animate-spin" aria-hidden /> {t("reserving")}
+      </p>
+    );
+
+  if (phase.kind === "error")
+    return (
+      <div role="alert" className="mt-8 space-y-4 rounded-card border border-danger/40 bg-danger/10 p-5">
+        <p className="flex items-start gap-2">
+          <CircleAlert className="mt-0.5 size-5 shrink-0 text-danger" aria-hidden />
+          {t.has(`errors.${phase.code}`) ? t(`errors.${phase.code}`) : t("errors.generic")}
+        </p>
+        <Link href={`/e/${slug}`} className="inline-block text-sm font-medium text-accent hover:underline">
+          ← {slug}
+        </Link>
+      </div>
+    );
+
+  if (phase.kind === "expired")
+    return (
+      <div role="alert" className="mt-8 space-y-3 rounded-card border border-warning/40 bg-warning/10 p-5">
+        <h2 className="font-display text-xl font-bold">{t("expiredTitle")}</h2>
+        <p className="text-muted">{t("expiredText")}</p>
+        <button type="button" onClick={() => void reserve()} className="min-h-12 rounded-full bg-accent px-6 font-semibold text-accent-fg">
+          {t("tryAgain")}
+        </button>
+      </div>
+    );
+
+  if (phase.kind === "done")
+    return (
+      <motion.div
+        initial={{ opacity: 0, scale: 0.96, y: 12 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ type: "spring", stiffness: 220, damping: 20 }}
+        className="mt-8 space-y-4 rounded-card border border-accent/40 bg-accent/10 p-6 text-center"
+      >
+        <PartyPopper className="mx-auto size-10 text-accent" aria-hidden />
+        <h2 className="font-display text-3xl font-bold">{t("doneTitle")}</h2>
+        <p>{t("doneText", { count: phase.tickets })}</p>
+        <Link href="/tickets" className="inline-flex min-h-12 items-center rounded-full bg-accent px-6 font-semibold text-accent-fg">
+          {t("viewTickets")}
+        </Link>
+      </motion.div>
+    );
+
+  if (phase.kind === "refunded")
+    return <p role="alert" className="mt-8 rounded-card border border-warning/40 bg-warning/10 p-5">{t("refunded")}</p>;
+
+  if (phase.kind === "processing")
+    return (
+      <p className="mt-10 flex items-center gap-2" aria-live="polite">
+        <Loader2 className="size-5 animate-spin text-accent" aria-hidden /> {t("processing")}
+      </p>
+    );
+
+  const lowTime = remainingMs < 60_000;
+  return (
+    <div className="mt-6 space-y-6">
+      <p
+        aria-live="polite"
+        className={cn(
+          "sticky top-3 z-10 flex items-center justify-between rounded-full border px-5 py-3 font-semibold backdrop-blur",
+          lowTime ? "border-danger/50 bg-danger/15" : "border-line bg-surface/90",
+        )}
+      >
+        <span className="flex items-center gap-2">
+          <Timer className="size-5" aria-hidden /> {t("heldFor")}
+        </span>
+        <span className={cn("font-display text-xl tabular-nums", lowTime ? "text-danger" : "text-accent")}>{mmss}</span>
+      </p>
+
+      <section className="rounded-card border border-line bg-surface p-5">
+        <h2 className="mb-3 font-display text-lg font-bold">{t("summary")}</h2>
+        <div className="flex justify-between">
+          <span>
+            {ticket.name} · {t("perTicket", { qty, price: formatMoney(ticket.price_cents, ticket.currency, locale) })}
+          </span>
+          <span className="tabular-nums">{formatMoney(ticket.price_cents * qty, currency, locale)}</span>
+        </div>
+        {upsells.length > 0 && (
+          <fieldset className="mt-4 space-y-2" disabled={phase.kind === "payment"}>
+            <legend className="mb-2 text-sm font-medium text-muted">{t("extras")}</legend>
+            {upsells.map((u) => (
+              <label key={u.id} className="flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-xl border border-line px-3">
+                <span className="flex items-center gap-3">
+                  <input
+                    type="checkbox"
+                    className="size-5 accent-[var(--color-accent)]"
+                    checked={!!extras[u.id]}
+                    onChange={(e) => setExtras((x) => ({ ...x, [u.id]: e.target.checked }))}
+                  />
+                  {u.name}
+                </span>
+                <span className="text-sm tabular-nums text-muted">+{formatMoney(u.price_cents, currency, locale)}</span>
+              </label>
+            ))}
+          </fieldset>
+        )}
+        <div className="mt-4 flex justify-between border-t border-line pt-4 font-display text-xl font-bold">
+          <span>{t("total")}</span>
+          <span className="tabular-nums">{formatMoney(phase.kind === "payment" ? phase.totalCents : estimate, currency, locale)}</span>
+        </div>
+      </section>
+
+      {phase.kind === "held" && (
+        <button
+          type="button"
+          onClick={() => void toPayment()}
+          className="flex min-h-14 w-full items-center justify-center rounded-full bg-accent px-6 font-semibold text-accent-fg hover:brightness-95"
+        >
+          {t("continue")}
+        </button>
+      )}
+
+      {phase.kind === "payment" && reservation && (
+        <>
+          <Elements
+            stripe={getStripe(publishableKey)}
+            options={{
+              clientSecret: phase.clientSecret,
+              locale: locale === "ro" ? "ro" : "en",
+              appearance: {
+                theme: "night",
+                variables: { colorPrimary: "#c6ff3d", colorBackground: "#141416", borderRadius: "12px", fontFamily: "Inter, system-ui, sans-serif" },
+              },
+            }}
+          >
+            <PayForm
+              reservationId={reservation.id}
+              amount={formatMoney(phase.totalCents, currency, locale)}
+              onPaid={() => setPhase({ kind: "processing", orderId: phase.orderId })}
+              onExtended={(expiresAt) => setReservation({ id: reservation.id, expiresAt })}
+            />
+          </Elements>
+          <button type="button" onClick={() => setPhase({ kind: "held" })} className="text-sm font-medium text-muted hover:text-fg">
+            {t("change")}
+          </button>
+        </>
+      )}
+      <p className="text-center text-xs text-muted">{t("secure")}</p>
+    </div>
+  );
+}
+
+function PayForm({
+  reservationId,
+  amount,
+  onPaid,
+  onExtended,
+}: {
+  reservationId: string;
+  amount: string;
+  onPaid: () => void;
+  onExtended: (expiresAt: number) => void;
+}) {
+  const t = useTranslations("checkout");
+  const stripe = useStripe();
+  const elements = useElements();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function pay(e: React.FormEvent) {
+    e.preventDefault();
+    if (!stripe || !elements) return;
+    setBusy(true);
+    setError(null);
+    // One +2 minute extension so the payment can't expire halfway (spec B2).
+    const ext = await api<{ expiresAt: number }>("/api/reserve/extend", { method: "POST", body: JSON.stringify({ reservationId }) });
+    if (ext.ok) onExtended(ext.data.expiresAt);
+    const { error: stripeError } = await stripe.confirmPayment({ elements, redirect: "if_required" });
+    if (stripeError) {
+      // Declined (e.g. 4000 0000 0000 0002): the reservation stays valid, try another card.
+      setError(stripeError.message ?? t("errors.generic"));
+      setBusy(false);
+      return;
+    }
+    onPaid();
+  }
+
+  return (
+    <form onSubmit={pay} className="space-y-4">
+      <div className="rounded-card border border-line bg-surface p-4">
+        <PaymentElement options={{ layout: "tabs" }} />
+      </div>
+      {error && (
+        <p role="alert" className="flex items-start gap-2 rounded-card border border-danger/40 bg-danger/10 p-3 text-sm">
+          <CircleAlert className="mt-0.5 size-4 shrink-0 text-danger" aria-hidden />
+          {error}
+        </p>
+      )}
+      <button
+        type="submit"
+        disabled={!stripe || busy}
+        className="flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 font-semibold text-accent-fg disabled:opacity-70"
+      >
+        {busy && <Loader2 className="size-5 animate-spin" aria-hidden />}
+        {busy ? t("paying") : t("pay", { amount })}
+      </button>
+    </form>
+  );
+}

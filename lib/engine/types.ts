@@ -41,6 +41,8 @@ export interface ReservationStore {
   /** Sets stock for ticket types that have no stock yet (SET NX). Returns current stock. */
   initStock(eventId: string, stock: Record<string, number>): Promise<Record<string, number>>;
   getStock(eventId: string, ticketTypeIds: string[]): Promise<Record<string, number>>;
+  /** Seeds the per-person counter with tickets already bought (SET NX). */
+  initHeld(eventId: string, userId: string, alreadyOwned: number): Promise<void>;
   /** All-or-nothing: checks the per-person limit and every line's stock, then decrements. */
   reserve(req: ReserveRequest): Promise<ReserveResult>;
   /** Puts stock back unless paid. Idempotent. Returns tickets released. */

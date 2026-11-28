@@ -36,6 +36,7 @@ export type PublicEvent = {
   venues: { name: string; city: string; country: string; lat: number; lng: number; address: string | null; capacity: number } | null;
   event_artists: { billing_order: number; artists: { id: string; name: string; genres: string[] } | null }[];
   ticket_types: TicketType[];
+  upsells: { id: string; kind: string; name: string; name_ro: string | null; price_cents: number }[];
 };
 
 const SELECT = `id, slug, title, description, description_ro, genres, starts_at, ends_at, cover_image_url, status,
@@ -43,7 +44,8 @@ const SELECT = `id, slug, title, description, description_ro, genres, starts_at,
   organizers(name, slug, verified),
   venues(name, city, country, lat, lng, address, capacity),
   event_artists(billing_order, artists(id, name, genres)),
-  ticket_types(id, name, description, price_cents, currency, quantity_total, quantity_sold, wave, sort_order)`;
+  ticket_types(id, name, description, price_cents, currency, quantity_total, quantity_sold, wave, sort_order),
+  upsells(id, kind, name, name_ro, price_cents)`;
 
 /**
  * Every public event, read anonymously (RLS: published / on_sale / sold_out / ended) and
@@ -61,7 +63,7 @@ export const getPublicEvents = unstable_cache(
       event_artists: [...e.event_artists].sort((a, b) => a.billing_order - b.billing_order),
     }));
   },
-  ["public-events-v1"],
+  ["public-events-v2"],
   { revalidate: 60, tags: ["events"] },
 );
 
