@@ -9,6 +9,10 @@ const withNextIntl = createNextIntlPlugin("./i18n/request.ts");
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // The migration runner reads the SQL files at request time.
+  outputFileTracingIncludes: {
+    "/api/admin/db": ["./supabase/migrations/*.sql"],
+  },
 };
 
 export default withNextIntl(nextConfig);
