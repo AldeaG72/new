@@ -5,7 +5,7 @@
 // Preview and local builds skip it, so they can never touch the production database.
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { connect, demoSeeded, migrate, resetDemo, verify } from "../../lib/db/ops.mjs";
+import { connect, demoSeeded, migrate, purgeLaunchState, resetDemo, verify } from "../../lib/db/ops.mjs";
 
 const env = process.env.VERCEL_ENV;
 if (env !== "production") {
@@ -21,6 +21,7 @@ try {
   const seedChanged = [...m.applied, ...m.reapplied].some((f) => f.includes("seed"));
   if (seedChanged || !(await demoSeeded(sql))) {
     console.log("[db] seed", JSON.stringify(await resetDemo(sql)));
+    console.log("[db] redis launch state purged:", await purgeLaunchState());
   } else {
     console.log("[db] seed unchanged, demo present");
   }
