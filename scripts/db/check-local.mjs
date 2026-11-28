@@ -1,0 +1,107 @@
+// Runs all migrations + seed_demo() against an in-memory Postgres (PGlite) with a minimal
+// stand-in for Supabase's auth schema, then checks the data and the RLS rules.
+//   node scripts/db/check-local.mjs
+import { readFileSync, readdirSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { PGlite } from "@electric-sql/pglite";
+import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "../..");
+const db = new PGlite({ extensions: { pgcrypto } });
+
+await db.exec(`
+  create schema auth;
+  create schema extensions;
+  create extension pgcrypto schema extensions;
+  create role anon nologin;
+  create role authenticated nologin;
+  create role service_role nologin bypassrls;
+  grant usage on schema public, auth, extensions to anon, authenticated, service_role;
+  alter default privileges in schema public grant all on tables to anon, authenticated, service_role;
+  alter default privileges in schema public grant all on functions to anon, authenticated, service_role;
+  create table auth.users (
+    instance_id uuid, id uuid primary key, aud text, role text, email text, encrypted_password text,
+    email_confirmed_at timestamptz, raw_app_meta_data jsonb, raw_user_meta_data jsonb,
+    created_at timestamptz, updated_at timestamptz, confirmation_token text, email_change text,
+    email_change_token_new text, recovery_token text);
+  create table auth.identities (
+    id uuid primary key default gen_random_uuid(), provider_id text not null,
+    user_id uuid not null references auth.users on delete cascade, identity_data jsonb, provider text,
+    last_sign_in_at timestamptz, created_at timestamptz, updated_at timestamptz);
+  create function auth.uid() returns uuid language sql stable
+    as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+  grant execute on function auth.uid() to anon, authenticated;
+  create publication supabase_realtime;
+`);
+
+const migDir = path.join(root, "supabase/migrations");
+for (const f of readdirSync(migDir).filter((f) => f.endsWith(".sql")).sort()) {
+  try {
+    await db.exec(readFileSync(path.join(migDir, f), "utf8"));
+    console.log(`✓ ${f}`);
+  } catch (e) {
+    console.error(`✗ ${f}: ${e.message}`);
+    process.exit(1);
+  }
+}
+
+const seed = async () => (await db.query(`select public.seed_demo('fan-pass-123', 'org-pass-123') as r`)).rows[0].r;
+console.log("seed #1:", JSON.stringify(await seed()));
+console.log("seed #2 (reset is repeatable):", JSON.stringify(await seed()));
+
+const one = async (sql, params) => (await db.query(sql, params)).rows;
+const checks = {
+  "events by status": await one(`select status, count(*)::int n from public.events group by 1 order by 1`),
+  "upcoming public": await one(`select count(*)::int n from public.events where status in ('on_sale','published','sold_out') and starts_at > now()`),
+  "past": await one(`select count(*)::int n from public.events where status = 'ended'`),
+  "oversold types": await one(`select count(*)::int n from public.ticket_types where quantity_sold > quantity_total`),
+  "history event types": await one(`select tt.name, tt.quantity_sold, tt.quantity_total from public.ticket_types tt join public.events e on e.id = tt.event_id where e.slug = 'cluj-electric-weekender' order by sort_order`),
+  "history tickets = orders items": await one(`select (select count(*) from public.tickets t join public.ticket_types tt on tt.id=t.ticket_type_id join public.events e on e.id=tt.event_id where e.slug='cluj-electric-weekender')::int tickets, (select sum(quantity) from public.order_items oi join public.orders o on o.id=oi.order_id join public.events e on e.id=o.event_id where e.slug='cluj-electric-weekender')::int items`),
+  "orders per day (history)": await one(`select (paid_at at time zone 'utc')::date d, count(*)::int orders from public.orders o join public.events e on e.id=o.event_id where e.slug='cluj-electric-weekender' and o.idempotency_key is null group by 1 order by 1`),
+  "demo launch onsale": await one(`select slug, onsale_at > now() as future, onsale_at - now() < interval '61 minutes' as within_hour from public.events where is_demo_launch`),
+  "demo password works": await one(`select (encrypted_password = extensions.crypt('fan-pass-123', encrypted_password)) ok from auth.users where email='fan@demo.pulse.test'`),
+};
+for (const [k, v] of Object.entries(checks)) console.log(`\n${k}:`, JSON.stringify(v));
+
+// ── RLS as the demo fan ──
+const FAN = "d0000000-0000-4000-8000-00000000fa01";
+const ORG = "d0000000-0000-4000-8000-00000000c001";
+async function as(role, sub, sql) {
+  await db.exec(`set role ${role}; select set_config('request.jwt.claim.sub', '${sub ?? ""}', false);`);
+  try {
+    return (await db.query(sql)).rows;
+  } finally {
+    await db.exec(`reset role;`);
+  }
+}
+const rls = {
+  "anon sees drafts?": await as("anon", null, `select count(*)::int n from public.events where status='draft'`),
+  "anon sees public events": await as("anon", null, `select count(*)::int n from public.events`),
+  "anon sees orders": await as("anon", null, `select count(*)::int n from public.orders`),
+  "fan sees own orders only": await as("authenticated", FAN, `select count(*)::int n, count(*) filter (where user_id <> '${FAN}')::int foreign_rows from public.orders`),
+  "fan sees own tickets only": await as("authenticated", FAN, `select count(*)::int n from public.tickets`),
+  "fan friends_going": await as("authenticated", FAN, `select count(distinct event_id)::int events, count(*)::int rows from public.friends_going(array(select id from public.events))`),
+  "organizer sees own draft": await as("authenticated", ORG, `select count(*)::int n from public.events where status='draft'`),
+  "organizer sees orders of own events only": await as("authenticated", ORG, `select count(distinct event_id)::int events, count(*)::int orders from public.orders`),
+};
+for (const [k, v] of Object.entries(rls)) console.log(`${k}:`, JSON.stringify(v));
+
+// Writes that must be refused from the browser roles
+async function mustFail(label, role, sub, sql) {
+  try {
+    await as(role, sub, sql);
+    console.log(`✗ ${label}: was ALLOWED`);
+  } catch (e) {
+    console.log(`✓ ${label}: refused (${e.message.split("\n")[0]})`);
+  }
+}
+await mustFail("fan inserts an order", "authenticated", FAN, `insert into public.orders (user_id, event_id, total_cents) select '${FAN}', id, 1 from public.events limit 1`);
+await mustFail("organizer edits quantity_sold", "authenticated", ORG, `update public.ticket_types set quantity_sold = 0 where true returning id`);
+await mustFail("fan makes self organizer", "authenticated", FAN, `update public.profiles set role = 'organizer' where id = '${FAN}'`);
+await mustFail("anon calls seed_demo", "anon", null, `select public.seed_demo('aaaaaaaa','bbbbbbbb')`);
+
+const fanEdits = await as("authenticated", FAN, `update public.ticket_types set price_cents = 1 where true returning id`).catch(() => []);
+console.log(`fan price edit affected rows: ${fanEdits.length} (expected 0)`);
+const orgOther = await as("authenticated", ORG, `update public.events set title = 'hacked' where slug = 'bassline-theory' returning id`).catch(() => []);
+console.log(`organizer edits another organizer's event: ${orgOther.length} rows (expected 0)`);
