@@ -1,0 +1,30 @@
+{
+  "meta": {
+    "title": "Pulse — bilete corecte",
+    "description": "Descoperă evenimente, cumpără bilete corect și lansează vânzări care nu cad."
+  },
+  "common": {
+    "language": "Limbă",
+    "soon": "În curând"
+  },
+  "nav": {
+    "home": "Acasă",
+    "search": "Caută",
+    "tickets": "Bilete",
+    "profile": "Profil"
+  },
+  "landing": {
+    "eyebrow": "Prototip · date fictive",
+    "headline": "Bilete corecte. Lansări care nu cad.",
+    "sub": "Ce funcționează azi pentru festivaluri mari devine o platformă pentru orice organizator: AI-ul face munca organizatorului, fanii au o experiență corectă, iar lansările mari nu cad.",
+    "demoFan": "Intră ca fan demo",
+    "demoOrganizer": "Intră ca organizator demo",
+    "controlRoom": "Deschide camera de control",
+    "pillarFans": "Corect pentru fani",
+    "pillarFansText": "Ordine aleatorie în coadă, revânzare la prețul plătit, QR care nu poate fi revândut ca screenshot.",
+    "pillarAi": "AI pentru organizatori",
+    "pillarAiText": "Descrii evenimentul într-o propoziție, verifici, publici.",
+    "pillarScale": "Construit pentru ziua lansării",
+    "pillarScaleText": "Rezervări atomice, coadă virtuală, simulare live cu 100.000 de oameni."
+  }
+}

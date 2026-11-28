@@ -1,0 +1,30 @@
+{
+  "meta": {
+    "title": "Pulse — tickets that are fair",
+    "description": "Discover events, buy fair tickets and launch sales that never crash."
+  },
+  "common": {
+    "language": "Language",
+    "soon": "Coming soon"
+  },
+  "nav": {
+    "home": "Home",
+    "search": "Search",
+    "tickets": "Tickets",
+    "profile": "Profile"
+  },
+  "landing": {
+    "eyebrow": "Prototype · fictional data",
+    "headline": "Fair tickets. Launches that don't crash.",
+    "sub": "What works today for the biggest festivals, open to every organizer: AI does the organizer's work, fans get a fair experience and 100,000-person launches stay up.",
+    "demoFan": "Enter as demo fan",
+    "demoOrganizer": "Enter as demo organizer",
+    "controlRoom": "Open the control room",
+    "pillarFans": "Fair for fans",
+    "pillarFansText": "Random queue order, price-capped resale, QR codes that can't be screenshotted.",
+    "pillarAi": "AI for organizers",
+    "pillarAiText": "Describe your event in one sentence, review, publish.",
+    "pillarScale": "Built for launch day",
+    "pillarScaleText": "Atomic reservations, virtual queue, live simulation of 100,000 people."
+  }
+}
