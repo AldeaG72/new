@@ -53,7 +53,7 @@ export default async function TicketsPage() {
     <div className="mx-auto min-h-dvh w-full max-w-3xl px-5 pb-28 pt-5 sm:px-8">
       <SiteHeader viewer={viewer} />
       <main className="py-8">
-        <h1 className="font-display text-3xl font-bold">{t("title")}</h1>
+        <h1 className="font-poster text-5xl font-black leading-none">{t("title")}</h1>
         {rows.length === 0 && (
           <p className="mt-6 text-muted">
             {t("empty")}{" "}
