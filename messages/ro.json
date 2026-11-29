@@ -48,7 +48,8 @@
       "ended": "Încheiat"
     },
     "newEvent": "Creează eveniment cu AI",
-    "simulate": "Simulează o lansare"
+    "simulate": "Simulează o lansare",
+    "scan": "Scanner la intrare"
   },
   "landing": {
     "eyebrow": "Prototip · date fictive",
@@ -269,7 +270,13 @@
       "siteUp": "Site-ul și-a revenit",
       "waitlistOffer": "{count, plural, one {# bilet eliberat oferit} few {# bilete eliberate oferite} other {# de bilete eliberate oferite}} listei de așteptare",
       "finished": "Lansare încheiată: {sold, plural, one {# bilet vândut} few {# bilete vândute} other {# de bilete vândute}}"
-    }
+    },
+    "realTitle": "Mini-test real: 200 de cereri simultane",
+    "realText": "Nu e simulare: 200 de încercări de rezervare lovesc Redis-ul de producție în același moment, prin aceleași scripturi Lua, pentru un eveniment sandbox cu 50 de bilete. Sandbox-ul se resetează imediat după.",
+    "realRun": "Rulează testul real",
+    "realRunning": "Rulează…",
+    "realResult": "{ok} reușite · {refused} refuzate · stoc final {stock} · {ms} ms",
+    "realBusy": "Cineva tocmai l-a rulat — încearcă din nou în {s} s (o dată pe minut pentru tot site-ul)."
   },
   "creator": {
     "title": "Creează un eveniment cu AI",
@@ -395,5 +402,41 @@
   "banner": {
     "offer": "Ai un bilet rezervat la {title} — ai 15 minute să-l plătești.",
     "pay": "Plătește acum"
+  },
+  "scan": {
+    "title": "Scanner la intrare",
+    "intro": "Îndreaptă camera spre QR-ul unui bilet. Codurile se schimbă la fiecare 30 de secunde; orice cod mai vechi de 60 de secunde e respins.",
+    "start": "Pornește camera",
+    "stop": "Oprește camera",
+    "paste": "…sau lipește un cod",
+    "check": "Verifică",
+    "demoNote": "Poartă demo: acceptă bilete pentru orice eveniment de pe platformă.",
+    "result": {
+      "ok": "VALID — bun venit",
+      "already_used": "DEJA FOLOSIT la {time}",
+      "expired": "RESPINS — cod mai vechi de 60 de secunde (screenshot?)",
+      "bad_signature": "RESPINS — cod falsificat sau modificat",
+      "malformed": "Nu e un cod de bilet biletzel",
+      "future": "RESPINS — oră invalidă",
+      "unknown_ticket": "Bilet necunoscut",
+      "forbidden": "Intră ca organizator",
+      "transferred": "Biletul a fost transferat",
+      "resold": "Biletul a fost revândut"
+    },
+    "noCamera": "Camera nu e disponibilă — lipește codul.",
+    "signIn": "Intră ca organizator demo ca să scanezi bilete."
+  },
+  "profile": {
+    "title": "Profil",
+    "city": "Oraș",
+    "genres": "Genuri favorite",
+    "friends": "Prieteni",
+    "following": "Organizatori urmăriți",
+    "been": "Ai fost aici",
+    "none": "Nimic încă.",
+    "share": "Arată-le prietenilor la ce merg",
+    "shareOn": "Prietenii văd la ce evenimente mergi.",
+    "shareOff": "Ești ascuns pentru prietenii tăi.",
+    "signIn": "Intră în cont ca să-ți vezi profilul"
   }
 }

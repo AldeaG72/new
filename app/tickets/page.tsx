@@ -76,7 +76,7 @@ export default async function TicketsPage() {
                     return (
                       <li key={r.id} className="space-y-2">
                         <Link href={`/e/${e.slug}`} className="flex gap-4 overflow-hidden rounded-card border border-line bg-surface hover:border-fg/30">
-                          <div className="relative w-28 shrink-0 sm:w-40">
+                          <div className="relative min-h-24 w-28 shrink-0 sm:w-40">
                             {e.cover_image_url && <Image src={e.cover_image_url} alt="" fill sizes="160px" className="object-cover" />}
                           </div>
                           <div className="min-w-0 flex-1 py-3 pr-4">

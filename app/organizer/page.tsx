@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { Gauge, Sparkles } from "lucide-react";
+import { Gauge, ScanLine, Sparkles } from "lucide-react";
 import { DemoLoginButtons } from "@/components/demo-login-buttons";
 import { SiteHeader } from "@/components/site-header";
 import { formatEventDate, formatMoney, formatNumber } from "@/lib/format";
@@ -68,6 +68,9 @@ export default async function OrganizerHome() {
             </Link>
             <Link href="/control-room" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-5 font-medium hover:bg-surface">
               <Gauge className="size-4" aria-hidden /> {t("simulate")}
+            </Link>
+            <Link href="/scan" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-5 font-medium hover:bg-surface">
+              <ScanLine className="size-4" aria-hidden /> {t("scan")}
             </Link>
           </div>
         </div>

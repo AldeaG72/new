@@ -48,7 +48,8 @@
       "ended": "Ended"
     },
     "newEvent": "Create event with AI",
-    "simulate": "Simulate a launch"
+    "simulate": "Simulate a launch",
+    "scan": "Gate scanner"
   },
   "landing": {
     "eyebrow": "Prototype · fictional data",
@@ -269,7 +270,13 @@
       "siteUp": "Site back up",
       "waitlistOffer": "{count, plural, one {# released ticket} other {# released tickets}} offered to the waitlist",
       "finished": "Launch finished: {sold, number} tickets sold"
-    }
+    },
+    "realTitle": "Real mini-test: 200 simultaneous requests",
+    "realText": "Not a simulation: 200 reservation attempts hit the production Redis at the same moment, through the same Lua scripts, for a sandbox event with 50 tickets. The sandbox resets itself right after.",
+    "realRun": "Run the real test",
+    "realRunning": "Running…",
+    "realResult": "{ok} succeeded · {refused} refused · final stock {stock} · {ms} ms",
+    "realBusy": "Someone just ran it — try again in {s} s (once per minute for the whole site)."
   },
   "creator": {
     "title": "Create an event with AI",
@@ -395,5 +402,41 @@
   "banner": {
     "offer": "A ticket for {title} is reserved for you — you have 15 minutes to pay.",
     "pay": "Pay now"
+  },
+  "scan": {
+    "title": "Gate scanner",
+    "intro": "Point the camera at a ticket QR. Codes change every 30 seconds; anything older than 60 seconds is rejected.",
+    "start": "Start camera",
+    "stop": "Stop camera",
+    "paste": "…or paste a code",
+    "check": "Check",
+    "demoNote": "Demo gate: accepts tickets for every event on the platform.",
+    "result": {
+      "ok": "VALID — welcome in",
+      "already_used": "ALREADY USED at {time}",
+      "expired": "REJECTED — code older than 60 seconds (screenshot?)",
+      "bad_signature": "REJECTED — forged or altered code",
+      "malformed": "Not a biletzel ticket code",
+      "future": "REJECTED — invalid time",
+      "unknown_ticket": "Unknown ticket",
+      "forbidden": "Sign in as an organizer",
+      "transferred": "Ticket was transferred",
+      "resold": "Ticket was resold"
+    },
+    "noCamera": "Camera not available — paste the code instead.",
+    "signIn": "Sign in as the demo organizer to scan tickets."
+  },
+  "profile": {
+    "title": "Profile",
+    "city": "City",
+    "genres": "Favourite genres",
+    "friends": "Friends",
+    "following": "Organizers you follow",
+    "been": "You were here",
+    "none": "Nothing yet.",
+    "share": "Show friends which events I am going to",
+    "shareOn": "Friends can see where you are going.",
+    "shareOff": "You are hidden from your friends.",
+    "signIn": "Sign in to see your profile"
   }
 }

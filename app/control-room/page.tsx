@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { ControlRoom } from "@/components/control-room";
+import { RealTest } from "@/components/real-test";
 import { SiteHeader } from "@/components/site-header";
 import { getPublicEvents } from "@/lib/events";
 import { getViewer } from "@/lib/supabase/server";
@@ -32,6 +33,7 @@ export default async function ControlRoomPage({ searchParams }: Props) {
         <p className="mt-1 text-muted">{t("subtitle")}</p>
       </header>
       <ControlRoom initial={initial} prefilledTitle={title} />
+      <RealTest />
     </div>
   );
 }
