@@ -197,7 +197,7 @@ console.log("demo roles after seed:", JSON.stringify(await one(`select u.email, 
 {
   const ev = (await one(`select id from public.events where status = 'published' limit 1`))[0].id;
   const mine = await as("authenticated", FAN, `insert into public.event_reminders (user_id, event_id, notify_at) values ('${FAN}', '${ev}', now() - interval '1 minute') returning event_id`).catch((e) => e.message);
-  const forged = await as("authenticated", FAN, `insert into public.event_reminders (user_id, event_id, notify_at, source) values ('${FAN}', '${ev}', now(), 'organizer') on conflict do nothing returning event_id`).catch((e) => "refused");
+  const forged = await as("authenticated", FAN, `insert into public.event_reminders (user_id, event_id, notify_at, source) values ('${FAN}', '${ev}', now(), 'organizer') on conflict do nothing returning event_id`).catch(() => "refused");
   const forOther = await as("authenticated", FAN, `insert into public.event_reminders (user_id, event_id, notify_at) values ('${ORG}', '${ev}', now()) returning event_id`).catch(() => "refused");
   const orgSees = await as("authenticated", ORG, `select count(*)::int n from public.event_reminders`);
   const seen = await as("authenticated", FAN, `update public.event_reminders set seen_at = now() where user_id = '${FAN}' returning seen_at is not null as ok`);

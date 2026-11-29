@@ -3,9 +3,11 @@ import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import {
   ArrowRight, BarChart3, Building2, CalendarClock, Headphones, Layers, Megaphone, MessagesSquare, QrCode, ScanLine,
-  ShieldCheck, Sparkles, Store, Ticket, Timer, Users, Waves,
+  ShieldCheck, Sparkles, Store, Timer, Users, Waves,
 } from "lucide-react";
 import { demoLogin } from "@/app/actions/auth";
+import CountUp from "@/components/react-bits/count-up";
+import SplitText from "@/components/react-bits/split-text";
 import { SiteHeader } from "@/components/site-header";
 import { getViewer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -20,6 +22,12 @@ const FEATURES = [
   { key: "ops", icon: ScanLine, bullets: ["ai", "scan", "upsells"] },
 ] as const;
 const STATS = ["buyers", "hold", "qr", "langs"] as const;
+// Numbers roll like a turnstile counter when they come into view; the last one is text.
+const COUNTERS: Partial<Record<(typeof STATS)[number], { to: number; suffix: string }>> = {
+  buyers: { to: 100, suffix: "k" },
+  hold: { to: 8, suffix: " min" },
+  qr: { to: 30, suffix: " s" },
+};
 
 const primary = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent px-6 font-semibold text-accent-fg hover:brightness-95";
 const secondary = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-line bg-surface px-6 font-semibold hover:bg-surface-2";
@@ -53,11 +61,19 @@ export default async function ProPage({ searchParams }: { searchParams: Promise<
 
       {/* Hero */}
       <section className="relative overflow-hidden py-14 sm:py-20">
-        <div aria-hidden className="pointer-events-none absolute -right-24 -top-24 size-96 rounded-full bg-accent/15 blur-3xl" />
-        <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-accent">
-          <Ticket className="size-3.5" aria-hidden /> {t("eyebrow")}
-        </p>
-        <h1 className="max-w-4xl font-display text-4xl font-bold leading-[1.04] tracking-tight text-balance sm:text-6xl">{t("headline")}</h1>
+        <div>
+        <SplitText
+          tag="h1"
+          text={t("headline")}
+          trigger="load"
+          splitType="words, chars"
+          effect="flip"
+          delay={14}
+          duration={0.8}
+          textAlign="left"
+          className="max-w-[16ch] font-poster text-[clamp(3rem,8vw,7rem)] font-black leading-[0.9] text-balance"
+        />
+        </div>
         <p className="mt-5 max-w-2xl text-lg text-fg/90 text-pretty sm:text-xl">{t("sub")}</p>
         <div className="mt-8">
           <Ctas t={t} signedIn={organizerSignedIn} />
@@ -105,7 +121,9 @@ export default async function ProPage({ searchParams }: { searchParams: Promise<
       <section aria-label={t("statsLabel")} className="grid grid-cols-2 gap-4 py-14 md:grid-cols-4">
         {STATS.map((s) => (
           <div key={s}>
-            <p className="font-display text-4xl font-bold text-accent sm:text-5xl">{t(`stats.${s}.value`)}</p>
+            <p className="font-poster text-5xl font-black text-accent tabular-nums sm:text-6xl">
+              {COUNTERS[s] ? <CountUp to={COUNTERS[s].to} suffix={COUNTERS[s].suffix} duration={1.4} /> : t(`stats.${s}.value`)}
+            </p>
             <p className="mt-1 text-sm text-muted">{t(`stats.${s}.label`)}</p>
           </div>
         ))}

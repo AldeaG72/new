@@ -2,10 +2,11 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { CircleAlert, Search as SearchIcon } from "lucide-react";
 import { BottomNav } from "@/components/bottom-nav";
-import { DemoLoginButtons } from "@/components/demo-login-buttons";
+import { HomeHero } from "@/components/home-hero";
+import ScrollVelocity from "@/components/react-bits/scroll-velocity";
 import { EventCard } from "@/components/event-card";
 import { SiteHeader } from "@/components/site-header";
-import { getPublicEvents, phase, totals, type PublicEvent } from "@/lib/events";
+import { effectiveOnsale, getPublicEvents, phase, totals, type PublicEvent } from "@/lib/events";
 import { getViewer } from "@/lib/supabase/server";
 import { getViewerContext, recommendationScore, type ViewerContext } from "@/lib/viewer-context";
 import { cn } from "@/lib/utils";
@@ -59,6 +60,14 @@ export default async function Feed({ searchParams }: { searchParams: Promise<Sea
 
   const sections = filtering ? [] : buildSections(upcoming, ctx, t);
 
+  // The landing ticket's stub: the next sale to open, with its real countdown.
+  const launch = upcoming
+    .filter((e) => phase(e, now) === "before_launch")
+    .map((e) => ({ e, at: effectiveOnsale(e, now) }))
+    .filter((x): x is { e: PublicEvent; at: string } => Boolean(x.at))
+    .sort((a, b) => a.at.localeCompare(b.at))[0];
+  const nextLaunch = launch ? { title: launch.e.title, slug: launch.e.slug, city: launch.e.venues?.city ?? null, onsaleAt: launch.at } : null;
+
   const href = (patch: Partial<Search>) => {
     const next = { q: q || undefined, genre, city, when: when === "all" ? undefined : when, ...patch };
     const qs = new URLSearchParams(Object.entries(next).filter(([, v]) => v) as [string, string][]).toString();
@@ -77,22 +86,38 @@ export default async function Feed({ searchParams }: { searchParams: Promise<Sea
       )}
 
       {!viewer && (
-        <section className="py-10 sm:py-14">
-          <p className="mb-3 inline-flex rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-accent">
-            {t("brand.slogan")}
-          </p>
-          <h1 className="max-w-3xl font-display text-4xl font-bold leading-[1.05] tracking-tight text-balance sm:text-6xl">
-            {t("landing.headline")}
-          </h1>
-          <p className="mt-4 max-w-2xl text-lg text-fg/90 text-pretty sm:text-xl">{t("brand.tagline")}</p>
-          <p className="mt-3 max-w-2xl text-sm text-muted text-pretty sm:text-base">{t("landing.sub")}</p>
-          <div className="mt-7">
-            <DemoLoginButtons />
-            <Link href="/control-room" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent hover:underline">
-              {t("landing.controlRoom")} →
-            </Link>
+        <>
+          <HomeHero
+            headline={t("landing.headline")}
+            sub={t("brand.tagline")}
+            nextLaunch={nextLaunch}
+            labels={{
+              admit: t("landing.admit"),
+              next: t("landing.nextLaunch"),
+              none: t("landing.noLaunch"),
+              see: t("landing.seeEvent"),
+              login: t("auth.loginSignup"),
+              pro: t("auth.areOrganizer"),
+            }}
+          />
+          {/* Tour-poster city list: drifts on its own, speeds up with the scroll */}
+          <div aria-hidden className="-mx-5 overflow-hidden py-6 sm:-mx-8">
+            <ScrollVelocity
+              texts={[CITIES.join("  ✦  "), GENRES.map((g) => t(`genres.${g}`)).join("  ✦  ")]}
+              velocity={28}
+              numCopies={4}
+              outlineAlternate
+              className="font-poster font-black"
+              scrollerClassName="!text-5xl md:!text-7xl !leading-[1.05] !tracking-normal !font-poster !drop-shadow-none text-fg/90"
+              parallaxClassName="py-1"
+            />
           </div>
-        </section>
+          <p className="mb-8 text-sm text-muted">
+            <Link href="/control-room" className="font-semibold text-accent hover:underline">
+              {t("landing.controlRoom")}
+            </Link>
+          </p>
+        </>
       )}
 
       {/* Filters */}

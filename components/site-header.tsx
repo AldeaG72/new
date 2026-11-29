@@ -97,8 +97,9 @@ async function HeaderBar({ viewer }: { viewer: Viewer | null }) {
             <Link href="/pro" className="hidden min-h-10 items-center rounded-full px-3 text-sm font-medium text-muted hover:text-fg sm:inline-flex">
               {t("areOrganizer")}
             </Link>
-            <Link href="/login" className="inline-flex min-h-10 items-center rounded-full bg-accent px-4 text-sm font-semibold text-accent-fg hover:brightness-95">
-              {t("loginSignup")}
+            <Link href="/login" className="inline-flex min-h-10 items-center whitespace-nowrap rounded-full bg-accent px-3 text-sm font-semibold text-accent-fg hover:brightness-95 sm:px-4">
+              <span className="sm:hidden">{t("loginShort")}</span>
+              <span className="hidden sm:inline">{t("loginSignup")}</span>
             </Link>
           </>
         )}

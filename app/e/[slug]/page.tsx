@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
@@ -8,6 +7,7 @@ import { Avatar, AvatarStack } from "@/components/avatars";
 import { BottomNav } from "@/components/bottom-nav";
 import { ShareButton } from "@/components/share-button";
 import { SiteHeader } from "@/components/site-header";
+import { ParallaxCover } from "@/components/parallax-cover";
 import { TicketPicker } from "@/components/ticket-picker";
 import { effectiveOnsale, getPublicEvent, localizedDescription, phase, queueActive, waitingRoomOpen } from "@/lib/events";
 import { formatEventDate } from "@/lib/format";
@@ -58,9 +58,7 @@ export default async function EventPage({ params }: Props) {
       </div>
 
       <div className="relative mx-auto mt-5 aspect-[16/9] w-full max-w-6xl overflow-hidden sm:mt-6 sm:rounded-card md:aspect-[21/9]">
-        {event.cover_image_url && (
-          <Image src={event.cover_image_url} alt="" fill priority sizes="(min-width: 1152px) 1152px, 100vw" className="object-cover" />
-        )}
+        {event.cover_image_url && <ParallaxCover src={event.cover_image_url} />}
         <div className="absolute inset-0 bg-gradient-to-t from-bg via-bg/30 to-transparent" />
         <Link
           href="/"
@@ -81,7 +79,7 @@ export default async function EventPage({ params }: Props) {
                 </span>
               ))}
             </p>
-            <h1 className="font-display text-4xl font-bold leading-tight tracking-tight text-balance sm:text-5xl">{event.title}</h1>
+            <h1 className="font-poster text-5xl font-black leading-[0.9] text-balance sm:text-7xl">{event.title}</h1>
             <p className="flex items-center gap-2 text-muted">
               <CalendarDays className="size-4 shrink-0" aria-hidden />
               {formatEventDate(event.starts_at, locale, venue?.city)}

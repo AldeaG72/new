@@ -1,8 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Nunito, Space_Grotesk } from "next/font/google";
+import { Big_Shoulders, Inter, Nunito, Space_Grotesk } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
+import { SmoothScroll } from "@/components/smooth-scroll";
 import "./globals.css";
+
+// Gig-poster face: tall, condensed, loud. Only for the few big moments (hero, event title).
+const poster = Big_Shoulders({ variable: "--font-big-shoulders", subsets: ["latin", "latin-ext"], weight: ["700", "900"] });
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin", "latin-ext"] });
 const spaceGrotesk = Space_Grotesk({
@@ -27,8 +31,9 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
   return (
-    <html lang={locale} className={`${inter.variable} ${spaceGrotesk.variable} ${nunito.variable}`}>
+    <html lang={locale} className={`${inter.variable} ${spaceGrotesk.variable} ${nunito.variable} ${poster.variable}`}>
       <body className="min-h-dvh antialiased">
+        <SmoothScroll />
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>

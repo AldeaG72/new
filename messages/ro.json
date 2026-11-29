@@ -25,7 +25,8 @@
     "adminPanel": "Panou admin",
     "areOrganizer": "Sunt organizator",
     "loginSignup": "Login / Sign up",
-    "signInNeeded": "Intră în cont sau creează unul ca să continui."
+    "signInNeeded": "Intră în cont sau creează unul ca să continui.",
+    "loginShort": "Intră"
   },
   "welcome": {
     "title": "Bine ai revenit, {name}",
@@ -73,7 +74,11 @@
     "pillarAiText": "Descrii evenimentul într-o propoziție, verifici, publici.",
     "pillarScale": "Construit pentru ziua lansării",
     "pillarScaleText": "Rezervări atomice, coadă virtuală, simulare live cu 100.000 de oameni.",
-    "demoAdmin": "Intră ca administrator demo"
+    "demoAdmin": "Intră ca administrator demo",
+    "admit": "Valabil pentru o persoană",
+    "nextLaunch": "Următoarea vânzare începe în",
+    "noLaunch": "Nicio lansare programată acum. Tot ce e în vânzare găsești mai jos.",
+    "seeEvent": "Vezi evenimentul"
   },
   "feed": {
     "forYou": "Pentru tine",
