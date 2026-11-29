@@ -150,11 +150,11 @@ begin
    where email like '%@seed.pulse.test' or email like '%@demo.pulse.test' or email like '%@visitors.pulse.test';
   delete from public.organizers where id = any (array[${orgIds.map(q).join(",")}]::uuid[]);
   delete from public.events where is_sandbox;
-  delete from public.artists where id = any (array[${Object.values(artistIds).map(q).join(",")}]::uuid[]);
-  delete from public.venues where id = any (array[${venueIds.map(q).join(",")}]::uuid[]);
-  delete from public.points_of_sale;
-  delete from public.ticket_templates;
-  delete from public.promo_codes;
+  -- Venues and artists are upserted below, never deleted: real organizers' events point at them.
+  -- Only the seeded admin rows are replaced; anything an administrator created stays.
+  delete from public.points_of_sale where name in ('Casa de bilete Hala Fabricii', 'Info Point Piața Unirii', 'Box Office Sala Lumina', 'Chioșc partener Universitate', 'Poarta A — Depoul Vechi');
+  delete from public.ticket_templates where name in ('Classic A4', 'Festival wristband', 'Minimal mobile');
+  delete from public.promo_codes where code in ('BILETZEL10', 'ELECTRIC20', 'STUDENT15', 'IARNA5');
 
   -- Platform administrator (only when its password is configured).
   if p_admin_password is not null and length(p_admin_password) >= 8 then
@@ -214,7 +214,9 @@ push(`
 ${D.VENUES.map(([name, city, cap, dLat, dLng, addr], i) => {
   const c = D.CITIES[city];
   return `    (${q(venueIds[i])}, ${q(name)}, ${q(city)}, ${q(c.country)}, ${cap}, ${(c.lat + dLat).toFixed(5)}, ${(c.lng + dLng).toFixed(5)}, ${q(addr)})`;
-}).join(",\n")};`);
+}).join(",\n")}
+  on conflict (id) do update set name = excluded.name, city = excluded.city, country = excluded.country, capacity = excluded.capacity,
+    lat = excluded.lat, lng = excluded.lng, address = excluded.address;`);
 
 // Organizers
 push(`
@@ -225,7 +227,8 @@ ${D.ORGANIZERS.map(([name, slug, bio, bioRo], i) =>
 // Artists
 push(`
   insert into public.artists (id, name, genres, image_url) values
-${D.ARTISTS.map(([name, genres]) => `    (${q(artistIds[name])}, ${q(name)}, ${arr(genres)}, null)`).join(",\n")};`);
+${D.ARTISTS.map(([name, genres]) => `    (${q(artistIds[name])}, ${q(name)}, ${arr(genres)}, null)`).join(",\n")}
+  on conflict (id) do update set name = excluded.name, genres = excluded.genres;`);
 
 // Events
 const eventRows = [];
@@ -418,14 +421,17 @@ push(`
 
   -- ───────── Platform admin demo data (templates, agreements, promo codes, POS, accreditations) ─────────
   insert into public.ticket_templates (name, layout, accent, footer_text, is_default) values
-    ('Classic A4', 'classic', '#a6e51f', 'Prezintă codul QR la intrare. Biletul nu poate fi revândut peste prețul plătit.', true),
+    ('Classic A4', 'classic', '#a6e51f', 'Prezintă codul QR la intrare. Biletul nu poate fi revândut peste prețul plătit.',
+     not exists (select 1 from public.ticket_templates where is_default)),
     ('Festival wristband', 'festival', '#3dd6ff', 'Schimbă biletul pe brățară la Poarta A.', false),
     ('Minimal mobile', 'minimal', '#f5f5f4', null, false);
 
   insert into public.organizer_agreements (organizer_id, commission_pct, fee_per_ticket_cents, payout_schedule, status, signed_at)
   select o.id, 5 + (o.rn % 4), 200 + (o.rn % 3) * 50, (array['weekly','after_event','monthly'])[1 + (o.rn % 3)::int],
          case when o.verified then 'active' else 'pending' end, v_now - (30 + o.rn * 11) * interval '1 day'
-  from (select id, verified, row_number() over (order by name) as rn from public.organizers) o;
+  from (select id, verified, row_number() over (order by name) as rn from public.organizers) o
+  -- one agreement per organizer: keep the ones that exist (real organizers' included)
+  where not exists (select 1 from public.organizer_agreements a where a.organizer_id = o.id);
 
   insert into public.promo_codes (code, kind, value, event_id, max_uses, uses, starts_at, ends_at, active) values
     ('BILETZEL10', 'percent', 10, null, 500, 37, v_now - interval '10 days', v_now + interval '60 days', true),
@@ -450,6 +456,7 @@ push(`
             join public.events e on e.id = tt.event_id
             join public.venues v on v.id = e.venue_id
             where v.city = r.city and e.status = 'on_sale' and tt.wave is not null
+              and e.organizer_id = any (array[${orgIds.map(q).join(",")}]::uuid[])
             order by random() limit 3) x;
     end loop;
   end loop;

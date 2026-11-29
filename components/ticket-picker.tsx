@@ -1,9 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { Bell, BellRing, Lock, Minus, Plus } from "lucide-react";
+import { toggleReminder } from "@/app/actions/reminders";
 import { Countdown } from "@/components/countdown";
 import { remaining, waveStates, type WaveState } from "@/lib/engine/waves";
 import { formatMoney } from "@/lib/format";
@@ -22,6 +24,24 @@ type TT = {
 
 export type PickerPhase = "before_launch" | "on_sale" | "sold_out" | "past";
 
+function NotifyButton({ on, label, hint }: { on: boolean; label: string; hint?: string }) {
+  const { pending } = useFormStatus();
+  return (
+    <>
+      <button
+        type="submit"
+        disabled={pending}
+        aria-pressed={on}
+        className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-line font-medium hover:bg-surface disabled:opacity-60"
+      >
+        {on ? <BellRing className="size-4 text-accent" aria-hidden /> : <Bell className="size-4" aria-hidden />}
+        {label}
+      </button>
+      {hint && <p className="mt-1.5 text-center text-xs text-muted">{hint}</p>}
+    </>
+  );
+}
+
 /** A2 — ticket types by wave + quantity + the main button, which changes with the event state. */
 export function TicketPicker({
   slug,
@@ -31,7 +51,12 @@ export function TicketPicker({
   types,
   queued = false,
   waitingRoom = false,
+  eventId,
+  reminded = false,
 }: {
+  eventId: string;
+  /** The viewer asked to be told when the sale opens. */
+  reminded?: boolean;
   slug: string;
   phase: PickerPhase;
   onsaleAt: string | null;
@@ -48,7 +73,6 @@ export function TicketPicker({
   const firstActive = types.find((x) => states[x.id] === "active")?.id ?? null;
   const [selected, setSelected] = useState<string | null>(firstActive);
   const [qty, setQty] = useState(1);
-  const [notify, setNotify] = useState(false);
 
   const sel = types.find((x) => x.id === selected) ?? null;
   const maxQty = sel ? Math.min(maxPerOrder, remaining(sel)) : maxPerOrder;
@@ -160,15 +184,12 @@ export function TicketPicker({
               {t("enterWaitingRoom")}
             </Link>
           )}
-          <button
-            type="button"
-            onClick={() => setNotify((v) => !v)}
-            aria-pressed={notify}
-            className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-line font-medium hover:bg-surface"
-          >
-            {notify ? <BellRing className="size-4 text-accent" aria-hidden /> : <Bell className="size-4" aria-hidden />}
-            {notify ? t("notifySet") : t("notify")}
-          </button>
+          {/* Saved for the account (signed-out visitors are sent to sign in first). */}
+          <form action={toggleReminder}>
+            <input type="hidden" name="eventId" value={eventId} />
+            <input type="hidden" name="slug" value={slug} />
+            <NotifyButton on={reminded} label={reminded ? t("notifySet") : t("notify")} hint={reminded ? t("notifyHint") : undefined} />
+          </form>
         </div>
       )}
 

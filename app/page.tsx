@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { CircleAlert } from "lucide-react";
+import { CircleAlert, Search as SearchIcon } from "lucide-react";
 import { BottomNav } from "@/components/bottom-nav";
 import { DemoLoginButtons } from "@/components/demo-login-buttons";
 import { EventCard } from "@/components/event-card";
@@ -14,7 +14,10 @@ const GENRES = ["techno", "rock", "hip-hop", "indie", "jazz", "pop"] as const;
 const CITIES = ["Cluj-Napoca", "București", "Berlin", "Amsterdam", "Barcelona", "Lisboa", "Budapest", "Praha", "Wien", "Warszawa"];
 const WHEN = ["all", "week", "month", "later"] as const;
 
-type Search = { error?: string; genre?: string; city?: string; when?: string };
+type Search = { error?: string; genre?: string; city?: string; when?: string; q?: string; focus?: string };
+
+/** Case- and diacritic-insensitive text for search ("Grădina" matches "gradina"). */
+const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 
 // A1 — the feed. Event data comes from a 60-second cache; only personal signals
 // (genres, city, friends, follows) are read per request, through RLS.
@@ -35,9 +38,16 @@ export default async function Feed({ searchParams }: { searchParams: Promise<Sea
   const genre = GENRES.find((g) => g === params.genre);
   const city = CITIES.find((c) => c === params.city);
   const when = WHEN.find((w) => w === params.when) ?? "all";
-  const filtering = Boolean(genre || city || when !== "all");
+  const q = (params.q ?? "").trim().slice(0, 80);
+  const terms = fold(q).split(/s+/).filter(Boolean);
+  const filtering = Boolean(genre || city || when !== "all" || terms.length);
 
   const filtered = upcoming.filter((e) => {
+    if (terms.length) {
+      // Title, artists, venue, city and organizer: every word has to match somewhere.
+      const hay = fold([e.title, e.venues?.name, e.venues?.city, e.organizers?.name, ...e.event_artists.map((a) => a.artists?.name)].filter(Boolean).join(" "));
+      if (!terms.every((w) => hay.includes(w))) return false;
+    }
     if (genre && !e.genres.includes(genre)) return false;
     if (city && e.venues?.city !== city) return false;
     const days = (new Date(e.starts_at).getTime() - now) / 86_400_000;
@@ -50,7 +60,7 @@ export default async function Feed({ searchParams }: { searchParams: Promise<Sea
   const sections = filtering ? [] : buildSections(upcoming, ctx, t);
 
   const href = (patch: Partial<Search>) => {
-    const next = { genre, city, when: when === "all" ? undefined : when, ...patch };
+    const next = { q: q || undefined, genre, city, when: when === "all" ? undefined : when, ...patch };
     const qs = new URLSearchParams(Object.entries(next).filter(([, v]) => v) as [string, string][]).toString();
     return qs ? `/?${qs}#filters` : "/#filters";
   };
@@ -87,6 +97,22 @@ export default async function Feed({ searchParams }: { searchParams: Promise<Sea
 
       {/* Filters */}
       <nav id="filters" aria-label={t("feed.filters")} className={cn("scroll-mt-4 space-y-2", viewer ? "pt-8" : "")}>
+        <form role="search" action="/#filters" className="relative mb-3 max-w-xl">
+          <SearchIcon className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
+          <label htmlFor="feed-search" className="sr-only">{t("feed.searchLabel")}</label>
+          <input
+            id="feed-search"
+            name="q"
+            type="search"
+            defaultValue={q}
+            autoFocus={params.focus === "search"}
+            placeholder={t("feed.searchPlaceholder")}
+            className="min-h-12 w-full rounded-full border border-line bg-surface pl-11 pr-4 placeholder:text-muted/80 focus:border-accent focus:outline-none"
+          />
+          {genre && <input type="hidden" name="genre" value={genre} />}
+          {city && <input type="hidden" name="city" value={city} />}
+          {when !== "all" && <input type="hidden" name="when" value={when} />}
+        </form>
         <ChipRow>
           <Chip href={href({ genre: undefined })} active={!genre}>{t("feed.all")}</Chip>
           {GENRES.map((g) => (

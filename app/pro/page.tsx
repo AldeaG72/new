@@ -17,7 +17,7 @@ const SEG_ICON = { venue: Building2, promoter: Megaphone, festival: Waves };
 const FEATURES = [
   { key: "reach", icon: Users, bullets: ["feed", "friends", "waitlist"] },
   { key: "insights", icon: BarChart3, bullets: ["live", "waves", "advice"] },
-  { key: "ops", icon: ScanLine, bullets: ["ai", "scan", "pos"] },
+  { key: "ops", icon: ScanLine, bullets: ["ai", "scan", "upsells"] },
 ] as const;
 const STATS = ["buyers", "hold", "qr", "langs"] as const;
 
@@ -181,7 +181,7 @@ export default async function ProPage({ searchParams }: { searchParams: Promise<
 
 const BULLET_ICONS = {
   feed: Sparkles, friends: Users, waitlist: Timer, live: BarChart3, waves: Layers, advice: CalendarClock,
-  ai: Sparkles, scan: QrCode, pos: Store,
+  ai: Sparkles, scan: QrCode, upsells: Store,
 } as const;
 
 function BulletIcon({ name, fallback: Fallback }: { name: string; fallback: typeof ShieldCheck }) {

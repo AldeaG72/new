@@ -95,7 +95,9 @@
     "filters": "Filters",
     "from": "from {price}",
     "seeAll": "See all",
-    "empty": "No events here yet."
+    "empty": "No events here yet.",
+    "searchLabel": "Search events",
+    "searchPlaceholder": "Search an event, artist, venue or city"
   },
   "badge": {
     "sold_out": "Sold out",
@@ -137,7 +139,8 @@
     "selectTicket": "Choose a ticket type",
     "notifySet": "We will remind you",
     "back": "Back",
-    "enterWaitingRoom": "Enter the waiting room"
+    "enterWaitingRoom": "Enter the waiting room",
+    "notifyHint": "You'll see a banner in the app when the sale opens."
   },
   "pages": {
     "ticketsSoon": "Your tickets with live QR codes arrive in step 7.",
@@ -405,12 +408,14 @@
     "msg": {
       "settings_saved": "Saved.",
       "price_updated": "Price updated.",
-      "reminder_demo": "Demo: reminder prepared for your followers (no real messages are sent).",
       "only_future_waves": "Only future waves can change price.",
       "no_next_wave": "There is no next wave.",
       "forbidden": "Not allowed.",
       "invalid_price": "Invalid price.",
-      "moved": "Opened the next wave ({count} tickets moved)."
+      "moved": "Opened the next wave ({count} tickets moved).",
+      "reminder_sent": "Reminder sent: {count} followers will see it in the app.",
+      "reminder_none": "Nobody follows this organizer yet, so there's no one to remind.",
+      "reminder_failed": "The reminder could not be sent. Try again."
     },
     "addDateDemo": "Demo: an extra date would be created from this event."
   },
@@ -434,7 +439,11 @@
   },
   "banner": {
     "offer": "A ticket for {title} is reserved for you — you have 15 minutes to pay.",
-    "pay": "Pay now"
+    "pay": "Pay now",
+    "reminderSale": "Tickets for {title} are on sale now.",
+    "reminderOrganizer": "{title}: the organizer you follow sent a reminder.",
+    "reminderOpen": "See tickets",
+    "reminderDismiss": "Dismiss"
   },
   "scan": {
     "title": "Gate scanner",
@@ -848,23 +857,23 @@
         "text": "Put events up in minutes, follow sales live and grow a community that keeps coming back.",
         "a": "Event calendar and price waves that open on their own",
         "b": "Gate scanner with a rotating QR, so resold screenshots don't work",
-        "c": "Box offices and cashiers with allocated stock"
+        "c": "Live dashboard: sales by wave, revenue and seats left"
       },
       "promoter": {
         "tab": "Promoter",
         "title": "Launches that stay up",
         "text": "The waiting room and virtual queue keep the sale running even when tens of thousands arrive at once.",
         "a": "A fair queue: the order is drawn at opening, not by connection speed",
-        "b": "Promo codes for one event or the whole line-up",
+        "b": "Change the price of future waves right from the dashboard",
         "c": "Advice from your sales data, not gut feeling"
       },
       "festival": {
         "tab": "Festival",
         "title": "Thousands of people, no chaos at the gates",
-        "text": "From staff and press accreditations to points of sale and payouts, everything in one place.",
-        "a": "Accreditation groups with zones and CSV import",
+        "text": "The waiting room, price waves and waitlist keep the sale orderly, and the scanner keeps the gates moving.",
+        "a": "Extras sold with the ticket: merch, parking, VIP",
         "b": "Waitlist: returned tickets go to the next fan automatically",
-        "c": "Reports by day, city and sales channel"
+        "c": "Live sales by wave and advice for your next launch"
       }
     },
     "statsLabel": "Figures from the prototype",
@@ -931,24 +940,24 @@
       },
       "ai": {
         "title": "Event created with AI",
-        "text": "Write an idea, get the description, waves and extras."
+        "text": "Write an idea or start from an example: get the description, waves and extras."
       },
       "scan": {
         "title": "Gate scanner",
         "text": "A QR that changes every 30 seconds and works on any phone."
       },
-      "pos": {
-        "title": "Points of sale",
-        "text": "Box offices, cashiers, stock and cash/card reports."
+      "upsells": {
+        "title": "Extras",
+        "text": "Merch, parking or a VIP upgrade, added to the basket at checkout."
       }
     },
     "built": {
-      "title": "Built together with you",
-      "text": "Every feature starts from a real organizer's problem. We listen, iterate and ship fast."
+      "title": "Built on real problems",
+      "text": "Every feature starts from what breaks on the night of a big launch: queues that crash, touted tickets, unsold seats."
     },
     "support": {
-      "title": "Support from people who get it",
-      "text": "On launch night you're not alone: you see live what's happening and what you can do."
+      "title": "A rehearsal before launch",
+      "text": "In the control room you simulate up to 100,000 buyers and see how the queue holds, before you open the sale."
     },
     "stepsTitle": "How to start",
     "steps": {

@@ -50,11 +50,11 @@ begin
    where email like '%@seed.pulse.test' or email like '%@demo.pulse.test' or email like '%@visitors.pulse.test';
   delete from public.organizers where id = any (array['2b82cf3e-e36c-4c46-86b2-0cfe59a60bc6','3e191ce4-b533-4256-a544-8fd40abff812','bf00e680-b682-4b84-a749-c5e04ec4a974','4752cfbb-6b57-4dc5-a586-30171d46f645','e2a390af-2a82-46c7-b5c6-d113e065d15b','f98449cf-256e-4bdb-b08d-aac7d2a98923','176256e7-f452-4a8b-b4e3-189ffc5a12e3','040aaf71-6fed-48cf-a73e-b6795a41bccb']::uuid[]);
   delete from public.events where is_sandbox;
-  delete from public.artists where id = any (array['6f5963f7-9375-4261-a819-464f44b4342d','dc6200d2-ed30-4450-9c37-9356ac1a2390','7bf38984-b120-484c-8fa7-da1cbfabfe7c','99a78c7a-0880-4ed4-b805-5a36f7ef20ac','42de7537-9f9c-400b-ac42-29ab05adea3f','ffc323ec-5ef3-49f2-a768-93f48f34e8ee','e4558c49-15f0-4dcb-9bd3-dfdd128e43f3','9c86af71-d07a-49f9-834d-98098878eb89','f04c9a7a-f1b6-42c4-9223-ed56e650f6ec','5be03e82-23a4-402c-b347-995239b325c8','628d6555-1354-42bf-9ffa-486dadc7b0c3','e861ce99-1a71-4c3f-bfc3-32b908553373','e1753f08-a18c-4024-9d45-318c1aea1fc8','15b52524-e320-4886-8ef4-24505bcce566','291d02c2-87c5-4a58-984b-5e2eeef3e8f0','c58331b7-0290-470f-83df-ef536b78082b','718d249d-80c4-4995-b7f1-6225fb87c0ed','6148c0ba-9d01-43ec-8463-d12e04f1ac1c','a68b9f13-c3e3-4ba3-a0a1-81b77630d4b7','802458a1-8213-4297-9049-7e65ccb77557','c4740c29-b707-483d-94a5-c5f93c02fccd','cabb4506-ffa0-484c-927c-531ab1b9311c','a4175de4-66eb-44d8-8144-9de482a73d70','b5cf32b6-a39f-497c-aca5-f3f211f2a6b4','1008dde7-1c28-46dd-bb2b-d583337807fd','b149a9c2-3b9d-414a-80ed-8396280714f6','2e0bf49a-e79f-41a2-af9d-bce60be74886','6d5f1fcf-f0f3-4163-bea8-d68b153d7e67','717fc709-9422-4375-a517-4841632d0bfd','2e586e64-3787-471e-ab77-58dc7bbc2a2a','eede904f-e7b7-4ca1-911b-73734a439721','03f0256e-3888-41c6-8df1-de7221bd449a','623daeb6-216a-4264-8776-efa2e88ef524','3d8f83fb-4613-426f-8c78-445f7708cbeb','78dc2d36-519d-4bf6-a674-281ab69dc6ba','c49be79e-a89a-45f8-b0e7-dddef5f28014','3ca9d8ef-0640-448b-966a-fed3b46dc94f','2084e1ec-eff4-4ac2-853c-f8d013da7fe2','9dc6a17a-f5af-4a3e-b448-f22e0a456482','4375a45c-f65a-49d6-bdb9-54cc6aa08db2']::uuid[]);
-  delete from public.venues where id = any (array['1b20985f-95af-4137-800b-c4f7623d5337','ed9e1683-9eb2-4633-aceb-c60b2b0f5303','dca576be-b353-47f4-93b6-41ea6b5368a4','7596d7da-204c-4816-83b5-64feeb495a32','bd1034e0-df09-4112-b363-eed08ae03fe6','0f4e1f3b-d898-4e5d-81e7-b5d70d9fbced','572e5df4-2305-4942-939a-954cea2a5486','0cf00ff6-c180-4bc8-b79c-b662d8d5d670','46362608-1112-48fe-91f8-049cc839c676','a4fa71b0-6e44-4866-9d26-6410c336c422','ee3b480a-9fee-42e4-ab5a-9ab24a9cfab0','c19b64b9-31d7-43db-b435-f9a51377b033','5ac3cf0d-e810-4d85-91d7-c0611c9a9721','182fd501-915b-4aa1-8729-068d3cee8ebd','a08ae0de-f823-4ab0-bb25-27ba22396d70']::uuid[]);
-  delete from public.points_of_sale;
-  delete from public.ticket_templates;
-  delete from public.promo_codes;
+  -- Venues and artists are upserted below, never deleted: real organizers' events point at them.
+  -- Only the seeded admin rows are replaced; anything an administrator created stays.
+  delete from public.points_of_sale where name in ('Casa de bilete Hala Fabricii', 'Info Point Piața Unirii', 'Box Office Sala Lumina', 'Chioșc partener Universitate', 'Poarta A — Depoul Vechi');
+  delete from public.ticket_templates where name in ('Classic A4', 'Festival wristband', 'Minimal mobile');
+  delete from public.promo_codes where code in ('BILETZEL10', 'ELECTRIC20', 'STUDENT15', 'IARNA5');
 
   -- Platform administrator (only when its password is configured).
   if p_admin_password is not null and length(p_admin_password) >= 8 then
@@ -388,7 +388,9 @@ begin
     ('c19b64b9-31d7-43db-b435-f9a51377b033', 'Remise Favoriten', 'Wien', 'AT', 1300, 48.18120, 16.37780, 'Gudrunstraße 120'),
     ('5ac3cf0d-e810-4d85-91d7-c0611c9a9721', 'Hala Wola', 'Warszawa', 'PL', 2200, 52.23370, 20.98120, 'ul. Kolejowa 11'),
     ('182fd501-915b-4aa1-8729-068d3cee8ebd', 'Sala Lumina', 'București', 'RO', 12000, 44.39580, 26.08850, 'Bd. Expoziției 2'),
-    ('a08ae0de-f823-4ab0-bb25-27ba22396d70', 'Noorderhal', 'Amsterdam', 'NL', 700, 52.38860, 4.91010, 'Buiksloterweg 30');
+    ('a08ae0de-f823-4ab0-bb25-27ba22396d70', 'Noorderhal', 'Amsterdam', 'NL', 700, 52.38860, 4.91010, 'Buiksloterweg 30')
+  on conflict (id) do update set name = excluded.name, city = excluded.city, country = excluded.country, capacity = excluded.capacity,
+    lat = excluded.lat, lng = excluded.lng, address = excluded.address;
 
   insert into public.organizers (id, owner_id, name, slug, bio, bio_ro, verified, logo_url) values
     ('2b82cf3e-e36c-4c46-86b2-0cfe59a60bc6', 'd0000000-0000-4000-8000-00000000c001', 'Nocturna Live', 'nocturna-live', 'Independent promoter from Cluj running club nights and warehouse shows since 2015.', 'Promoter independent din Cluj, cu nopți de club și concerte în hale industriale din 2015.', true, null),
@@ -440,7 +442,8 @@ begin
     ('3ca9d8ef-0640-448b-966a-fed3b46dc94f', 'Luma Rey', array['pop']::text[], null),
     ('2084e1ec-eff4-4ac2-853c-f8d013da7fe2', 'Ravi & The Glow', array['pop']::text[], null),
     ('9dc6a17a-f5af-4a3e-b448-f22e0a456482', 'Ada June', array['pop']::text[], null),
-    ('4375a45c-f65a-49d6-bdb9-54cc6aa08db2', 'Bright Avenue', array['pop']::text[], null);
+    ('4375a45c-f65a-49d6-bdb9-54cc6aa08db2', 'Bright Avenue', array['pop']::text[], null)
+  on conflict (id) do update set name = excluded.name, genres = excluded.genres;
 
   insert into public.events (id, organizer_id, venue_id, title, slug, description, description_ro, genres,
                              starts_at, ends_at, cover_image_url, status, onsale_at, max_per_order, currency,
@@ -1217,14 +1220,17 @@ begin
 
   -- ───────── Platform admin demo data (templates, agreements, promo codes, POS, accreditations) ─────────
   insert into public.ticket_templates (name, layout, accent, footer_text, is_default) values
-    ('Classic A4', 'classic', '#a6e51f', 'Prezintă codul QR la intrare. Biletul nu poate fi revândut peste prețul plătit.', true),
+    ('Classic A4', 'classic', '#a6e51f', 'Prezintă codul QR la intrare. Biletul nu poate fi revândut peste prețul plătit.',
+     not exists (select 1 from public.ticket_templates where is_default)),
     ('Festival wristband', 'festival', '#3dd6ff', 'Schimbă biletul pe brățară la Poarta A.', false),
     ('Minimal mobile', 'minimal', '#f5f5f4', null, false);
 
   insert into public.organizer_agreements (organizer_id, commission_pct, fee_per_ticket_cents, payout_schedule, status, signed_at)
   select o.id, 5 + (o.rn % 4), 200 + (o.rn % 3) * 50, (array['weekly','after_event','monthly'])[1 + (o.rn % 3)::int],
          case when o.verified then 'active' else 'pending' end, v_now - (30 + o.rn * 11) * interval '1 day'
-  from (select id, verified, row_number() over (order by name) as rn from public.organizers) o;
+  from (select id, verified, row_number() over (order by name) as rn from public.organizers) o
+  -- one agreement per organizer: keep the ones that exist (real organizers' included)
+  where not exists (select 1 from public.organizer_agreements a where a.organizer_id = o.id);
 
   insert into public.promo_codes (code, kind, value, event_id, max_uses, uses, starts_at, ends_at, active) values
     ('BILETZEL10', 'percent', 10, null, 500, 37, v_now - interval '10 days', v_now + interval '60 days', true),
@@ -1249,6 +1255,7 @@ begin
             join public.events e on e.id = tt.event_id
             join public.venues v on v.id = e.venue_id
             where v.city = r.city and e.status = 'on_sale' and tt.wave is not null
+              and e.organizer_id = any (array['2b82cf3e-e36c-4c46-86b2-0cfe59a60bc6','3e191ce4-b533-4256-a544-8fd40abff812','bf00e680-b682-4b84-a749-c5e04ec4a974','4752cfbb-6b57-4dc5-a586-30171d46f645','e2a390af-2a82-46c7-b5c6-d113e065d15b','f98449cf-256e-4bdb-b08d-aac7d2a98923','176256e7-f452-4a8b-b4e3-189ffc5a12e3','040aaf71-6fed-48cf-a73e-b6795a41bccb']::uuid[])
             order by random() limit 3) x;
     end loop;
   end loop;

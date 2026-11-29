@@ -12,6 +12,7 @@ import { TicketPicker } from "@/components/ticket-picker";
 import { effectiveOnsale, getPublicEvent, localizedDescription, phase, queueActive, waitingRoomOpen } from "@/lib/events";
 import { formatEventDate } from "@/lib/format";
 import { redis } from "@/lib/redis";
+import { hasReminder, markReminderSeen } from "@/lib/reminders";
 import { getViewer } from "@/lib/supabase/server";
 import { getViewerContext } from "@/lib/viewer-context";
 
@@ -40,7 +41,11 @@ export default async function EventPage({ params }: Props) {
 
   // Page visitors for the organizer dashboard: a Redis counter, not a database write per visit.
   void redis?.incr(`pv:${event.id}`).catch(() => null);
-  const ctx = await getViewerContext(viewer, [event.id]);
+  // "Notify me": opening the event counts as seeing its reminder, so the banner goes away.
+  const [ctx, reminded] = await Promise.all([
+    getViewerContext(viewer, [event.id]),
+    viewer ? markReminderSeen(event.id, viewer.id).then(() => hasReminder(event.id, viewer.id)) : Promise.resolve(false),
+  ]);
   const friends = ctx?.friendsGoing.get(event.id) ?? [];
   const p = phase(event);
   const venue = event.venues;
@@ -161,6 +166,8 @@ export default async function EventPage({ params }: Props) {
       <>
         <h2 className="font-display text-xl font-bold">{t("tickets")}</h2>
         <TicketPicker
+          eventId={event!.id}
+          reminded={reminded}
           slug={event!.slug}
           phase={p}
           onsaleAt={effectiveOnsale(event!)}

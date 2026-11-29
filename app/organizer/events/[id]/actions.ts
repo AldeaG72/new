@@ -3,7 +3,7 @@
 import { revalidatePath, revalidateTag } from "next/cache";
 import { currentWave } from "@/lib/engine/waves";
 import { reservationStore } from "@/lib/redis";
-import { createClient, getViewer } from "@/lib/supabase/server";
+import { createClient, createServiceClient, getViewer } from "@/lib/supabase/server";
 
 type Result = { ok: boolean; message: string };
 
@@ -75,5 +75,19 @@ export async function updateLaunchSettings(eventId: string, formData: FormData):
 export async function sendReminder(eventId: string): Promise<Result> {
   const own = await ownEvent(eventId);
   if (!own) return { ok: false, message: "forbidden" };
-  return { ok: true, message: "reminder_demo" };
+  // Every follower of this organizer gets an in-app banner for the event (no email or push).
+  // Written with the service role: fans can only create their own reminders.
+  const admin = createServiceClient();
+  const { data: followers } = await admin
+    .from("follows")
+    .select("user_id")
+    .eq("target_type", "organizer")
+    .eq("target_id", own.event.organizer_id);
+  const now = new Date().toISOString();
+  const rows = (followers ?? []).map((f) => ({ user_id: f.user_id, event_id: eventId, notify_at: now, source: "organizer", seen_at: null }));
+  if (rows.length) {
+    const { error } = await admin.from("event_reminders").upsert(rows, { onConflict: "user_id,event_id" });
+    if (error) return { ok: false, message: "reminder_failed" };
+  }
+  return { ok: true, message: rows.length ? `reminder_sent:${rows.length}` : "reminder_none" };
 }

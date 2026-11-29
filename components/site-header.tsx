@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { BellRing, LayoutDashboard, LogOut } from "lucide-react";
+import { BellRing, LayoutDashboard, LogOut, Ticket, User, X } from "lucide-react";
 import { redis } from "@/lib/redis";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/actions/auth";
+import { dismissReminder } from "@/app/actions/reminders";
+import { dueReminder } from "@/lib/reminders";
 import { Logo } from "@/components/logo";
 import { LocaleSwitcher } from "@/components/locale-switcher";
 import type { Viewer } from "@/lib/supabase/server";
@@ -43,6 +45,32 @@ async function OfferBanner({ viewer }: { viewer: Viewer }) {
   );
 }
 
+/** "Notify me" / organizer reminder: the sale this viewer was waiting for has opened. */
+async function ReminderBanner({ viewer }: { viewer: Viewer }) {
+  const due = await dueReminder(viewer.id);
+  if (!due?.events) return null;
+  const t = await getTranslations("banner");
+  return (
+    <div role="status" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-card border border-accent bg-accent/10 p-3 text-sm font-medium">
+      <span className="flex items-center gap-2">
+        <BellRing className="size-4 text-accent" aria-hidden />
+        {t(due.source === "organizer" ? "reminderOrganizer" : "reminderSale", { title: due.events.title })}
+      </span>
+      <span className="flex items-center gap-2">
+        <Link href={`/e/${due.events.slug}`} className="min-h-10 rounded-full bg-accent px-4 py-2 font-semibold text-accent-fg">
+          {t("reminderOpen")}
+        </Link>
+        <form action={dismissReminder}>
+          <input type="hidden" name="eventId" value={due.event_id} />
+          <button type="submit" aria-label={t("reminderDismiss")} title={t("reminderDismiss")} className="grid size-10 place-items-center rounded-full text-muted hover:bg-surface hover:text-fg">
+            <X className="size-4" aria-hidden />
+          </button>
+        </form>
+      </span>
+    </div>
+  );
+}
+
 export async function SiteHeader({ viewer }: { viewer: Viewer | null }) {
   // "Online now" for the admin panel: a 5-minute presence key per signed-in user.
   if (viewer && redis) void redis.set(`online:${viewer.id}`, Date.now(), { ex: 300 }).catch(() => null);
@@ -50,12 +78,13 @@ export async function SiteHeader({ viewer }: { viewer: Viewer | null }) {
     <>
       <HeaderBar viewer={viewer} />
       {viewer && viewer.role === "fan" && <OfferBanner viewer={viewer} />}
+      {viewer && <ReminderBanner viewer={viewer} />}
     </>
   );
 }
 
 async function HeaderBar({ viewer }: { viewer: Viewer | null }) {
-  const t = await getTranslations("auth");
+  const [t, tn] = await Promise.all([getTranslations("auth"), getTranslations("nav")]);
   return (
     <header className="flex items-center justify-between gap-3">
       <Link href="/" aria-label="biletzel" className="rounded-lg">
@@ -75,6 +104,15 @@ async function HeaderBar({ viewer }: { viewer: Viewer | null }) {
         )}
         {viewer && (
           <div className="flex items-center gap-2">
+            {/* Phones get these in the bottom navigation; from tablets up they live here. */}
+            <Link href="/tickets" className="hidden min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-muted hover:bg-surface hover:text-fg md:inline-flex">
+              <Ticket className="size-4" aria-hidden />
+              {tn("tickets")}
+            </Link>
+            <Link href="/me" className="hidden min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-muted hover:bg-surface hover:text-fg md:inline-flex">
+              <User className="size-4" aria-hidden />
+              {tn("profile")}
+            </Link>
             {viewer.role === "admin" && (
               <Link
                 href="/admin"

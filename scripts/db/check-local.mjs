@@ -175,3 +175,32 @@ await db.query(`insert into auth.users (id, email, raw_app_meta_data, raw_user_m
   ('e0000000-0000-4000-8000-000000000002', 'org@example.test', '{"provider":"email","role":"organizer"}', '{"display_name":"Real Org"}')`);
 console.log("role from user metadata ignored:", JSON.stringify(await one(`select email, p.role from public.profiles p join auth.users u on u.id = p.id where u.email in ('sneaky@example.test','org@example.test') order by email`)));
 console.log("demo roles after seed:", JSON.stringify(await one(`select u.email, p.role from public.profiles p join auth.users u on u.id = p.id where u.email like '%@demo.pulse.test' order by 1`)));
+
+// ───────── The daily reset keeps real users' data ─────────
+{
+  const venue = (await one(`select id from public.venues where name = 'Grădina Tei'`))[0].id;
+  await db.query(`insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values ('e0000000-0000-4000-8000-000000000003', 'real@example.test', '{"provider":"email","role":"organizer"}', '{"display_name":"Real Org 2"}')`);
+  await db.query(`insert into public.organizers (id, owner_id, name, slug) values ('e0000000-0000-4000-8000-0000000000a1', 'e0000000-0000-4000-8000-000000000003', 'Real Club', 'real-club')`);
+  await db.query(`insert into public.events (id, organizer_id, venue_id, slug, title, starts_at, status, currency, genres)
+                  values ('e0000000-0000-4000-8000-0000000000e1', 'e0000000-0000-4000-8000-0000000000a1', $1, 'real-event', 'Real Event', now() + interval '30 days', 'published', 'RON', array['jazz'])`, [venue]);
+  await db.query(`insert into public.promo_codes (code, kind, value) values ('ADMINMADE', 'percent', 15)`);
+  for (let i = 0; i < 2; i++) await seed();
+  console.log("after two resets:", JSON.stringify(await one(`select
+    (select venue_id is not null from public.events where id = 'e0000000-0000-4000-8000-0000000000e1') real_event_keeps_venue,
+    (select count(*)::int from public.promo_codes where code = 'ADMINMADE') admin_promo_kept,
+    (select count(*)::int from public.organizer_agreements where organizer_id = 'e0000000-0000-4000-8000-0000000000a1') real_org_agreements,
+    (select count(*)::int from public.ticket_templates where is_default) default_templates,
+    (select count(*)::int from public.points_of_sale) pos`)));
+}
+
+// ───────── 0009: reminders (Notify me) ─────────
+{
+  const ev = (await one(`select id from public.events where status = 'published' limit 1`))[0].id;
+  const mine = await as("authenticated", FAN, `insert into public.event_reminders (user_id, event_id, notify_at) values ('${FAN}', '${ev}', now() - interval '1 minute') returning event_id`).catch((e) => e.message);
+  const forged = await as("authenticated", FAN, `insert into public.event_reminders (user_id, event_id, notify_at, source) values ('${FAN}', '${ev}', now(), 'organizer') on conflict do nothing returning event_id`).catch((e) => "refused");
+  const forOther = await as("authenticated", FAN, `insert into public.event_reminders (user_id, event_id, notify_at) values ('${ORG}', '${ev}', now()) returning event_id`).catch(() => "refused");
+  const orgSees = await as("authenticated", ORG, `select count(*)::int n from public.event_reminders`);
+  const seen = await as("authenticated", FAN, `update public.event_reminders set seen_at = now() where user_id = '${FAN}' returning seen_at is not null as ok`);
+  const moved = await as("authenticated", FAN, `update public.event_reminders set notify_at = now() + interval '1 day' where user_id = '${FAN}' returning 1`).catch(() => "refused");
+  console.log("reminders:", JSON.stringify({ own_insert: Array.isArray(mine) && mine.length === 1, forged_organizer_source: forged, for_other_user: forOther, organizer_reads_fan_rows: orgSees[0].n, mark_seen: seen[0]?.ok, change_notify_at: moved }));
+}

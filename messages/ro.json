@@ -95,7 +95,9 @@
     "filters": "Filtre",
     "from": "de la {price}",
     "seeAll": "Vezi tot",
-    "empty": "Încă nu sunt evenimente aici."
+    "empty": "Încă nu sunt evenimente aici.",
+    "searchLabel": "Caută evenimente",
+    "searchPlaceholder": "Caută un eveniment, artist, local sau oraș"
   },
   "badge": {
     "sold_out": "Sold out",
@@ -137,7 +139,8 @@
     "selectTicket": "Alege tipul de bilet",
     "notifySet": "Te anunțăm",
     "back": "Înapoi",
-    "enterWaitingRoom": "Intră în sala de așteptare"
+    "enterWaitingRoom": "Intră în sala de așteptare",
+    "notifyHint": "Vezi un banner în aplicație când începe vânzarea."
   },
   "pages": {
     "ticketsSoon": "Biletele tale cu QR live apar la pasul 7.",
@@ -405,12 +408,14 @@
     "msg": {
       "settings_saved": "Salvat.",
       "price_updated": "Preț actualizat.",
-      "reminder_demo": "Demo: reminder pregătit pentru urmăritori (nu se trimit mesaje reale).",
       "only_future_waves": "Doar valurile viitoare își pot schimba prețul.",
       "no_next_wave": "Nu există un val următor.",
       "forbidden": "Nu ai voie.",
       "invalid_price": "Preț invalid.",
-      "moved": "Valul următor e deschis ({count} bilete mutate)."
+      "moved": "Valul următor e deschis ({count} bilete mutate).",
+      "reminder_sent": "Reminder trimis: {count} urmăritori îl vor vedea în aplicație.",
+      "reminder_none": "Încă nu te urmărește nimeni, deci nu are cine primi reminderul.",
+      "reminder_failed": "Reminderul nu s-a putut trimite. Încearcă din nou."
     },
     "addDateDemo": "Demo: din acest eveniment s-ar crea o dată suplimentară."
   },
@@ -434,7 +439,11 @@
   },
   "banner": {
     "offer": "Ai un bilet rezervat la {title} — ai 15 minute să-l plătești.",
-    "pay": "Plătește acum"
+    "pay": "Plătește acum",
+    "reminderSale": "Biletele pentru {title} sunt în vânzare acum.",
+    "reminderOrganizer": "{title}: organizatorul pe care îl urmărești ți-a trimis un reminder.",
+    "reminderOpen": "Vezi biletele",
+    "reminderDismiss": "Închide"
   },
   "scan": {
     "title": "Scanner la intrare",
@@ -848,23 +857,23 @@
         "text": "Pui evenimentele în câteva minute, urmărești vânzările live și îți construiești o comunitate care revine.",
         "a": "Calendar de evenimente și valuri de preț care se deschid singure",
         "b": "Scanner la intrare cu QR rotativ, fără capturi de ecran revândute",
-        "c": "Case de bilete și casieri cu stoc alocat"
+        "c": "Panou live: vânzări pe valuri, încasări și locuri rămase"
       },
       "promoter": {
         "tab": "Promotor",
         "title": "Lansări care nu cad",
         "text": "Sala de așteptare și coada virtuală țin vânzarea în picioare chiar și când vin zeci de mii de oameni deodată.",
         "a": "Coadă corectă: ordinea se stabilește la deschidere, nu după viteza conexiunii",
-        "b": "Coduri promoționale pe eveniment sau pe toată oferta",
+        "b": "Schimbi prețul valurilor viitoare direct din panou",
         "c": "Recomandări din datele de vânzare, nu din intuiție"
       },
       "festival": {
         "tab": "Festival",
         "title": "Mii de oameni, zero haos la porți",
-        "text": "De la acreditări pentru staff și presă până la puncte de vânzare și decontări, totul într-un singur loc.",
-        "a": "Grupuri de acreditări cu zone și import din CSV",
+        "text": "Sala de așteptare, valurile de preț și lista de așteptare țin vânzarea în ordine, iar scannerul ține porțile în mișcare.",
+        "a": "Extra-opțiuni vândute odată cu biletul: merch, parcare, VIP",
         "b": "Listă de așteptare: biletele returnate ajung automat la următorul fan",
-        "c": "Rapoarte pe zi, pe oraș și pe canal de vânzare"
+        "c": "Vânzări live pe valuri și recomandări pentru următoarea lansare"
       }
     },
     "statsLabel": "Cifre din prototip",
@@ -931,24 +940,24 @@
       },
       "ai": {
         "title": "Eveniment creat cu AI",
-        "text": "Scrii o idee, primești descrierea, valurile și extra-opțiunile."
+        "text": "Scrii o idee sau pornești de la un exemplu: primești descrierea, valurile și extra-opțiunile."
       },
       "scan": {
         "title": "Scanner la intrare",
         "text": "QR care se schimbă la 30 de secunde și funcționează pe orice telefon."
       },
-      "pos": {
-        "title": "Puncte de vânzare",
-        "text": "Case de bilete, casieri, stoc și rapoarte pe numerar și card."
+      "upsells": {
+        "title": "Extra-opțiuni",
+        "text": "Merch, parcare sau upgrade VIP, adăugate în coș la plată."
       }
     },
     "built": {
-      "title": "Construit împreună cu tine",
-      "text": "Fiecare funcție pornește de la o problemă reală a unui organizator. Ascultăm, iterăm și livrăm repede."
+      "title": "Construit pe probleme reale",
+      "text": "Fiecare funcție pornește de la ce se strică în seara unei lansări mari: cozi care cad, bilete la negru, locuri nevândute."
     },
     "support": {
-      "title": "Suport de la oameni care te înțeleg",
-      "text": "În seara lansării nu ești singur: vezi live ce se întâmplă și ce poți face."
+      "title": "Repetiție înainte de lansare",
+      "text": "În camera de control rulezi o simulare cu până la 100.000 de cumpărători și vezi cum se comportă coada, înainte să deschizi vânzarea."
     },
     "stepsTitle": "Cum începi",
     "steps": {
