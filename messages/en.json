@@ -773,7 +773,8 @@
     "idxScans": "Index scans",
     "indexesTitle": "Indexes",
     "tableCol": "Table",
-    "definition": "Definition"
+    "definition": "Definition",
+    "makeOrganizer": "Make organizer"
   },
   "login": {
     "tabs": {

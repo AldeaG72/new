@@ -1,5 +1,6 @@
 import { getLocale, getTranslations } from "next-intl/server";
-import { AdminPage, DataTable, SearchBar, Tag } from "@/components/admin/ui";
+import { AdminPage, DataTable, SearchBar, Tag, btn } from "@/components/admin/ui";
+import { makeOrganizer } from "@/lib/admin/actions";
 import { requireAdmin } from "@/lib/admin/server";
 import { toRon, withSql } from "@/lib/admin/sql";
 import { formatMoney, formatNumber } from "@/lib/format";
@@ -50,6 +51,17 @@ export default async function AdminCustomers({ searchParams }: { searchParams: P
           { key: "tickets", label: t("col.tickets"), align: "right", render: (r) => formatNumber(r.tickets, locale) },
           { key: "spend", label: t("col.spend"), align: "right", render: (r) => formatMoney((r.spend ?? []).reduce((s, x) => s + toRon(Number(x.cents), x.currency), 0), "RON", locale) },
           { key: "created", label: t("col.created"), render: (r) => new Date(r.created_at).toLocaleDateString(locale === "ro" ? "ro-RO" : "en-GB") },
+          {
+            key: "act",
+            label: "",
+            render: (r) =>
+              r.role === "fan" && !r.is_demo ? (
+                <form action={makeOrganizer}>
+                  <input type="hidden" name="id" value={r.id} />
+                  <button type="submit" className={btn}>{tp("makeOrganizer")}</button>
+                </form>
+              ) : null,
+          },
         ]}
       />
     </AdminPage>

@@ -121,6 +121,10 @@ export async function signUp(formData: FormData) {
   }
 
   if (as === "organizer") {
+    // Set the role explicitly as well: the auth service may write app metadata after the
+    // insert that creates the profile, so the trigger alone could see no role.
+    const { error: roleError } = await admin.from("profiles").update({ role: "organizer" }).eq("id", created!.user!.id);
+    if (roleError) console.error("[sign-up] organizer role failed", roleError.message);
     const base = slugify(orgName);
     const slug = `${base}-${created!.user!.id.slice(0, 6)}`;
     const { error: orgError } = await admin.from("organizers").insert({ owner_id: created!.user!.id, name: orgName, slug, verified: false });

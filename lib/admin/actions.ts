@@ -48,6 +48,22 @@ export async function setDefaultTemplate(formData: FormData) {
 
 // ───────── Catalog ─────────
 
+/** Turns a fan account into an organizer: role, app metadata and an organizer profile to own events. */
+export async function makeOrganizer(formData: FormData) {
+  const { db } = await requireAdmin();
+  const id = String(formData.get("id") ?? "");
+  const { data: profile } = await db.from("profiles").select("id, display_name, role").eq("id", id).single();
+  if (!profile || profile.role !== "fan") return;
+  await db.auth.admin.updateUserById(id, { app_metadata: { role: "organizer" } });
+  await db.from("profiles").update({ role: "organizer" }).eq("id", id);
+  const { data: existing } = await db.from("organizers").select("id").eq("owner_id", id).maybeSingle();
+  if (!existing) {
+    const base = profile.display_name.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "organizator";
+    await db.from("organizers").insert({ owner_id: id, name: profile.display_name, slug: `${base}-${id.slice(0, 6)}`, verified: false });
+  }
+  back("/admin/customers");
+}
+
 export async function setEventStatus(formData: FormData) {
   const { db } = await requireAdmin();
   const status = String(formData.get("status"));
