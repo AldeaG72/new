@@ -37,6 +37,20 @@ export function formatEventDate(iso: string, locale: string, city?: string | nul
   }).format(new Date(iso));
 }
 
+/**
+ * When a sale opens, as a fan would say it: "in 45 min" / "in 5 h" within a day, then the
+ * weekday and time ("Tue 20:00") within a week, then the date ("12 Dec"). Local to the venue.
+ */
+export function saleOpens(iso: string, locale: string, city?: string | null, now = Date.now()): { in: string } | { at: string } {
+  const ms = new Date(iso).getTime() - now;
+  if (ms < 24 * 3_600_000) return { in: shortUntil(iso, now) };
+  const opts: Intl.DateTimeFormatOptions =
+    ms < 7 * 86_400_000
+      ? { weekday: locale === "ro" ? "long" : "short", hour: "2-digit", minute: "2-digit" }
+      : { day: "numeric", month: "short" };
+  return { at: new Intl.DateTimeFormat(intlLocale(locale), { ...opts, timeZone: cityTimeZone(city) }).format(new Date(iso)) };
+}
+
 /** Compact relative label for cards: "45 min", "2 h", "3 d". */
 export function shortUntil(iso: string, now = Date.now()) {
   const mins = Math.max(1, Math.round((new Date(iso).getTime() - now) / 60000));

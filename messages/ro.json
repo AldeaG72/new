@@ -72,11 +72,11 @@
   },
   "landing": {
     "eyebrow": "Prototip · date fictive",
-    "headline": "Bilete corecte. Lansări care nu cad.",
+    "headline": "Bilete corecte. Fără speculă, fără blocaje.",
     "sub": "Ce funcționează azi pentru festivaluri mari devine o platformă pentru orice organizator: AI-ul face munca organizatorului, fanii au o experiență corectă, iar lansările mari nu cad.",
     "demoFan": "Intră ca fan demo",
     "demoOrganizer": "Intră ca organizator demo",
-    "controlRoom": "Deschide camera de control",
+    "controlRoom": "Vezi simularea unei lansări cu 100.000 de oameni",
     "pillarFans": "Corect pentru fani",
     "pillarFansText": "Ordine aleatorie în coadă, revânzare la prețul plătit, QR care nu poate fi revândut ca screenshot.",
     "pillarAi": "AI pentru organizatori",
@@ -115,13 +115,17 @@
     "searchLabel": "Caută evenimente",
     "searchPlaceholder": "Caută un eveniment, artist, local sau oraș",
     "countLabel": "{count, plural, one {eveniment} few {evenimente} other {de evenimente}}",
-    "whatsOn": "Ce se întâmplă"
+    "whatsOn": "Ce se întâmplă",
+    "clearSearch": "Șterge căutarea",
+    "clearAll": "Șterge căutarea și filtrele",
+    "noResultsHelp": "Încearcă alt cuvânt sau mai puține filtre."
   },
   "badge": {
     "sold_out": "Sold out",
     "last_tickets": "Ultimele bilete",
-    "launch": "Lansare în {time}",
-    "past": "Încheiat"
+    "past": "Încheiat",
+    "launchIn": "Vânzarea începe în {time}",
+    "launchAt": "Vânzarea începe {when}"
   },
   "genres": {
     "techno": "Techno",
@@ -1021,7 +1025,7 @@
     "eventTitle": "Market: bilete de la fani",
     "eventText": "Bilete puse în vânzare de alți fani, la cel mult 90% din cât au plătit. Biletul se mută în contul tău după plată; vechiul cod QR nu mai merge.",
     "homeTitle": "Market",
-    "homeText": "Bilete revândute de fani, mereu sub prețul plătit.",
+    "homeText": "Revândute de fani mai ieftin decât le-au plătit. Primești un bilet nou, iar cel vechi nu mai funcționează.",
     "seeAll": "Vezi tot Market-ul",
     "empty": "Momentan nu e niciun bilet la revânzare.",
     "pageText": "Fanii care nu mai pot ajunge își revând biletele aici, la cel mult 90% din cât au plătit. Nu vezi cine vinde, doar biletul și prețul.",

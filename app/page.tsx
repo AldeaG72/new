@@ -166,9 +166,11 @@ export default async function Feed({ searchParams }: { searchParams: Promise<Sea
           <div className="mb-4 flex items-baseline justify-between">
             <h2 className="font-display text-2xl font-bold">{t("feed.results", { count: filtered.length })}</h2>
             <Link href="/#filters" className="text-sm font-medium text-accent hover:underline">
-              {t("feed.clear")}
+              {/* Say exactly what the link removes: it resets the search text too */}
+              {terms.length ? t(genre || city || when !== "all" ? "feed.clearAll" : "feed.clearSearch") : t("feed.clear")}
             </Link>
           </div>
+          {filtered.length === 0 && <p className="-mt-2 mb-4 text-muted">{t("feed.noResultsHelp")}</p>}
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {filtered.map((e) => (
               <EventCard key={e.id} event={e} friends={friendsOf(e)} />

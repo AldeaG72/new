@@ -72,11 +72,11 @@
   },
   "landing": {
     "eyebrow": "Prototype · fictional data",
-    "headline": "Fair tickets. Launches that don't crash.",
+    "headline": "Fair tickets. No scalpers, no crashes.",
     "sub": "What works today for the biggest festivals, open to every organizer: AI does the organizer's work, fans get a fair experience and 100,000-person launches stay up.",
     "demoFan": "Enter as demo fan",
     "demoOrganizer": "Enter as demo organizer",
-    "controlRoom": "Open the control room",
+    "controlRoom": "Watch a 100,000-person launch, simulated",
     "pillarFans": "Fair for fans",
     "pillarFansText": "Random queue order, price-capped resale, QR codes that can't be screenshotted.",
     "pillarAi": "AI for organizers",
@@ -115,13 +115,17 @@
     "searchLabel": "Search events",
     "searchPlaceholder": "Search an event, artist, venue or city",
     "countLabel": "{count, plural, one {event} other {events}}",
-    "whatsOn": "What's on"
+    "whatsOn": "What's on",
+    "clearSearch": "Clear search",
+    "clearAll": "Clear search and filters",
+    "noResultsHelp": "Try another word or fewer filters."
   },
   "badge": {
     "sold_out": "Sold out",
     "last_tickets": "Last tickets",
-    "launch": "Launch in {time}",
-    "past": "Ended"
+    "past": "Ended",
+    "launchIn": "Sale opens in {time}",
+    "launchAt": "Sale opens {when}"
   },
   "genres": {
     "techno": "Techno",
@@ -1021,7 +1025,7 @@
     "eventTitle": "Market: tickets from fans",
     "eventText": "Tickets other fans put up for sale, at no more than 90% of what they paid. The ticket moves to your account once paid; the old QR stops working.",
     "homeTitle": "Market",
-    "homeText": "Tickets resold by fans, always below what they paid.",
+    "homeText": "Resold by fans for less than they paid. You get a fresh ticket and the old one stops working.",
     "seeAll": "See the whole Market",
     "empty": "No tickets for resale right now.",
     "pageText": "Fans who can't make it resell their tickets here, at no more than 90% of what they paid. You never see who sells, only the ticket and the price.",

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { AvatarStack } from "@/components/avatars";
 import { badge, fromPrice, type PublicEvent } from "@/lib/events";
-import { formatEventDate, formatMoney, shortUntil } from "@/lib/format";
+import { formatEventDate, formatMoney, saleOpens } from "@/lib/format";
 import type { FriendGoing } from "@/lib/viewer-context";
 import { cn } from "@/lib/utils";
 
@@ -26,6 +26,7 @@ export async function EventCard({
   priority?: boolean;
 }) {
   const [t, locale] = await Promise.all([getTranslations(), getLocale()]);
+  const launchLabel = (o: ReturnType<typeof saleOpens>) => ("in" in o ? t("badge.launchIn", { time: o.in }) : t("badge.launchAt", { when: o.at }));
   const b = badge(event);
   const price = fromPrice(event);
 
@@ -47,7 +48,7 @@ export async function EventCard({
         )}
         {b && (
           <span className={cn("absolute left-3 top-3 rounded-full px-2.5 py-1 text-xs font-bold", BADGE_STYLE[b.kind])}>
-            {b.kind === "launch" ? t("badge.launch", { time: shortUntil(b.at) }) : t(`badge.${b.kind}`)}
+            {b.kind === "launch" ? launchLabel(saleOpens(b.at, locale, event.venues?.city)) : t(`badge.${b.kind}`)}
           </span>
         )}
       </div>

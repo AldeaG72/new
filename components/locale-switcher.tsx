@@ -7,6 +7,9 @@ import { setLocale } from "@/app/actions/locale";
 import { locales } from "@/i18n/config";
 import { cn } from "@/lib/utils";
 
+/** Each language named in itself, for screen readers; the button shows the short code. */
+const NAMES: Record<string, string> = { en: "English", ro: "Română" };
+
 export function LocaleSwitcher({ className }: { className?: string }) {
   const current = useLocale();
   const t = useTranslations("common");
@@ -28,6 +31,8 @@ export function LocaleSwitcher({ className }: { className?: string }) {
           key={l}
           type="button"
           aria-pressed={current === l}
+          aria-label={NAMES[l]}
+          lang={l}
           disabled={pending}
           onClick={() =>
             startTransition(async () => {
