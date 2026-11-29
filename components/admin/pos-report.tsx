@@ -24,7 +24,7 @@ export async function PosReport({ by }: { by: "cashier" | "pos" }) {
       from public.pos_sales s join public.cashiers c on c.id = s.cashier_id join public.points_of_sale p on p.id = s.pos_id
       group by 1, 2, 3 order by revenue desc`,
     perDay: await sql<{ day: string; cash: string; card: string }[]>`
-      select s.sold_at::date::text day,
+      select s.sold_at::date::text as day,
              sum(case when s.payment = 'cash' then ${sql.unsafe(ron)} else 0 end)::bigint cash,
              sum(case when s.payment = 'card' then ${sql.unsafe(ron)} else 0 end)::bigint card
       from public.pos_sales s group by 1 order by 1`,

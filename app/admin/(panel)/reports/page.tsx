@@ -26,7 +26,7 @@ export default async function AdminReports() {
              (select count(*)::int from public.orders where status = 'refunded') refunds
       from public.orders o where o.status = 'paid'`;
     const perDay = await sql<{ day: string; revenue: string; orders: number }[]>`
-      select o.paid_at::date::text day, sum(${sql.unsafe(ron)})::bigint revenue, count(*)::int orders
+      select o.paid_at::date::text as day, sum(${sql.unsafe(ron)})::bigint revenue, count(*)::int orders
       from public.orders o where o.status = 'paid' and o.paid_at > now() - interval '30 days' group by 1 order by 1`;
     return { summary, perDay, organizers: await by("g.name"), cities: await by("coalesce(v.city, '—')"), events: await by("e.title") };
   });

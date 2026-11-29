@@ -155,6 +155,12 @@ const pageQueries = {
     (select count(distinct user_id)::int from public.waitlist_entries where status in ('waiting','offered')) waitlisted,
     (select count(distinct user_id)::int from public.follows) followers, (select count(*)::int from public.profiles where not share_attendance) private_profiles`,
   marketing: `select p.code, coalesce((select sum(o.discount_cents)::int from public.orders o where o.promo_code_id = p.id and o.status = 'paid'), 0) d from public.promo_codes p left join public.events e on e.id = p.event_id`,
+  reportsPerDay: `select o.paid_at::date::text as day, sum(case when o.currency = 'EUR' then o.total_cents * 4.97 else o.total_cents end)::bigint revenue, count(*)::int orders from public.orders o where o.status = 'paid' group by 1 order by 1`,
+  reportsBy: `select coalesce(v.city, '—') as label, count(*)::int orders, sum((select coalesce(sum(i.quantity),0) from public.order_items i where i.order_id = o.id and i.ticket_type_id is not null))::int tickets
+    from public.orders o join public.events e on e.id = o.event_id join public.organizers g on g.id = e.organizer_id left join public.venues v on v.id = e.venue_id where o.status = 'paid' group by 1 limit 2`,
+  posByCashier: `select c.id::text as key, c.name as label, p.name as sub, sum(s.quantity)::int tickets,
+    sum(case when s.payment = 'cash' then s.amount_cents else 0 end)::bigint cash from public.pos_sales s join public.cashiers c on c.id = s.cashier_id join public.points_of_sale p on p.id = s.pos_id group by 1, 2, 3 limit 2`,
+  posPerDay: `select s.sold_at::date::text as day, sum(case when s.payment = 'card' then s.amount_cents else 0 end)::bigint card from public.pos_sales s group by 1 order by 1 limit 2`,
   covers: `select cover_image_url url, count(*)::int n from public.events where cover_image_url is not null group by 1 limit 2`,
   tables: `select relname, n_live_tup::int, pg_size_pretty(pg_total_relation_size(relid)) from pg_stat_user_tables where schemaname = 'public' limit 2`,
   indexes: `select s.indexrelname, i.indexdef from pg_stat_user_indexes s join pg_indexes i on i.schemaname = s.schemaname and i.indexname = s.indexrelname where s.schemaname = 'public' limit 2`,
