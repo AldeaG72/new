@@ -10,6 +10,12 @@ import SplitText from "@/components/react-bits/split-text";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
+/** A die-cut notch: a circle of page colour centred on the perforation, cut in half along it. */
+const NOTCH = "pointer-events-none absolute z-10 size-6 rounded-full bg-bg md:size-7";
+// Phones tear along the bottom edge (ticket keeps the top half); wider screens along the right edge.
+const NOTCH_TICKET = "[clip-path:inset(0_0_50%_0)] md:[clip-path:inset(0_50%_0_0)]";
+const NOTCH_STUB = "[clip-path:inset(50%_0_0_0)] md:[clip-path:inset(0_0_0_50%)]";
+
 type NextLaunch = { title: string; slug: string; city: string | null; onsaleAt: string } | null;
 
 /**
@@ -58,10 +64,12 @@ export function HomeHero({
       <div className="relative grid md:grid-cols-[minmax(0,1fr)_minmax(250px,320px)]">
         {/* Main part of the ticket */}
         <div className="relative rounded-t-[28px] bg-paper px-6 pb-9 pt-8 text-ink sm:px-10 sm:pt-10 md:rounded-l-[28px] md:rounded-tr-none md:pb-12">
-          {/* Perforation and the two die-cut notches, on the edge the stub tears from */}
+          {/* Perforation and the two die-cut notches, on the edge the stub tears from. Each notch is
+              cut in half along the perforation: this half stays with the ticket, the other half
+              travels with the stub, so nothing is left floating when the stub tears off. */}
           <div aria-hidden className="pointer-events-none absolute inset-x-6 bottom-0 border-b-2 border-dashed border-ink/35 md:inset-x-auto md:inset-y-7 md:right-0 md:border-b-0 md:border-r-2" />
-          <span aria-hidden className="absolute z-10 -bottom-3 -left-3 size-6 rounded-full bg-bg md:-right-3.5 md:-top-3.5 md:bottom-auto md:left-auto md:size-7" />
-          <span aria-hidden className="absolute z-10 -bottom-3 -right-3 size-6 rounded-full bg-bg md:-bottom-3.5 md:-right-3.5 md:size-7" />
+          <span aria-hidden className={`${NOTCH} ${NOTCH_TICKET} -bottom-3 -left-3 md:-right-3.5 md:-top-3.5 md:bottom-auto md:left-auto`} />
+          <span aria-hidden className={`${NOTCH} ${NOTCH_TICKET} -bottom-3 -right-3 md:-bottom-3.5 md:-right-3.5`} />
 
           {/* Split-flap style reveal, like a departures board turning over */}
           <SplitText
@@ -89,6 +97,9 @@ export function HomeHero({
 
         {/* Stub: the next real launch */}
         <div data-stub className="relative will-change-transform">
+          {/* The stub's halves of the two notches */}
+          <span aria-hidden className={`${NOTCH} ${NOTCH_STUB} -left-3 -top-3 md:-left-3.5 md:-top-3.5`} />
+          <span aria-hidden className={`${NOTCH} ${NOTCH_STUB} -right-3 -top-3 md:-bottom-3.5 md:-left-3.5 md:right-auto md:top-auto`} />
           <div
             data-stub-inner
             className="flex h-full flex-col justify-between gap-6 rounded-b-[28px] bg-accent px-6 py-8 text-accent-fg sm:px-8 md:rounded-r-[28px] md:rounded-bl-none md:py-10"
