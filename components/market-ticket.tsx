@@ -21,6 +21,9 @@ export type MarketTicketView = {
   eventTitle?: string;
   when: string;
   place?: string | null;
+  /** How many tickets of this kind fans are selling; the card shows the cheapest. */
+  count?: number;
+  forSaleLabel?: string;
 };
 
 /**
@@ -28,7 +31,7 @@ export type MarketTicketView = {
  * toward the pointer like a ticket you pick up to read; on touch and with reduced motion it stays flat.
  * The seller is never shown: only what the ticket is and what it costs.
  */
-export function MarketTicket({ t, labels, compact = false }: { t: MarketTicketView; labels: { buy: string; was: string; save: string; vip: string }; compact?: boolean }) {
+export function MarketTicket({ t, labels, compact = false }: { t: MarketTicketView; labels: { buy: string; was: string; save: string; vip: string; from?: string }; compact?: boolean }) {
   const card = useRef<HTMLAnchorElement>(null);
 
   useGSAP(
@@ -79,11 +82,13 @@ export function MarketTicket({ t, labels, compact = false }: { t: MarketTicketVi
         </p>
         {t.typeDescription && <p className="mt-0.5 line-clamp-1 text-xs text-ink/65">{t.typeDescription}</p>}
         {t.place && <p className="mt-0.5 line-clamp-1 text-xs text-ink/65">{t.place}</p>}
+        {(t.count ?? 0) > 1 && t.forSaleLabel && <p className="mt-1 text-xs font-semibold text-ink">{t.forSaleLabel}</p>}
       </div>
       <div className="flex w-32 flex-col items-center justify-center gap-1 bg-accent px-2 py-3 text-center text-accent-fg sm:w-36">
         <span className="text-[11px] font-semibold opacity-70 line-through decoration-1">
           {labels.was} {t.original}
         </span>
+        {(t.count ?? 0) > 1 && labels.from && <span className="-mb-1 text-[11px] font-semibold">{labels.from}</span>}
         <span className="whitespace-nowrap font-poster text-2xl font-black leading-none tabular-nums sm:text-[1.7rem]">{t.price}</span>
         {t.savePct > 0 && <span className="rounded-full bg-accent-fg px-2 py-0.5 text-[11px] font-bold text-accent">{labels.save.replace("{pct}", String(t.savePct))}</span>}
         <span className="mt-1 text-xs font-bold underline-offset-4 group-hover:underline">{labels.buy}</span>

@@ -1045,7 +1045,9 @@
       "payments_not_configured": "Plățile nu sunt configurate.",
       "sign_in_required": "Intră în cont ca să cumperi.",
       "failed": "Ceva n-a mers. Încearcă din nou."
-    }
+    },
+    "from": "de la",
+    "forSale": "{count, plural, one {# bilet de vânzare} few {# bilete de vânzare} other {# de bilete de vânzare}}"
   },
   "wallet": {
     "sell": "Vinde",

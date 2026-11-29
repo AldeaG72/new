@@ -25,7 +25,7 @@ async function views(listings: MarketListing[], withEvent: boolean): Promise<Mar
 
 async function labels() {
   const t = await getTranslations("market");
-  return { buy: t("buy"), was: t("was"), save: t("save", { pct: "{pct}" }), vip: t("vip") };
+  return { buy: t("buy"), was: t("was"), save: t("save", { pct: "{pct}" }), vip: t("vip"), from: t("from") };
 }
 
 /** Event page: every ticket fans are reselling for this event. Hidden when there are none. */
@@ -52,9 +52,20 @@ export async function EventMarket({ eventId }: { eventId: string }) {
 
 /** Home page: the whole market in one swipeable row. */
 export async function HomeMarket() {
-  const listings = await getMarketListings({ limit: 16 });
+  const listings = await getMarketListings({ limit: 120 });
   if (listings.length === 0) return null;
-  const [t, items, l] = await Promise.all([getTranslations("market"), views(listings, true), labels()]);
+  // One ticket per event and ticket type: the cheapest (listings come cheapest first), with how
+  // many more fans are selling. Eleven near-identical stubs in a row read like a glitch.
+  const groups = new Map<string, { first: MarketListing; count: number }>();
+  for (const l of listings) {
+    const key = `${l.event.slug}|${l.typeName}`;
+    const g = groups.get(key);
+    if (g) g.count += 1;
+    else groups.set(key, { first: l, count: 1 });
+  }
+  const picked = [...groups.values()].slice(0, 16);
+  const [t, base, l] = await Promise.all([getTranslations("market"), views(picked.map((g) => g.first), true), labels()]);
+  const items = base.map((v, i) => ({ ...v, count: picked[i].count, forSaleLabel: t("forSale", { count: picked[i].count }) }));
   return (
     <section aria-labelledby="home-market" className="mt-12">
       <div className="mb-4 flex items-end justify-between gap-4">

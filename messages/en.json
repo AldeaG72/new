@@ -1045,7 +1045,9 @@
       "payments_not_configured": "Payments are not configured.",
       "sign_in_required": "Sign in to buy.",
       "failed": "Something went wrong. Please try again."
-    }
+    },
+    "from": "from",
+    "forSale": "{count, plural, one {# ticket for sale} other {# tickets for sale}}"
   },
   "wallet": {
     "sell": "Sell",
