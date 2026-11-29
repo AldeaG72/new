@@ -36,7 +36,7 @@ export default async function OrganizerHome() {
       <div className="mx-auto flex min-h-dvh w-full max-w-5xl flex-col px-5 pb-10 pt-5 sm:px-8">
         <SiteHeader viewer={viewer} />
         <main className="flex flex-1 flex-col items-start justify-center gap-4 py-14">
-          <h1 className="font-display text-3xl font-bold">{t("notOrganizer")}</h1>
+          <h1 className="font-poster text-5xl font-black leading-none">{t("notOrganizer")}</h1>
           <p className="text-muted">{t("signInPrompt")}</p>
           <DemoLoginButtons only="organizer" next="/organizer" />
         </main>
@@ -59,7 +59,7 @@ export default async function OrganizerHome() {
       <main className="py-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="font-display text-3xl font-bold">{t("title")}</h1>
+            <h1 className="font-poster text-5xl font-black leading-none">{t("title")}</h1>
             <p className="mt-1 text-muted">{t(viewer.isDemo ? "subtitle" : "subtitleOwn", { name: org?.name ?? viewer.displayName })}</p>
           </div>
           <div className="flex flex-wrap gap-2">

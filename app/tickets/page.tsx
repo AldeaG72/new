@@ -1,11 +1,9 @@
-import Image from "next/image";
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
-import { QrCode } from "lucide-react";
 import { BottomNav } from "@/components/bottom-nav";
 import { DemoLoginButtons } from "@/components/demo-login-buttons";
 import { SiteHeader } from "@/components/site-header";
-import { TicketQr } from "@/components/ticket-qr";
+import { WalletTicket } from "@/components/wallet-ticket";
 import { formatEventDate } from "@/lib/format";
 import { createClient, getViewer } from "@/lib/supabase/server";
 
@@ -29,7 +27,7 @@ export default async function TicketsPage() {
       <div className="mx-auto min-h-dvh w-full max-w-3xl px-5 pb-28 pt-5 sm:px-8">
         <SiteHeader viewer={null} />
         <main className="space-y-4 py-14">
-          <h1 className="font-display text-3xl font-bold">{t("title")}</h1>
+          <h1 className="font-poster text-5xl font-black">{t("title")}</h1>
           <p className="text-muted">{t("signIn")}</p>
           <DemoLoginButtons only="fan" next="/tickets" />
         </main>
@@ -69,37 +67,27 @@ export default async function TicketsPage() {
             list.length > 0 && (
               <section key={title} className="mt-8">
                 <h2 className="mb-3 font-display text-xl font-bold">{title}</h2>
-                <ul className="space-y-3">
+                <ul className="space-y-4">
                   {list.map((r, i) => {
                     const e = r.ticket_types!.events!;
                     const isUpcoming = title === t("upcoming");
                     return (
-                      <li key={r.id} className="space-y-2">
-                        <Link href={`/e/${e.slug}`} className="flex gap-4 overflow-hidden rounded-card border border-line bg-surface hover:border-fg/30">
-                          <div className="relative min-h-24 w-28 shrink-0 sm:w-40">
-                            {e.cover_image_url && <Image src={e.cover_image_url} alt="" fill sizes="160px" className="object-cover" />}
-                          </div>
-                          <div className="min-w-0 flex-1 py-3 pr-4">
-                            <p className="text-xs font-semibold uppercase tracking-wide text-accent">
-                              {formatEventDate(e.starts_at, locale, e.venues?.city)}
-                            </p>
-                            <p className="truncate font-display text-lg font-semibold">{e.title}</p>
-                            <p className="truncate text-sm text-muted">
-                              {r.ticket_types!.name} · {t("ticketNo", { n: r.seq })} · {e.venues?.city}
-                            </p>
-                          </div>
-                        </Link>
-                        {isUpcoming && r.status === "valid" && (
-                          <details open={i === 0} className="group rounded-card border border-line bg-surface p-4">
-                            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-medium">
-                              <QrCode className="size-5 text-accent" aria-hidden /> {t("showQr")}
-                            </summary>
-                            <div className="pt-4">
-                              <TicketQr ticketId={r.id} />
-                            </div>
-                          </details>
-                        )}
-                      </li>
+                      <WalletTicket
+                        key={r.id}
+                        defaultOpen={i === 0}
+                        labels={{ showQr: t("showQr"), hideQr: t("hideQr"), no: t("stubNo") }}
+                        ticket={{
+                          id: r.id,
+                          slug: e.slug,
+                          title: e.title,
+                          when: formatEventDate(e.starts_at, locale, e.venues?.city),
+                          place: [e.venues?.name, e.venues?.city].filter(Boolean).join(", "),
+                          typeName: r.ticket_types!.name,
+                          seq: r.seq,
+                          cover: e.cover_image_url,
+                          usable: isUpcoming && r.status === "valid",
+                        }}
+                      />
                     );
                   })}
                 </ul>

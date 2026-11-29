@@ -220,7 +220,9 @@
     "showQr": "Show QR code",
     "qrLabel": "Ticket QR code",
     "qrHint": "The code refreshes automatically — do not screenshot it.",
-    "qrError": "Could not refresh the code. Retrying…"
+    "qrError": "Could not refresh the code. Retrying…",
+    "hideQr": "Hide the QR code",
+    "stubNo": "Ticket"
   },
   "brand": {
     "name": "biletzel",

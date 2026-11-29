@@ -220,7 +220,9 @@
     "showQr": "Arată codul QR",
     "qrLabel": "Codul QR al biletului",
     "qrHint": "Codul se actualizează automat, nu face screenshot.",
-    "qrError": "Codul nu s-a putut actualiza. Reîncercăm…"
+    "qrError": "Codul nu s-a putut actualiza. Reîncercăm…",
+    "hideQr": "Ascunde codul QR",
+    "stubNo": "Bilet"
   },
   "brand": {
     "name": "biletzel",

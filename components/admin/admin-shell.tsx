@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useTranslations } from "next-intl";
+import { AnimatePresence, motion } from "framer-motion";
 import { BarChart3, Box, Coins, Gauge, LayoutTemplate, Megaphone, Settings, Ticket, Users, X } from "lucide-react";
 import { LogoMark } from "@/components/logo";
 import { ADMIN_NAV, type NavSection } from "@/lib/admin/nav";
@@ -48,7 +49,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               active ? "bg-surface-2 text-accent" : "text-muted hover:bg-surface hover:text-fg",
             );
             return (
-              <li key={s.key}>
+              <li key={s.key} className="relative">
+                {active && <motion.span layoutId="admin-rail-marker" aria-hidden className="absolute inset-y-2 left-0 w-1 rounded-r-full bg-accent" transition={{ type: "spring", stiffness: 520, damping: 40 }} />}
                 {s.href ? (
                   <Link href={s.href} className={cls} aria-current={current === s.key ? "page" : undefined}>
                     <Icon className="size-6" aria-hidden />
@@ -66,10 +68,28 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         </ul>
       </nav>
 
+      <AnimatePresence>
       {section?.groups && (
         <>
-          <button type="button" aria-label="Close" className="fixed inset-0 z-30 bg-black/50" onClick={() => setOpen(null)} />
-          <aside className="fixed left-[76px] top-0 z-40 h-dvh w-[min(320px,calc(100vw-76px))] overflow-y-auto border-r border-line bg-surface p-6 shadow-2xl sm:left-[92px]">
+          <motion.button
+            key="backdrop"
+            type="button"
+            aria-label="Close"
+            className="fixed inset-0 z-30 bg-black/50"
+            onClick={() => setOpen(null)}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18 }}
+          />
+          <motion.aside
+            key="flyout"
+            initial={{ x: -24, opacity: 0 }}
+            animate={{ x: 0, opacity: 1 }}
+            exit={{ x: -24, opacity: 0 }}
+            transition={{ type: "spring", stiffness: 520, damping: 40 }}
+            className="fixed left-[76px] top-0 z-40 h-dvh w-[min(320px,calc(100vw-76px))] overflow-y-auto border-r border-line bg-surface p-6 shadow-2xl sm:left-[92px]"
+          >
             <div className="mb-6 flex items-center justify-between">
               <h2 className="font-display text-2xl font-bold">{t(`nav.${section.key}`)}</h2>
               <button type="button" onClick={() => setOpen(null)} aria-label="Close" className="grid size-10 place-items-center rounded-full text-muted hover:bg-surface-2 hover:text-fg">
@@ -93,9 +113,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 </ul>
               </div>
             ))}
-          </aside>
+          </motion.aside>
         </>
       )}
+      </AnimatePresence>
 
       <div className="min-w-0 flex-1">{children}</div>
     </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { motion } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
@@ -81,9 +82,15 @@ export function WaitlistClient({ eventId, slug, types, initialPosition, initialT
           {busy && <Loader2 className="size-5 animate-spin" aria-hidden />} {busy ? t("joining") : t("join")}
         </button>
       ) : (
-        <p className="flex items-center gap-2 rounded-card border border-line bg-surface p-5 font-display text-xl font-bold">
+        // Joining lands as a confirmation: your place appears, it isn't just swapped in.
+        <motion.p
+          initial={{ opacity: 0, y: 10, scale: 0.97 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ type: "spring", stiffness: 420, damping: 30 }}
+          className="flex items-center gap-2 rounded-card border border-accent/50 bg-accent/10 p-5 font-display text-xl font-bold"
+        >
           <Users className="size-6 text-accent" aria-hidden /> {t("position", { position })}
-        </p>
+        </motion.p>
       )}
 
       {position !== null && (

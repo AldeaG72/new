@@ -51,11 +51,15 @@ export async function EventCard({
           </span>
         )}
       </div>
-      <div className="space-y-1 p-4">
-        <p className="text-xs font-semibold uppercase tracking-wide text-accent">
-          {formatEventDate(event.starts_at, locale, event.venues?.city)}
-        </p>
-        <h3 className="line-clamp-1 font-display text-lg font-semibold">{event.title}</h3>
+      {/* Perforation: the card is a ticket, the info below is its stub */}
+      <div aria-hidden className="relative h-0">
+        <span className="absolute -left-2.5 -top-2.5 size-5 rounded-full border border-line bg-bg" />
+        <span className="absolute -right-2.5 -top-2.5 size-5 rounded-full border border-line bg-bg" />
+        <span className="absolute inset-x-4 top-0 border-t border-dashed border-fg/20" />
+      </div>
+      <div className="space-y-1 p-4 pt-3.5">
+        <p className="text-xs font-semibold text-accent">{formatEventDate(event.starts_at, locale, event.venues?.city)}</p>
+        <h3 className="line-clamp-1 font-poster text-2xl font-black leading-tight">{event.title}</h3>
         <p className="line-clamp-1 text-sm text-muted">
           {event.venues?.name} · {event.venues?.city}
         </p>

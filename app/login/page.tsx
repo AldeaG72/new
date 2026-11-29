@@ -58,7 +58,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
             ))}
           </div>
 
-          <h1 className="font-display text-3xl font-bold">{t(organizer ? "orgTitle" : signup ? "signupTitle" : "signinTitle")}</h1>
+          <h1 className="font-poster text-5xl font-black leading-none">{t(organizer ? "orgTitle" : signup ? "signupTitle" : "signinTitle")}</h1>
           <p className="mt-1 text-muted">{t(organizer ? "orgText" : signup ? "signupText" : "signinText")}</p>
 
           {sp.error && (

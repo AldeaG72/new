@@ -50,7 +50,7 @@ export default async function ProfilePage() {
         <header className="flex items-center gap-4">
           <Avatar name={profile?.display_name ?? viewer.displayName} size={64} />
           <div>
-            <h1 className="font-display text-3xl font-bold">{profile?.display_name}</h1>
+            <h1 className="font-poster text-5xl font-black leading-none">{profile?.display_name}</h1>
             <p className="text-muted">{t("city")}: {profile?.city ?? "—"}</p>
           </div>
         </header>

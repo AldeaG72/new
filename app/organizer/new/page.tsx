@@ -17,7 +17,7 @@ export default async function NewEventPage() {
       <div className="mx-auto min-h-dvh w-full max-w-5xl px-5 pb-16 pt-5 sm:px-8">
         <SiteHeader viewer={viewer} />
         <main className="space-y-4 py-14">
-          <h1 className="font-display text-3xl font-bold">{t("title")}</h1>
+          <h1 className="font-poster text-5xl font-black leading-none">{t("title")}</h1>
           <p className="text-muted">{t("errors.organizer_only")}</p>
           <DemoLoginButtons only="organizer" next="/organizer/new" />
         </main>
@@ -40,7 +40,7 @@ export default async function NewEventPage() {
     <div className="mx-auto min-h-dvh w-full max-w-7xl px-5 pb-16 pt-5 sm:px-8">
       <SiteHeader viewer={viewer} />
       <header className="py-8">
-        <h1 className="font-display text-3xl font-bold sm:text-4xl">{t("title")}</h1>
+        <h1 className="font-poster text-5xl font-black leading-none sm:text-6xl">{t("title")}</h1>
         <p className="mt-1 max-w-2xl text-muted">{t("subtitle")}</p>
       </header>
       <EventCreator examples={examples} venues={venues} aiLive={aiConfigured()} />

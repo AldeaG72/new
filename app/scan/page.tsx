@@ -11,7 +11,7 @@ export default async function ScanPage() {
     <div className="mx-auto min-h-dvh w-full max-w-3xl px-5 pb-16 pt-5 sm:px-8">
       <SiteHeader viewer={viewer} />
       <header className="py-8">
-        <h1 className="font-display text-3xl font-bold">{t("title")}</h1>
+        <h1 className="font-poster text-5xl font-black leading-none">{t("title")}</h1>
         <p className="mt-1 text-muted">{t("intro")}</p>
         <p className="mt-2 text-xs text-muted">{t("demoNote")}</p>
       </header>

@@ -39,7 +39,7 @@ export default async function WaitlistPage({ params }: { params: Promise<{ slug:
       <SiteHeader viewer={viewer} />
       <header className="mt-8">
         <p className="text-sm font-semibold uppercase tracking-wide text-accent">{t("title")}</p>
-        <h1 className="font-display text-3xl font-bold">{event.title}</h1>
+        <h1 className="font-poster text-5xl font-black leading-none">{event.title}</h1>
         <p className="mt-2 text-muted">{t("intro")}</p>
       </header>
       {viewer ? (

@@ -3,6 +3,7 @@
 import { useOptimistic, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { setShareAttendance } from "@/app/me/actions";
+import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 export function ShareToggle({ initial }: { initial: boolean }) {
@@ -26,9 +27,10 @@ export function ShareToggle({ initial }: { initial: boolean }) {
             await setShareAttendance(!on);
           })
         }
-        className={cn("relative h-8 w-14 shrink-0 rounded-full transition", on ? "bg-accent" : "bg-surface-2")}
+        className={cn("relative flex h-8 w-14 shrink-0 items-center rounded-full p-1 transition-colors", on ? "justify-end bg-accent" : "justify-start bg-surface-2")}
       >
-        <span className={cn("absolute top-1 size-6 rounded-full bg-white transition-all", on ? "left-7" : "left-1")} />
+        {/* The knob springs across and squashes a little, like a physical switch */}
+        <motion.span layout transition={{ type: "spring", stiffness: 700, damping: 32 }} whileTap={{ scaleX: 1.25 }} className="size-6 rounded-full bg-white shadow" />
       </button>
     </div>
   );

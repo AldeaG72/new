@@ -5,6 +5,7 @@ import { ArrowLeft, Lightbulb } from "lucide-react";
 import { FuturePriceForm, LaunchSettingsForm, OpenNextWaveButton, RecommendationActions } from "@/components/dashboard-actions";
 import { DemoLoginButtons } from "@/components/demo-login-buttons";
 import { LiveOrders } from "@/components/live-orders";
+import { RollingNumber } from "@/components/motion/rolling-number";
 import { SalesChart } from "@/components/sales-chart";
 import { SiteHeader } from "@/components/site-header";
 import { formatEventDate, formatMoney, formatNumber } from "@/lib/format";
@@ -33,12 +34,13 @@ export default async function EventDashboard({ params }: { params: Promise<{ id:
   const next = types.filter((x) => x.wave !== null && d.currentWave !== null && x.wave > d.currentWave).sort((a, b) => a.wave! - b.wave!)[0];
 
   const stats = [
-    { label: t("revenue"), value: formatMoney(kpis.revenue, cur, locale) },
-    { label: t("sold"), value: `${formatNumber(kpis.sold, locale)} / ${formatNumber(kpis.total, locale)}` },
-    { label: t("pct"), value: `${Math.round(kpis.pct * 100)}%` },
-    { label: t("perHour"), value: formatNumber(kpis.perHour, locale) },
-    { label: t("views"), value: formatNumber(kpis.views, locale) },
-    { label: t("conversion"), value: `${(kpis.conversion * 100).toFixed(1)}%` },
+    // "key" changes when the figure changes, so a live order rolls the tile to its new value.
+    { label: t("revenue"), key: kpis.revenue, value: formatMoney(kpis.revenue, cur, locale) },
+    { label: t("sold"), key: kpis.sold, value: `${formatNumber(kpis.sold, locale)} / ${formatNumber(kpis.total, locale)}` },
+    { label: t("pct"), key: Math.round(kpis.pct * 100), value: `${Math.round(kpis.pct * 100)}%` },
+    { label: t("perHour"), key: kpis.perHour, value: formatNumber(kpis.perHour, locale) },
+    { label: t("views"), key: kpis.views, value: formatNumber(kpis.views, locale) },
+    { label: t("conversion"), key: Math.round(kpis.conversion * 1000), value: `${(kpis.conversion * 100).toFixed(1)}%` },
   ];
 
   return (
@@ -49,7 +51,7 @@ export default async function EventDashboard({ params }: { params: Promise<{ id:
           <Link href="/organizer" className="mb-2 inline-flex items-center gap-1 text-sm text-muted hover:text-fg">
             <ArrowLeft className="size-4" aria-hidden /> {t("back")}
           </Link>
-          <h1 className="font-display text-3xl font-bold">{event.title}</h1>
+          <h1 className="font-poster text-5xl font-black leading-none">{event.title}</h1>
           <p className="text-muted">
             {formatEventDate(event.starts_at, locale, venue?.city)} · {venue?.name}, {venue?.city}
           </p>
@@ -61,7 +63,9 @@ export default async function EventDashboard({ params }: { params: Promise<{ id:
         {stats.map((s) => (
           <div key={s.label} className="rounded-card border border-line bg-surface p-4">
             <p className="text-xs text-muted">{s.label}</p>
-            <p className="font-display text-2xl font-bold tabular-nums">{s.value}</p>
+            <p className="font-display text-2xl font-bold tabular-nums">
+              <RollingNumber value={s.key}>{s.value}</RollingNumber>
+            </p>
           </div>
         ))}
       </div>

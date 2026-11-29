@@ -1,11 +1,13 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useId, useMemo, useState } from "react";
 import { useFormStatus } from "react-dom";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { Bell, BellRing, Lock, Minus, Plus } from "lucide-react";
+import { motion } from "framer-motion";
 import { toggleReminder } from "@/app/actions/reminders";
+import { RollingNumber } from "@/components/motion/rolling-number";
 import { Countdown } from "@/components/countdown";
 import { remaining, waveStates, type WaveState } from "@/lib/engine/waves";
 import { formatMoney } from "@/lib/format";
@@ -34,7 +36,15 @@ function NotifyButton({ on, label, hint }: { on: boolean; label: string; hint?: 
         aria-pressed={on}
         className="flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-line font-medium hover:bg-surface disabled:opacity-60"
       >
-        {on ? <BellRing className="size-4 text-accent" aria-hidden /> : <Bell className="size-4" aria-hidden />}
+        <motion.span
+          key={String(on)}
+          initial={false}
+          animate={on ? { rotate: [0, -22, 18, -12, 6, 0] } : { rotate: 0 }}
+          transition={{ duration: 0.7, ease: "easeOut" }}
+          className="inline-grid origin-top"
+        >
+          {on ? <BellRing className="size-4 text-accent" aria-hidden /> : <Bell className="size-4" aria-hidden />}
+        </motion.span>
         {label}
       </button>
       {hint && <p className="mt-1.5 text-center text-xs text-muted">{hint}</p>}
@@ -69,6 +79,7 @@ export function TicketPicker({
 }) {
   const t = useTranslations("event");
   const locale = useLocale();
+  const uid = useId(); // the picker renders twice (mobile + desktop): keep their selection outlines apart
   const states = useMemo(() => waveStates(types), [types]);
   const firstActive = types.find((x) => states[x.id] === "active")?.id ?? null;
   const [selected, setSelected] = useState<string | null>(firstActive);
@@ -97,12 +108,19 @@ export function TicketPicker({
                   setQty(1);
                 }}
                 className={cn(
-                  "flex w-full items-center justify-between gap-3 rounded-card border p-4 text-left transition",
-                  selected === tt.id && !disabled ? "border-accent bg-accent/5" : "border-line bg-surface",
+                  "relative flex w-full items-center justify-between gap-3 rounded-card border border-line bg-surface p-4 text-left transition-colors",
                   disabled ? "cursor-not-allowed opacity-60" : "hover:border-fg/40",
                 )}
               >
-                <span className="min-w-0">
+                {selected === tt.id && !disabled && (
+                  <motion.span
+                    layoutId={`${uid}-selection`}
+                    aria-hidden
+                    className="pointer-events-none absolute -inset-px rounded-card border-2 border-accent bg-accent/[0.06]"
+                    transition={{ type: "spring", stiffness: 480, damping: 36 }}
+                  />
+                )}
+                <span className="relative min-w-0">
                   <span className={cn("block font-semibold", state === "sold_out" && "line-through")}>{tt.name}</span>
                   <span className="block text-xs text-muted">
                     {state === "locked" ? (
@@ -120,7 +138,7 @@ export function TicketPicker({
                     )}
                   </span>
                 </span>
-                <span className={cn("shrink-0 font-display text-lg font-bold tabular-nums", state === "sold_out" && "line-through")}>
+                <span className={cn("relative shrink-0 font-display text-lg font-bold tabular-nums", state === "sold_out" && "line-through")}>
                   {formatMoney(tt.price_cents, tt.currency, locale)}
                 </span>
               </button>
@@ -146,7 +164,7 @@ export function TicketPicker({
               <Minus className="size-4" aria-hidden />
             </button>
             <output aria-live="polite" className="w-8 text-center font-display text-lg font-bold tabular-nums">
-              {qty}
+              <RollingNumber value={qty} />
             </output>
             <button
               type="button"
@@ -164,10 +182,10 @@ export function TicketPicker({
       {phase === "on_sale" && sel && (
         <Link
           href={`/e/${slug}/${queued ? "queue" : "checkout"}?type=${sel.id}&qty=${qty}`}
-          className="flex min-h-14 w-full items-center justify-between rounded-full bg-accent px-6 font-semibold text-accent-fg hover:brightness-95"
+          className="flex min-h-14 w-full items-center justify-between rounded-full bg-accent px-6 font-semibold text-accent-fg transition-transform hover:brightness-95 active:scale-[0.98]"
         >
           <span>{queued ? t("joinQueue") : t("buy")}</span>
-          <span className="tabular-nums">{formatMoney(sel.price_cents * qty, sel.currency, locale)}</span>
+          <RollingNumber value={sel.price_cents * qty}>{formatMoney(sel.price_cents * qty, sel.currency, locale)}</RollingNumber>
         </Link>
       )}
 

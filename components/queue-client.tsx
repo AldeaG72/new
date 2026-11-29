@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { motion } from "framer-motion";
+import { RollingNumber } from "@/components/motion/rolling-number";
 import { Loader2, ShieldCheck, Users } from "lucide-react";
 import { Countdown } from "@/components/countdown";
 import { formatNumber } from "@/lib/format";
@@ -66,7 +67,7 @@ export function QueueClient({ eventId, slug, siteKey, next, virtualCount }: { ev
       setStatus(data);
       const needsJoin = (data.stage === "waiting_room" && !data.inRoom) || data.stage === "not_joined";
       if (needsJoin && joinedFor.current !== data.launchAt) await join();
-      if (data.stage === "admitted") router.replace(next);
+      if (data.stage === "admitted") setTimeout(() => router.replace(next), 1100);
     }
     void poll();
     const id = setInterval(poll, 3000);
@@ -110,14 +111,24 @@ export function QueueClient({ eventId, slug, siteKey, next, virtualCount }: { ev
       ) : inLine ? (
         <section className="rounded-card border border-line bg-surface p-6" aria-live="polite">
           {inLine.stage === "admitted" ? (
-            <motion.p initial={{ scale: 0.95 }} animate={{ scale: 1 }} className="text-center font-display text-2xl font-bold text-accent">
-              {t("admitted")}
-            </motion.p>
+            // The door stamp: lands hard, slightly crooked, like an ink stamp on a ticket.
+            <div className="grid place-items-center py-4">
+              <motion.p
+                initial={{ scale: 1.8, rotate: -14, opacity: 0 }}
+                animate={{ scale: 1, rotate: -6, opacity: 1 }}
+                transition={{ type: "spring", stiffness: 520, damping: 22 }}
+                className="rounded-xl border-4 border-accent px-6 py-2 text-center font-poster text-4xl font-black text-accent"
+              >
+                {t("admitted")}
+              </motion.p>
+            </div>
           ) : (
             <>
               <p className="text-sm text-muted">{t("position")}</p>
-              <p className="font-display text-6xl font-bold tabular-nums">#{formatNumber(inLine.position, locale)}</p>
-              <p className="mt-2 font-medium">{t("ahead", { count: inLine.ahead })}</p>
+              <p className="font-poster text-7xl font-black tabular-nums">#{formatNumber(inLine.position, locale)}</p>
+              <p className="mt-2 font-medium">
+                <RollingNumber value={inLine.ahead}>{t("ahead", { count: inLine.ahead })}</RollingNumber>
+              </p>
               <p className="text-sm text-muted">
                 {t("eta")}: {t("etaValue", { min: Math.floor((inLine.etaSeconds ?? 0) / 60) })}
               </p>

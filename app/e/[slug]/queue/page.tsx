@@ -26,7 +26,7 @@ export default async function QueuePage({ params, searchParams }: Props) {
       <SiteHeader viewer={viewer} />
       <header className="mt-8">
         <p className="text-sm font-semibold uppercase tracking-wide text-accent">{t("title")}</p>
-        <h1 className="font-display text-3xl font-bold">{event.title}</h1>
+        <h1 className="font-poster text-5xl font-black leading-none">{event.title}</h1>
       </header>
       {viewer ? (
         <QueueClient eventId={event.id} slug={slug} siteKey={turnstileSiteKey()} next={next} virtualCount={VIRTUAL_INITIAL} />

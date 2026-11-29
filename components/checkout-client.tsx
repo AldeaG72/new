@@ -5,7 +5,8 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { loadStripe, type Stripe as StripeJs } from "@stripe/stripe-js";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
-import { CircleAlert, Loader2, Timer } from "lucide-react";
+import { motion } from "framer-motion";
+import { CircleAlert, Loader2 } from "lucide-react";
 import { PurchaseReceipt, type ReceiptData } from "@/components/purchase-receipt";
 import { formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
@@ -33,6 +34,9 @@ type Phase =
   | { kind: "refunded" }
   | { kind: "expired" }
   | { kind: "error"; code: string };
+
+/** Length of a checkout hold (the ring around the timer drains over it). */
+const HOLD_MS = 8 * 60_000;
 
 const stripePromises = new Map<string, Promise<StripeJs | null>>();
 const getStripe = (key: string) => {
@@ -196,9 +200,31 @@ export function CheckoutClient({ eventId, slug, event, ticket, qty, upsells, cur
         )}
       >
         <span className="flex items-center gap-2">
-          <Timer className="size-5" aria-hidden /> {t("heldFor")}
+          {/* The hold drains visibly: a ring that empties over the 8 minutes */}
+          <svg viewBox="0 0 24 24" className="size-6 -rotate-90" aria-hidden>
+            <circle cx="12" cy="12" r="9.5" fill="none" strokeWidth="3" className="stroke-fg/15" />
+            <circle
+              cx="12"
+              cy="12"
+              r="9.5"
+              fill="none"
+              strokeWidth="3"
+              strokeLinecap="round"
+              pathLength={1}
+              strokeDasharray="1 1"
+              strokeDashoffset={1 - Math.min(1, Math.max(0, remainingMs / HOLD_MS))}
+              className={cn("transition-[stroke-dashoffset] duration-500 ease-linear", lowTime ? "stroke-danger" : "stroke-accent")}
+            />
+          </svg>
+          {t("heldFor")}
         </span>
-        <span className={cn("font-display text-xl tabular-nums", lowTime ? "text-danger" : "text-accent")}>{mmss}</span>
+        <motion.span
+          animate={lowTime ? { scale: [1, 1.08, 1] } : { scale: 1 }}
+          transition={lowTime ? { duration: 1, repeat: Infinity, ease: "easeInOut" } : { duration: 0.2 }}
+          className={cn("font-display text-xl tabular-nums", lowTime ? "text-danger" : "text-accent")}
+        >
+          {mmss}
+        </motion.span>
       </p>
 
       <section className="rounded-card border border-line bg-surface p-5">
