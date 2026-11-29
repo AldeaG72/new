@@ -232,9 +232,13 @@ ${D.ORGANIZERS.map(([name, slug, bio, bioRo], i) =>
 
 // Artists
 push(`
-  insert into public.artists (id, name, genres, image_url, slug, real_person) values
-${ALL_ARTISTS.map(([name, genres, real]) => `    (${q(artistIds[name])}, ${q(name)}, ${arr(genres)}, null, ${q(slugOf(name))}, ${real})`).join(",\n")}
-  on conflict (id) do update set name = excluded.name, genres = excluded.genres, slug = excluded.slug, real_person = excluded.real_person;`);
+  insert into public.artists (id, name, genres, image_url, image_credit, image_source, slug, real_person) values
+${ALL_ARTISTS.map(([name, genres, real]) => {
+  const p = D.ARTIST_PHOTOS[name];
+  return `    (${q(artistIds[name])}, ${q(name)}, ${arr(genres)}, ${p ? q(p.url) : "null"}, ${p ? q(p.credit) : "null"}, ${p ? q(p.page) : "null"}, ${q(slugOf(name))}, ${real})`;
+}).join(",\n")}
+  on conflict (id) do update set name = excluded.name, genres = excluded.genres, slug = excluded.slug, real_person = excluded.real_person,
+    image_url = excluded.image_url, image_credit = excluded.image_credit, image_source = excluded.image_source;`);
 
 // Events
 const eventRows = [];

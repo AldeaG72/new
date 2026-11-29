@@ -87,6 +87,21 @@ export const REAL_ARTISTS = [
   ["Noua Unspe", ["rock"]], ["Holy Molly", ["pop"]],
 ];
 
+// Freely licensed photos from Wikimedia Commons (CC BY / CC BY-SA), shown with author,
+// license and a link to the original. Artists without a free photo keep a monogram.
+export const ARTIST_PHOTOS = {
+  "Killa Fonic": { url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/73/Killa_Fonic-2021.jpg/500px-Killa_Fonic-2021.jpg", page: "https://commons.wikimedia.org/wiki/File:Killa_Fonic-2021.jpg", credit: "Global Records, CC BY-SA 4.0" },
+  "Irina Rimes": { url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Irina_rimes_2.jpg/500px-Irina_rimes_2.jpg", page: "https://commons.wikimedia.org/wiki/File:Irina_rimes_2.jpg", credit: "Sticletele, CC BY-SA 4.0" },
+  "The Motans": { url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/The_Motans_in_2018.jpg/500px-The_Motans_in_2018.jpg", page: "https://commons.wikimedia.org/wiki/File:The_Motans_in_2018.jpg", credit: "Global Records, LLC, CC BY-SA 4.0" },
+  "Carla's Dreams": { url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Carla%27s_Dreams_CSD.jpg/500px-Carla%27s_Dreams_CSD.jpg", page: "https://commons.wikimedia.org/wiki/File:Carla%27s_Dreams_CSD.jpg", credit: "Global Records, CC BY-SA 4.0" },
+  "Alina Eremia": { url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Alina_Eremia_-_The_Artist_Awards_2021_01.jpg/500px-Alina_Eremia_-_The_Artist_Awards_2021_01.jpg", page: "https://commons.wikimedia.org/wiki/File:Alina_Eremia_-_The_Artist_Awards_2021_01.jpg", credit: "Global Records, LLC, CC BY-SA 4.0" },
+  "Antonia": { url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/Antonia_Iacobescu_%28cropped%29.jpg/500px-Antonia_Iacobescu_%28cropped%29.jpg", page: "https://commons.wikimedia.org/wiki/File:Antonia_Iacobescu_(cropped).jpg", credit: "Ovi Gherman, CC BY-SA 2.0" },
+  "Alex Velea": { url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cb/Alex_Velea_%28Jul_2024%29_%28cropped%29.png/500px-Alex_Velea_%28Jul_2024%29_%28cropped%29.png", page: "https://commons.wikimedia.org/wiki/File:Alex_Velea_(Jul_2024)_(cropped).png", credit: "Europa FM, CC BY 3.0" },
+  "Inna": { url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Inna_at_Masked_Singer_Romania_2021.jpg/500px-Inna_at_Masked_Singer_Romania_2021.jpg", page: "https://commons.wikimedia.org/wiki/File:Inna_at_Masked_Singer_Romania_2021.jpg", credit: "Global Records, CC BY-SA 4.0" },
+  "Minelli": { url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Minelli_The_Artist_Awards_2019.jpg/500px-Minelli_The_Artist_Awards_2019.jpg", page: "https://commons.wikimedia.org/wiki/File:Minelli_The_Artist_Awards_2019.jpg", credit: "Global Records, LLC, CC BY-SA 4.0" },
+  "Holy Molly": { url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/be/Holy_Molly_at_The_Artist_Awards_2021.jpg/500px-Holy_Molly_at_The_Artist_Awards_2021.jpg", page: "https://commons.wikimedia.org/wiki/File:Holy_Molly_at_The_Artist_Awards_2021.jpg", credit: "Global Records, LLC, CC BY-SA 4.0" },
+};
+
 // Event kinds: on_sale | sold_out | published (launch coming) | ended | draft
 // { key, title, genres, venue, day, org, kind, sold, artists?, onsaleDay?, demo? }
 export const EVENTS = [

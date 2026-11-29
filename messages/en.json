@@ -1102,7 +1102,8 @@
     },
     "nothing": "No events announced yet. Follow to be the first to know.",
     "listTitle": "Artists",
-    "listText": "Follow your favourite artists and see where they play, which festivals they're on and when tickets go on sale."
+    "listText": "Follow your favourite artists and see where they play, which festivals they're on and when tickets go on sale.",
+    "photoCredit": "Photo: {credit}"
   },
   "orgTools": {
     "nav": {

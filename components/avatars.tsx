@@ -26,7 +26,12 @@ export function initialsOf(name: string) {
     .join("");
 }
 
-export function Avatar({ name, size = 32, className }: { name: string; size?: number; className?: string }) {
+export function Avatar({ name, size = 32, className, src }: { name: string; size?: number; className?: string; src?: string | null }) {
+  if (src)
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- admin-provided URL on any host
+      <img src={src} alt="" width={size} height={size} style={{ width: size, height: size }} className={cn("shrink-0 rounded-full object-cover ring-2 ring-bg", className)} />
+    );
   return (
     <span
       aria-hidden

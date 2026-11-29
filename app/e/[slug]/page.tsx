@@ -119,7 +119,7 @@ export default async function EventPage({ params }: Props) {
                       href={a.slug ? `/a/${a.slug}` : "#"}
                       className="flex items-center gap-3 rounded-full border border-line bg-surface py-1.5 pl-1.5 pr-4 transition-colors hover:border-accent"
                     >
-                      <Avatar name={a.name} size={i === 0 ? 40 : 32} />
+                      <Avatar name={a.name} src={a.image_url} size={i === 0 ? 40 : 32} />
                       <span className={i === 0 ? "font-semibold" : "text-sm"}>{a.name}</span>
                     </Link>
                   </li>

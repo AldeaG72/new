@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { BottomNav } from "@/components/bottom-nav";
+import { Avatar } from "@/components/avatars";
 import { SiteHeader } from "@/components/site-header";
 import { getArtists } from "@/lib/artists";
 import { getViewer } from "@/lib/supabase/server";
@@ -25,8 +26,9 @@ export default async function ArtistsPage() {
             <li key={a.id}>
               <Link
                 href={`/a/${a.slug}`}
-                className={`font-poster font-black leading-none transition-colors hover:text-accent ${a.upcoming > 0 ? "text-5xl text-fg sm:text-6xl" : "text-3xl text-muted sm:text-4xl"}`}
+                className={`inline-flex items-center gap-3 font-poster font-black leading-none transition-colors hover:text-accent ${a.upcoming > 0 ? "text-5xl text-fg sm:text-6xl" : "text-3xl text-muted sm:text-4xl"}`}
               >
+                {a.image_url && <Avatar name={a.name} src={a.image_url} size={a.upcoming > 0 ? 48 : 32} />}
                 {a.name}
               </Link>
               <span className="ml-1 align-top text-xs font-semibold text-accent">{a.upcoming > 0 ? a.upcoming : ""}</span>

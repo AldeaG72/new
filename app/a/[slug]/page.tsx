@@ -53,10 +53,15 @@ export default async function ArtistPage({ params }: Props) {
         </Link>
 
         <header className="mt-6 flex flex-col gap-6 sm:flex-row sm:items-end">
-          {/* Monogram instead of a photo: no likeness of a real person is used */}
-          <div aria-hidden className="grid size-28 shrink-0 place-items-center rounded-full bg-accent font-poster text-5xl font-black text-accent-fg sm:size-36 sm:text-6xl">
-            {initials(artist.name)}
-          </div>
+          {/* The photo an admin set for this artist; otherwise a monogram */}
+          {artist.image_url ? (
+            // eslint-disable-next-line @next/next/no-img-element -- admin-provided URL on any host
+            <img src={artist.image_url} alt={artist.name} className="size-28 shrink-0 rounded-full object-cover ring-4 ring-accent sm:size-36" />
+          ) : (
+            <div aria-hidden className="grid size-28 shrink-0 place-items-center rounded-full bg-accent font-poster text-5xl font-black text-accent-fg sm:size-36 sm:text-6xl">
+              {initials(artist.name)}
+            </div>
+          )}
           <div className="min-w-0">
             <p className="flex flex-wrap gap-2">
               {artist.genres.map((g) => (
@@ -78,6 +83,20 @@ export default async function ArtistPage({ params }: Props) {
             />
           </div>
         </header>
+
+        {artist.image_url && artist.image_credit && (
+          <p className="mt-3 text-xs text-muted">
+            {t("photoCredit", { credit: artist.image_credit })}
+            {artist.image_source && (
+              <>
+                {" · "}
+                <a href={artist.image_source} target="_blank" rel="noreferrer" className="underline underline-offset-2 hover:text-fg">
+                  Wikimedia Commons
+                </a>
+              </>
+            )}
+          </p>
+        )}
 
         <div className="mt-6">
           <FollowButton artistId={artist.id} slug={artist.slug} following={page.following} count={page.followers} signedIn={Boolean(viewer)} />

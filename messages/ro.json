@@ -1102,7 +1102,8 @@
     },
     "nothing": "Niciun eveniment anunțat încă. Urmărește artistul ca să afli primul.",
     "listTitle": "Artiști",
-    "listText": "Urmărește-ți artiștii preferați și vezi unde cântă, la ce festivaluri apar și când se pun biletele în vânzare."
+    "listText": "Urmărește-ți artiștii preferați și vezi unde cântă, la ce festivaluri apar și când se pun biletele în vânzare.",
+    "photoCredit": "Foto: {credit}"
   },
   "orgTools": {
     "nav": {
