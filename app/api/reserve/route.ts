@@ -4,7 +4,9 @@ import { z } from "zod";
 import { ownedLiveReservation, ownedTicketCount } from "@/lib/checkout";
 import { buyableTypes } from "@/lib/engine/waves";
 import { reserveTickets } from "@/lib/engine/reservations";
-import { getPublicEvents, phase } from "@/lib/events";
+import { cookies } from "next/headers";
+import { getPublicEvents, phase, queueActive } from "@/lib/events";
+import { queueCookie, verifyQueueToken } from "@/lib/queue/token";
 import { liveTicketTypes } from "@/lib/launch";
 import { allow, limits, reservationStore } from "@/lib/redis";
 import { getViewer } from "@/lib/supabase/server";
@@ -33,7 +35,13 @@ export async function POST(request: Request) {
   const event = (await getPublicEvents()).find((e) => e.id === parsed.data.eventId);
   if (!event) return NextResponse.json({ error: "not_found" }, { status: 404 });
   if (phase(event) !== "on_sale") return NextResponse.json({ error: "not_on_sale" }, { status: 409 });
-  // Step 8 adds: when the queue is active, a valid queue access token is required here.
+  // Spec B1 / rule 4: while the queue is active, a valid access token for this person is required.
+  if (queueActive(event)) {
+    const claims = await verifyQueueToken((await cookies()).get(queueCookie(event.slug))?.value);
+    if (!claims || claims.userId !== viewer.id || claims.eventId !== event.id) {
+      return NextResponse.json({ error: "queue_token_required" }, { status: 403 });
+    }
+  }
 
   const types = await liveTicketTypes(event);
   // Tickets already bought count toward the per-person limit (Postgres → Redis, once).

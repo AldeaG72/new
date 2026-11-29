@@ -22,6 +22,8 @@ function limiter(prefix: string, tokens: number, window: `${number} ${"s" | "m" 
 export const limits = {
   demoLogin: limiter("demo-login", 10, "1 h"),
   reserve: limiter("reserve", 5, "1 m"), // spec 9: 5 / minute / user
+  queueIp: limiter("queue-ip", 10, "1 m"), // spec B1.1: 10 / minute / IP
+  queueUser: limiter("queue-user", 3, "1 m"), // spec B1.1: 3 / minute / user
 };
 
 /** Returns true when allowed. Without Redis (local dev) everything is allowed. */

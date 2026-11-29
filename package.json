@@ -19,6 +19,7 @@
     "@upstash/redis": "^1.41.1",
     "clsx": "^2.1.1",
     "framer-motion": "^14.14.0",
+    "jose": "^6.2.18",
     "lucide-react": "^1.83.0",
     "next": "15.5.29",
     "next-intl": "^4.16.2",

@@ -2,6 +2,7 @@ import "server-only";
 import { unstable_cache } from "next/cache";
 import { createClient as createSupabaseClient } from "@supabase/supabase-js";
 import { buyableTypes, remaining } from "@/lib/engine/waves";
+import { demoCycle } from "@/lib/queue/cycle";
 import { supabaseAnonKey, supabaseConfigured, supabaseUrl } from "@/lib/supabase/env";
 
 export type TicketType = {
@@ -73,15 +74,23 @@ export async function getPublicEvent(slug: string) {
 
 // ───────── Derived state ─────────
 
-/** The demo launch always opens at the next full hour, whenever the link is opened. */
+/**
+ * The demo launch re-launches every hour (lib/queue/cycle.ts): on sale with a queue from :00
+ * to :30, then counting down to the next full hour — whenever the link is opened.
+ */
 export function effectiveOnsale(e: Pick<PublicEvent, "onsale_at" | "is_demo_launch">, now = Date.now()): string | null {
-  if (e.is_demo_launch) {
-    const next = new Date(now);
-    next.setUTCMinutes(0, 0, 0);
-    next.setUTCHours(next.getUTCHours() + 1);
-    return next.toISOString();
-  }
+  if (e.is_demo_launch) return new Date(demoCycle(now).launchAt).toISOString();
   return e.onsale_at;
+}
+
+/** True while the virtual queue guards this event's checkout. */
+export function queueActive(e: Pick<PublicEvent, "is_demo_launch">, now = Date.now()) {
+  return e.is_demo_launch && demoCycle(now).saleOpen;
+}
+
+/** True during the 15 minutes before a queued launch (waiting room). */
+export function waitingRoomOpen(e: Pick<PublicEvent, "is_demo_launch">, now = Date.now()) {
+  return e.is_demo_launch && demoCycle(now).waitingRoomOpen;
 }
 
 export function totals(e: Pick<PublicEvent, "ticket_types">) {
@@ -96,7 +105,8 @@ export function phase(e: PublicEvent, now = Date.now()): EventPhase {
   if (e.status === "ended" || new Date(e.starts_at).getTime() < now) return "past";
   if (e.status === "sold_out" || totals(e).left === 0) return "sold_out";
   const onsale = effectiveOnsale(e, now);
-  if (e.status === "published" || (onsale && new Date(onsale).getTime() > now)) return "before_launch";
+  if (onsale && new Date(onsale).getTime() > now) return "before_launch";
+  if (e.status === "published" && !e.is_demo_launch) return "before_launch";
   return "on_sale";
 }
 

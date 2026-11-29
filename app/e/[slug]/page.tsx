@@ -9,7 +9,7 @@ import { BottomNav } from "@/components/bottom-nav";
 import { ShareButton } from "@/components/share-button";
 import { SiteHeader } from "@/components/site-header";
 import { TicketPicker } from "@/components/ticket-picker";
-import { effectiveOnsale, getPublicEvent, localizedDescription, phase } from "@/lib/events";
+import { effectiveOnsale, getPublicEvent, localizedDescription, phase, queueActive, waitingRoomOpen } from "@/lib/events";
 import { formatEventDate } from "@/lib/format";
 import { getViewer } from "@/lib/supabase/server";
 import { getViewerContext } from "@/lib/viewer-context";
@@ -161,6 +161,8 @@ export default async function EventPage({ params }: Props) {
           onsaleAt={effectiveOnsale(event!)}
           maxPerOrder={event!.max_per_order}
           types={event!.ticket_types}
+          queued={queueActive(event!)}
+          waitingRoom={waitingRoomOpen(event!)}
         />
         <div className="flex flex-wrap items-center justify-between gap-3">
           {friends.length > 0 ? (

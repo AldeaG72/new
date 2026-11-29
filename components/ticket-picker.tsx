@@ -29,12 +29,18 @@ export function TicketPicker({
   onsaleAt,
   maxPerOrder,
   types,
+  queued = false,
+  waitingRoom = false,
 }: {
   slug: string;
   phase: PickerPhase;
   onsaleAt: string | null;
   maxPerOrder: number;
   types: TT[];
+  /** Sale open with an active virtual queue → "Join the queue" instead of "Buy". */
+  queued?: boolean;
+  /** 15 minutes before a queued launch → "Enter the waiting room". */
+  waitingRoom?: boolean;
 }) {
   const t = useTranslations("event");
   const locale = useLocale();
@@ -133,10 +139,10 @@ export function TicketPicker({
 
       {phase === "on_sale" && sel && (
         <Link
-          href={`/e/${slug}/checkout?type=${sel.id}&qty=${qty}`}
+          href={`/e/${slug}/${queued ? "queue" : "checkout"}?type=${sel.id}&qty=${qty}`}
           className="flex min-h-14 w-full items-center justify-between rounded-full bg-accent px-6 font-semibold text-accent-fg hover:brightness-95"
         >
-          <span>{t("buy")}</span>
+          <span>{queued ? t("joinQueue") : t("buy")}</span>
           <span className="tabular-nums">{formatMoney(sel.price_cents * qty, sel.currency, locale)}</span>
         </Link>
       )}
@@ -146,6 +152,14 @@ export function TicketPicker({
           <div className="flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-surface-2 px-6 font-semibold">
             {t("launchIn")} <span className="font-display text-xl text-accent"><Countdown to={onsaleAt} /></span>
           </div>
+          {waitingRoom && (
+            <Link
+              href={`/e/${slug}/queue${sel ? `?type=${sel.id}&qty=1` : ""}`}
+              className="flex min-h-14 w-full items-center justify-center rounded-full bg-accent px-6 font-semibold text-accent-fg hover:brightness-95"
+            >
+              {t("enterWaitingRoom")}
+            </Link>
+          )}
           <button
             type="button"
             onClick={() => setNotify((v) => !v)}

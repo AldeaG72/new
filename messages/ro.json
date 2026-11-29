@@ -123,7 +123,8 @@
     "total": "Total",
     "selectTicket": "Alege tipul de bilet",
     "notifySet": "Te anunțăm",
-    "back": "Înapoi"
+    "back": "Înapoi",
+    "enterWaitingRoom": "Intră în sala de așteptare"
   },
   "pages": {
     "ticketsSoon": "Biletele tale cu QR live apar la pasul 7.",
@@ -181,5 +182,28 @@
     "name": "biletzel",
     "slogan": "Zone · Evenimente · Live",
     "tagline": "O platformă digitală de descoperire și acces la evenimente, concerte, festivaluri."
+  },
+  "queue": {
+    "title": "Coada virtuală",
+    "rules": "Toți cei care au intrat înainte de start primesc o poziție aleatorie. Nu contează cât de repede ai dat click.",
+    "virtual": "Demo: în coadă stau și aproximativ {count} de fani virtuali, ca să vezi coada funcționând. Ei nu iau niciodată bilete reale.",
+    "joining": "Verificăm că ești om (invizibil) și te punem în coadă…",
+    "waitingRoom": "Ești în sala de așteptare",
+    "waitingText": "La start, toți cei din sală primesc un loc aleatoriu în coadă.",
+    "startsIn": "Lansarea începe în",
+    "position": "Poziția ta",
+    "ahead": "{count, plural, =0 {Nu e nimeni în fața ta} one {# om în fața ta} few {# oameni în fața ta} other {# de oameni în fața ta}}",
+    "eta": "Timp estimat",
+    "etaValue": "{min, plural, =0 {sub un minut} one {aproximativ # minut} few {aproximativ # minute} other {aproximativ # de minute}}",
+    "admitted": "E rândul tău! Te ducem la checkout…",
+    "closed": "Coada e închisă acum. Următoarea lansare începe în",
+    "signIn": "Intră în cont ca să intri în coadă",
+    "rate": "Intră {rate} oameni pe minut",
+    "back": "Înapoi la eveniment",
+    "errors": {
+      "bot_check_failed": "Verificarea anti-bot a eșuat. Reîncarcă pagina.",
+      "rate_limited": "Prea multe încercări. Așteaptă un minut.",
+      "generic": "Nu am putut intra în coadă. Reîncercăm…"
+    }
   }
 }
