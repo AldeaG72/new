@@ -235,4 +235,5 @@ console.log("demo roles after seed:", JSON.stringify(await one(`select u.email, 
   const owner3 = (await one(`select owner_id from public.tickets where id = $1`, [g3.id]))[0].owner_id;
   console.log("gifts:", JSON.stringify({ toExistingAccount: known.status, toNewPerson: pending.status, lockedUntilClaimed: lockedGift, claimed: !claimed.already, ownerIsClaimer: owner3 === 'e0000000-0000-4000-8000-000000000001' }));
   console.log("artists:", JSON.stringify(await one(`select count(*) filter (where real_person)::int real, count(*) filter (where slug is null)::int no_slug from public.artists`)));
+  console.log("seeded market:", JSON.stringify(await one(`select count(*)::int listings, count(*) filter (where price_cents > floor(paid_cents * 0.9))::int over_cap from public.resale_listings where status = 'active'`)));
 }

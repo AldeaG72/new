@@ -518,6 +518,24 @@ push(`
   ) x
   where x.id = t.id;
 
+  -- A living Market: seeded fans resell a ticket here and there (sold-out shows first), at
+  -- 72-90% of what they paid, always under the 90% cap.
+  insert into public.resale_listings (ticket_id, event_id, seller_id, price_cents, currency, paid_cents)
+  select x.id, x.event_id, x.owner_id, greatest(100, floor(x.paid_cents * (0.72 + random() * 0.18))::int), x.currency, x.paid_cents
+  from (
+    select distinct on (tt.event_id, k.owner_id) k.id, tt.event_id, k.owner_id, k.paid_cents, tt.currency, e.status::text as ev_status
+    from public.tickets k
+    join public.ticket_types tt on tt.id = k.ticket_type_id
+    join public.events e on e.id = tt.event_id
+    join auth.users u on u.id = k.owner_id
+    where u.email like '%@seed.pulse.test' and k.status = 'valid' and k.paid_cents >= 200
+      and e.starts_at > now() and e.status in ('on_sale', 'sold_out')
+      and e.organizer_id = any (array[${orgIds.map(q).join(",")}]::uuid[])
+    order by tt.event_id, k.owner_id, random()
+  ) x
+  order by (x.ev_status = 'sold_out') desc, random()
+  limit 18;
+
   return jsonb_build_object(
     'events', (select count(*) from public.events where organizer_id = any (array[${orgIds.map(q).join(",")}]::uuid[])),
     'history_orders', v_orders,
