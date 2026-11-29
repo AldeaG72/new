@@ -87,7 +87,9 @@
     "admit": "Valabil pentru o persoană",
     "nextLaunch": "Următoarea vânzare începe în",
     "noLaunch": "Nicio lansare programată acum. Tot ce e în vânzare găsești mai jos.",
-    "seeEvent": "Vezi evenimentul"
+    "seeEvent": "Vezi evenimentul",
+    "findEvent": "Găsește un eveniment",
+    "promise": "Găsește-ți următorul concert și păstrează-ți biletul ca pe unul adevărat. Dacă ți se schimbă planurile, îl revinzi aici mai ieftin decât l-ai plătit, niciodată mai scump."
   },
   "feed": {
     "forYou": "Pentru tine",
@@ -112,7 +114,8 @@
     "empty": "Încă nu sunt evenimente aici.",
     "searchLabel": "Caută evenimente",
     "searchPlaceholder": "Caută un eveniment, artist, local sau oraș",
-    "countLabel": "{count, plural, one {eveniment} few {evenimente} other {de evenimente}}"
+    "countLabel": "{count, plural, one {eveniment} few {evenimente} other {de evenimente}}",
+    "whatsOn": "Ce se întâmplă"
   },
   "badge": {
     "sold_out": "Sold out",

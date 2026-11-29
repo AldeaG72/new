@@ -90,46 +90,27 @@ export default async function Feed({ searchParams }: { searchParams: Promise<Sea
       )}
 
       {!viewer && (
-        <>
-          <HomeHero
-            headline={t("landing.headline")}
-            sub={t("brand.tagline")}
-            nextLaunch={nextLaunch}
-            labels={{
-              admit: t("landing.admit"),
-              next: t("landing.nextLaunch"),
-              none: t("landing.noLaunch"),
-              see: t("landing.seeEvent"),
-              login: t("auth.loginSignup"),
-              pro: t("auth.areOrganizer"),
-            }}
-          />
-          {/* Tour-poster city list: drifts on its own, speeds up with the scroll */}
-          <div aria-hidden className="-mx-5 overflow-hidden py-6 sm:-mx-8">
-            <ScrollVelocity
-              texts={[CITIES.join("  ✦  "), GENRES.map((g) => t(`genres.${g}`)).join("  ✦  ")]}
-              velocity={28}
-              numCopies={4}
-              outlineAlternate
-              className="font-poster font-black"
-              scrollerClassName="!text-5xl md:!text-7xl !leading-[1.05] !tracking-normal !font-poster !drop-shadow-none text-fg/90"
-              parallaxClassName="py-1"
-            />
-          </div>
-          <p className="mb-8 text-sm text-muted">
-            <Link href="/control-room" className="font-semibold text-accent hover:underline">
-              {t("landing.controlRoom")}
-            </Link>
-          </p>
-        </>
+        <HomeHero
+          headline={t("landing.headline")}
+          sub={t("landing.promise")}
+          nextLaunch={nextLaunch}
+          labels={{
+            next: t("landing.nextLaunch"),
+            none: t("landing.noLaunch"),
+            see: t("landing.seeEvent"),
+            find: t("landing.findEvent"),
+            pro: t("auth.areOrganizer"),
+          }}
+        />
       )}
 
-      {/* Fans' resale market: one swipeable row */}
-      <HomeMarket />
+      {/* What's on: the page leads with finding an event. Signed in, this is the page's h1. */}
+      <WhatsOn as={viewer ? "h1" : "h2"} className={viewer ? "mt-10" : "mt-4"}>
+        {t("feed.whatsOn")}
+      </WhatsOn>
 
-      {/* Filters */}
       {/* Search is a paper ticket: what you type on the left, how many shows match on the stub */}
-      <nav id="filters" aria-label={t("feed.filters")} className={cn("scroll-mt-4 space-y-4", viewer ? "pt-8" : "")}>
+      <nav id="filters" aria-label={t("feed.filters")} className="mt-5 scroll-mt-4 space-y-4">
         <form role="search" action="/#filters" className="grid max-w-2xl grid-cols-[minmax(0,1fr)_auto] overflow-hidden rounded-[22px]">
           <div className="relative flex items-center gap-3 bg-paper px-5 text-ink">
             <SearchIcon className="size-5 shrink-0" aria-hidden />
@@ -141,7 +122,7 @@ export default async function Feed({ searchParams }: { searchParams: Promise<Sea
               defaultValue={q}
               autoFocus={params.focus === "search"}
               placeholder={t("feed.searchPlaceholder")}
-              className="min-h-14 w-full bg-transparent text-base text-ink placeholder:text-ink/50 focus:outline-none"
+              className="min-h-14 w-full bg-transparent text-base text-ink placeholder:text-ink/65 focus:outline-none"
             />
             <span aria-hidden className="absolute inset-y-3 right-0 border-r-2 border-dashed border-ink/30" />
             <span aria-hidden className="absolute -right-2.5 -top-2.5 size-5 rounded-full bg-bg" />
@@ -193,6 +174,7 @@ export default async function Feed({ searchParams }: { searchParams: Promise<Sea
               <EventCard key={e.id} event={e} friends={friendsOf(e)} />
             ))}
           </div>
+          <HomeMarket />
         </section>
       ) : (
         sections.map((s, i) => (
@@ -209,11 +191,35 @@ export default async function Feed({ searchParams }: { searchParams: Promise<Sea
             ) : (
               <p className="text-sm text-muted">{t("feed.empty")}</p>
             )}
+            {/* Fans' resale market: one row, after the first row of events */}
+            {i === 0 && <HomeMarket />}
           </section>
         ))
       )}
 
-      <p className="pt-12 text-center text-xs text-muted" lang={locale}>
+      {!viewer && (
+        <>
+          {/* Tour-poster city list: drifts on its own, speeds up with the scroll */}
+          <div aria-hidden className="-mx-5 mt-16 overflow-hidden py-6 sm:-mx-8">
+            <ScrollVelocity
+              texts={[CITIES.join("  ✦  "), GENRES.map((g) => t(`genres.${g}`)).join("  ✦  ")]}
+              velocity={28}
+              numCopies={4}
+              outlineAlternate
+              className="font-poster font-black"
+              scrollerClassName="!text-5xl md:!text-7xl !leading-[1.05] !tracking-normal !font-poster !drop-shadow-none text-fg/90"
+              parallaxClassName="py-1"
+            />
+          </div>
+          <p className="text-center text-sm text-muted">
+            <Link href="/control-room" className="font-semibold text-accent hover:underline">
+              {t("landing.controlRoom")}
+            </Link>
+          </p>
+        </>
+      )}
+
+      <p className="pt-10 text-center text-xs text-muted" lang={locale}>
         {t("landing.eyebrow")}
       </p>
       <BottomNav />
@@ -258,4 +264,7 @@ function buildSections(
   return sections;
 }
 
-
+/** The feed's heading. Same look either way; only the level changes (the hero owns the h1 when signed out). */
+function WhatsOn({ as: Tag, className, children }: { as: "h1" | "h2"; className?: string; children: React.ReactNode }) {
+  return <Tag id="whats-on" className={cn("scroll-mt-6 font-poster text-5xl font-black leading-none sm:text-6xl", className)}>{children}</Tag>;
+}

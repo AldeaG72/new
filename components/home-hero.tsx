@@ -26,7 +26,7 @@ export function HomeHero({
   headline: string;
   sub: string;
   nextLaunch: NextLaunch;
-  labels: { next: string; none: string; see: string; login: string; pro: string; admit: string };
+  labels: { next: string; none: string; see: string; find: string; pro: string };
 }) {
   const root = useRef<HTMLElement>(null);
 
@@ -63,7 +63,6 @@ export function HomeHero({
           <span aria-hidden className="absolute z-10 -bottom-3 -left-3 size-6 rounded-full bg-bg md:-right-3.5 md:-top-3.5 md:bottom-auto md:left-auto md:size-7" />
           <span aria-hidden className="absolute z-10 -bottom-3 -right-3 size-6 rounded-full bg-bg md:-bottom-3.5 md:-right-3.5 md:size-7" />
 
-          <p className="mb-6 font-poster text-base font-bold text-ink/55">{labels.admit}</p>
           {/* Split-flap style reveal, like a departures board turning over */}
           <SplitText
             tag="h1"
@@ -78,9 +77,10 @@ export function HomeHero({
           />
           <p className="mt-7 max-w-xl text-lg leading-relaxed text-ink/75 text-pretty">{sub}</p>
           <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/login" className="inline-flex min-h-12 items-center rounded-full bg-ink px-6 font-semibold text-paper transition hover:bg-ink/85">
-              {labels.login}
-            </Link>
+            {/* Fans first: the main action is finding a show; login lives in the header */}
+            <a href="#whats-on" className="inline-flex min-h-12 items-center rounded-full bg-ink px-6 font-semibold text-paper transition hover:bg-ink/85">
+              {labels.find}
+            </a>
             <Link href="/pro" className="inline-flex min-h-12 items-center rounded-full border-2 border-ink/80 px-6 font-semibold text-ink transition hover:bg-ink/5">
               {labels.pro}
             </Link>

@@ -87,7 +87,9 @@
     "admit": "Admit one",
     "nextLaunch": "Next sale opens in",
     "noLaunch": "No launch scheduled right now. Everything on sale is below.",
-    "seeEvent": "See the event"
+    "seeEvent": "See the event",
+    "findEvent": "Find an event",
+    "promise": "Find your next show and keep your ticket like the real thing. If plans change, resell it here for less than you paid, never more."
   },
   "feed": {
     "forYou": "For you",
@@ -112,7 +114,8 @@
     "empty": "No events here yet.",
     "searchLabel": "Search events",
     "searchPlaceholder": "Search an event, artist, venue or city",
-    "countLabel": "{count, plural, one {event} other {events}}"
+    "countLabel": "{count, plural, one {event} other {events}}",
+    "whatsOn": "What's on"
   },
   "badge": {
     "sold_out": "Sold out",
