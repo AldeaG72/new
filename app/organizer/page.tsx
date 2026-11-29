@@ -92,7 +92,9 @@ export default async function OrganizerHome() {
                 return (
                   <tr key={e.id} className="hover:bg-surface/60">
                     <td className="px-4 py-4">
-                      <div className="font-semibold">{e.title}</div>
+                      <Link href={`/organizer/events/${e.id}`} className="font-semibold text-fg underline-offset-4 hover:text-accent hover:underline">
+                        {e.title}
+                      </Link>
                       <div className="text-xs text-muted">
                         {e.venues?.name}, {e.venues?.city}
                       </div>

@@ -11,6 +11,7 @@ import { SiteHeader } from "@/components/site-header";
 import { TicketPicker } from "@/components/ticket-picker";
 import { effectiveOnsale, getPublicEvent, localizedDescription, phase, queueActive, waitingRoomOpen } from "@/lib/events";
 import { formatEventDate } from "@/lib/format";
+import { redis } from "@/lib/redis";
 import { getViewer } from "@/lib/supabase/server";
 import { getViewerContext } from "@/lib/viewer-context";
 
@@ -37,6 +38,8 @@ export default async function EventPage({ params }: Props) {
   ]);
   if (!event) notFound();
 
+  // Page visitors for the organizer dashboard: a Redis counter, not a database write per visit.
+  void redis?.incr(`pv:${event.id}`).catch(() => null);
   const ctx = await getViewerContext(viewer, [event.id]);
   const friends = ctx?.friendsGoing.get(event.id) ?? [];
   const p = phase(event);

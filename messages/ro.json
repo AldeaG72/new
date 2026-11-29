@@ -314,5 +314,64 @@
       "invalid_prompt": "Scrie măcar o propoziție (minimum 10 caractere).",
       "generic": "Ceva n-a mers. Încearcă din nou."
     }
+  },
+  "dashboard": {
+    "back": "Toate evenimentele",
+    "live": "Live",
+    "connecting": "Se conectează…",
+    "newOrder": "Comandă nouă plătită — panoul s-a actualizat",
+    "revenue": "Încasări",
+    "sold": "Bilete vândute",
+    "pct": "Vândut",
+    "perHour": "Bilete / oră (24 h)",
+    "views": "Vizitatori ai paginii",
+    "conversion": "Conversie",
+    "chart": "Vânzări pe zi, pe tipuri de bilete",
+    "chartEmpty": "Încă nu sunt comenzi plătite.",
+    "waves": "Valuri de preț",
+    "colType": "Tip",
+    "colPrice": "Preț",
+    "colStock": "Rămase",
+    "colSold": "Vândute",
+    "colState": "Stare",
+    "state": {
+      "active": "În vânzare",
+      "locked": "Urmează",
+      "sold_out": "Epuizat"
+    },
+    "openNext": "Deschide valul următor acum",
+    "setPrice": "Setează prețul",
+    "recs": "Recomandări",
+    "noRecs": "Nimic de făcut acum — vânzările arată bine.",
+    "rec": {
+      "open_next_wave": "Valul {wave} e vândut {soldPct}% în mai puțin de jumătate din timpul planificat. Deschide valul următor sau crește prețul valului viitor cu 10%.",
+      "send_reminder": "Ritmul de vânzare a scăzut cu {dropPct}% față de săptămâna trecută. Trimite un reminder celor {followers} urmăritori.",
+      "add_date": "{waitlist} oameni sunt pe lista de așteptare (peste 5% din capacitate). Adaugă o dată suplimentară sau eliberează rezerva tehnică.",
+      "simulate": "Lansarea e în {hours} h. Simuleaz-o mai întâi în camera de control."
+    },
+    "act": {
+      "open_next_wave": "Deschide valul următor",
+      "raise": "+10% la valul următor",
+      "send_reminder": "Trimite reminder",
+      "add_date": "Plănuiește o dată nouă",
+      "simulate": "Simulează lansarea"
+    },
+    "settings": "Setările lansării",
+    "rate": "Ritmul cozii (oameni / min)",
+    "max": "Maximum bilete pe comandă",
+    "presale": "Presale de 24 h pentru urmăritori",
+    "save": "Salvează",
+    "simulate": "Simulează această lansare",
+    "msg": {
+      "settings_saved": "Salvat.",
+      "price_updated": "Preț actualizat.",
+      "reminder_demo": "Demo: reminder pregătit pentru urmăritori (nu se trimit mesaje reale).",
+      "only_future_waves": "Doar valurile viitoare își pot schimba prețul.",
+      "no_next_wave": "Nu există un val următor.",
+      "forbidden": "Nu ai voie.",
+      "invalid_price": "Preț invalid.",
+      "moved": "Valul următor e deschis ({count} bilete mutate)."
+    },
+    "addDateDemo": "Demo: din acest eveniment s-ar crea o dată suplimentară."
   }
 }

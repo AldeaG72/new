@@ -314,5 +314,64 @@
       "invalid_prompt": "Write at least a sentence (10+ characters).",
       "generic": "Something went wrong. Try again."
     }
+  },
+  "dashboard": {
+    "back": "All events",
+    "live": "Live",
+    "connecting": "Connecting…",
+    "newOrder": "New paid order — dashboard updated",
+    "revenue": "Revenue",
+    "sold": "Tickets sold",
+    "pct": "Sold",
+    "perHour": "Tickets / hour (24 h)",
+    "views": "Page visitors",
+    "conversion": "Conversion",
+    "chart": "Sales per day by ticket type",
+    "chartEmpty": "No paid orders yet.",
+    "waves": "Price waves",
+    "colType": "Type",
+    "colPrice": "Price",
+    "colStock": "Left",
+    "colSold": "Sold",
+    "colState": "State",
+    "state": {
+      "active": "On sale",
+      "locked": "Upcoming",
+      "sold_out": "Sold out"
+    },
+    "openNext": "Open next wave now",
+    "setPrice": "Set price",
+    "recs": "Recommendations",
+    "noRecs": "Nothing to act on right now — sales look healthy.",
+    "rec": {
+      "open_next_wave": "Wave {wave} is {soldPct}% sold in less than half the planned time. Open the next wave or raise the next wave price by 10%.",
+      "send_reminder": "Sales dropped {dropPct}% compared with last week. Send a reminder to your {followers} followers.",
+      "add_date": "{waitlist} people are on the waitlist (over 5% of capacity). Add an extra date or release the technical reserve.",
+      "simulate": "The launch is in {hours} h. Simulate it in the control room first."
+    },
+    "act": {
+      "open_next_wave": "Open next wave",
+      "raise": "+10% on next wave",
+      "send_reminder": "Send reminder",
+      "add_date": "Plan an extra date",
+      "simulate": "Simulate the launch"
+    },
+    "settings": "Launch settings",
+    "rate": "Queue rate (people / min)",
+    "max": "Max tickets per order",
+    "presale": "24 h presale for followers",
+    "save": "Save",
+    "simulate": "Simulate this launch",
+    "msg": {
+      "settings_saved": "Saved.",
+      "price_updated": "Price updated.",
+      "reminder_demo": "Demo: reminder prepared for your followers (no real messages are sent).",
+      "only_future_waves": "Only future waves can change price.",
+      "no_next_wave": "There is no next wave.",
+      "forbidden": "Not allowed.",
+      "invalid_price": "Invalid price.",
+      "moved": "Opened the next wave ({count} tickets moved)."
+    },
+    "addDateDemo": "Demo: an extra date would be created from this event."
   }
 }

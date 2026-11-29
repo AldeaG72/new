@@ -83,6 +83,15 @@ redis.call('ZADD', KEYS[2], nextAt, ARGV[1])
 return nextAt
 `;
 
+/** KEYS: stock_from, stock_to · Moves all remaining stock (organizer "open next wave now"). */
+export const MOVE_STOCK_LUA = `
+local left = tonumber(redis.call('GET', KEYS[1]) or '0')
+if left <= 0 then return 0 end
+redis.call('SET', KEYS[1], 0)
+redis.call('INCRBY', KEYS[2], left)
+return left
+`;
+
 /** KEYS: res_expiry · ARGV: now, limit · Releases up to `limit` expired holds; returns their ids. */
 export const SWEEP_LUA = `${RELEASE_ONE}
 local ids = redis.call('ZRANGEBYSCORE', KEYS[1], '-inf', ARGV[1], 'LIMIT', 0, tonumber(ARGV[2]))

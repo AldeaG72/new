@@ -1,6 +1,6 @@
 import type { Redis } from "@upstash/redis";
 import type { Line, Reservation, ReservationStore, ReserveRequest, ReserveResult } from "@/lib/engine/types";
-import { CONFIRM_LUA, EXTEND_LUA, RELEASE_LUA, RESERVE_LUA, SWEEP_LUA } from "./lua";
+import { CONFIRM_LUA, EXTEND_LUA, MOVE_STOCK_LUA, RELEASE_LUA, RESERVE_LUA, SWEEP_LUA } from "./lua";
 
 const RES_TTL_SECONDS = 24 * 3600; // garbage collection only — expiry is handled by sweep
 
@@ -97,6 +97,11 @@ export class RedisReservationStore implements ReservationStore {
       status: h.status === "paid" ? "paid" : "held",
       extended: String(h.extended) === "1",
     };
+  }
+
+  /** Moves the remaining stock of one ticket type to another (atomic). Returns tickets moved. */
+  async moveStock(eventId: string, fromType: string, toType: string) {
+    return Number(await this.redis.eval(MOVE_STOCK_LUA, [keys.stock(eventId, fromType), keys.stock(eventId, toType)], []));
   }
 
   /** Removes every key of the given events (demo reset, sandbox reset, test cleanup). */
