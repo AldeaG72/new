@@ -163,7 +163,7 @@ begin
                             confirmation_token, email_change, email_change_token_new, recovery_token)
     values ('00000000-0000-0000-0000-000000000000', 'd0000000-0000-4000-8000-00000000ad01', 'authenticated', 'authenticated',
             'admin@demo.pulse.test', extensions.crypt(p_admin_password, extensions.gen_salt('bf')), v_now,
-            '{"provider":"email","providers":["email"]}', jsonb_build_object('display_name', 'Admin biletzel (demo)', 'role', 'admin', 'is_demo', true),
+            jsonb_build_object('provider', 'email', 'providers', jsonb_build_array('email'), 'role', 'admin', 'is_demo', true), jsonb_build_object('display_name', 'Admin biletzel (demo)', 'role', 'admin', 'is_demo', true),
             v_now, v_now, '', '', '', '');
     insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
     values ('d0000000-0000-4000-8000-00000000ad01', 'd0000000-0000-4000-8000-00000000ad01',
@@ -178,16 +178,16 @@ begin
   values
     ('00000000-0000-0000-0000-000000000000', ${q(DEMO_FAN_ID)}, 'authenticated', 'authenticated', 'fan@demo.pulse.test',
      extensions.crypt(p_fan_password, extensions.gen_salt('bf')), v_now,
-     '{"provider":"email","providers":["email"]}', jsonb_build_object('display_name', ${q(D.DEMO_FAN.name)}, 'role', 'fan', 'is_demo', true),
+     jsonb_build_object('provider', 'email', 'providers', jsonb_build_array('email'), 'role', 'fan', 'is_demo', true), jsonb_build_object('display_name', ${q(D.DEMO_FAN.name)}, 'role', 'fan', 'is_demo', true),
      v_now, v_now, '', '', '', ''),
     ('00000000-0000-0000-0000-000000000000', ${q(DEMO_ORG_ID)}, 'authenticated', 'authenticated', 'organizer@demo.pulse.test',
      extensions.crypt(p_org_password, extensions.gen_salt('bf')), v_now,
-     '{"provider":"email","providers":["email"]}', jsonb_build_object('display_name', 'Nocturna Live (demo)', 'role', 'organizer', 'is_demo', true),
+     jsonb_build_object('provider', 'email', 'providers', jsonb_build_array('email'), 'role', 'organizer', 'is_demo', true), jsonb_build_object('display_name', 'Nocturna Live (demo)', 'role', 'organizer', 'is_demo', true),
      v_now, v_now, '', '', '', '')`);
 for (const p of [...friends, ...buyers]) {
   L[L.length - 1] += `,
     ('00000000-0000-0000-0000-000000000000', ${q(p.id)}, 'authenticated', 'authenticated', ${q(p.email)}, '', v_now,
-     '{"provider":"email","providers":["email"]}', jsonb_build_object('display_name', ${q(p.name)}, 'role', 'fan', 'is_demo', true),
+     jsonb_build_object('provider', 'email', 'providers', jsonb_build_array('email'), 'role', 'fan', 'is_demo', true), jsonb_build_object('display_name', ${q(p.name)}, 'role', 'fan', 'is_demo', true),
      v_now, v_now, '', '', '', '')`;
 }
 L[L.length - 1] += ";";

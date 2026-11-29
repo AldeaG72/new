@@ -168,3 +168,10 @@ const pageQueries = {
 for (const [k, q] of Object.entries(pageQueries)) {
   await db.query(q).then((r) => console.log(`page ${k}: ok`, JSON.stringify(r.rows[0] ?? null).slice(0, 140)), (e) => console.log(`page ${k}: FAIL ${e.message}`));
 }
+
+// ───────── 0008: the role can't be chosen through user metadata ─────────
+await db.query(`insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values
+  ('e0000000-0000-4000-8000-000000000001', 'sneaky@example.test', '{"provider":"email"}', '{"role":"admin","display_name":"Sneaky"}'),
+  ('e0000000-0000-4000-8000-000000000002', 'org@example.test', '{"provider":"email","role":"organizer"}', '{"display_name":"Real Org"}')`);
+console.log("role from user metadata ignored:", JSON.stringify(await one(`select email, p.role from public.profiles p join auth.users u on u.id = p.id where u.email in ('sneaky@example.test','org@example.test') order by email`)));
+console.log("demo roles after seed:", JSON.stringify(await one(`select u.email, p.role from public.profiles p join auth.users u on u.id = p.id where u.email like '%@demo.pulse.test' order by 1`)));

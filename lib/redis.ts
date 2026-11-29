@@ -25,6 +25,8 @@ export const limits = {
   queueIp: limiter("queue-ip", 10, "1 m"), // spec B1.1: 10 / minute / IP
   queueUser: limiter("queue-user", 3, "1 m"), // spec B1.1: 3 / minute / user
   ai: limiter("ai", 10, "1 h"), // spec D1: 10 generations / hour / user
+  signIn: limiter("sign-in", 10, "10 m"),
+  signUp: limiter("sign-up", 5, "1 h"),
 };
 
 /** Returns true when allowed. Without Redis (local dev) everything is allowed. */

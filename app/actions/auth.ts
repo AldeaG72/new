@@ -23,7 +23,7 @@ export async function demoLogin(formData: FormData) {
   const next = String(formData.get("next") ?? "");
 
   if (!(await allow(limits.demoLogin, `${role}:${await clientIp()}`))) {
-    redirect("/?error=rate_limited");
+    redirect("/login?error=rate_limited");
   }
 
   const supabase = await createClient();
@@ -42,7 +42,7 @@ export async function demoLogin(formData: FormData) {
     const { data: userId, error } = await admin.rpc("create_demo_fan", { p_password: password });
     if (error || !userId) {
       console.error("[demo-login] create_demo_fan failed", error?.message);
-      redirect("/?error=demo_unavailable");
+      redirect("/login?error=demo_unavailable");
     }
     // Same formula as create_demo_fan() in supabase/migrations/0004_demo_visitors.sql.
     email = `fan-${String(userId).replace(/-/g, "").slice(0, 12)}@visitors.pulse.test`;
@@ -52,11 +52,86 @@ export async function demoLogin(formData: FormData) {
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) {
     console.error("[demo-login] sign-in failed", role, error.message);
-    redirect("/?error=demo_unavailable");
+    redirect("/login?error=demo_unavailable");
   }
 
   const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : null;
   redirect(safeNext ?? (role === "organizer" ? "/organizer" : role === "admin" ? "/admin" : "/"));
+}
+
+const safePath = (next: FormDataEntryValue | null) => {
+  const s = String(next ?? "");
+  return s.startsWith("/") && !s.startsWith("//") ? s : null;
+};
+const homeFor = (role: string | undefined) => (role === "organizer" ? "/organizer" : role === "admin" ? "/admin" : "/");
+
+function loginUrl(params: Record<string, string | null | undefined>) {
+  const q = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) if (v) q.set(k, v);
+  return `/login?${q.toString()}`;
+}
+
+/** Email + password sign-in for any account (fan, organizer, admin). */
+export async function signIn(formData: FormData) {
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const password = String(formData.get("password") ?? "");
+  const next = safePath(formData.get("next"));
+  if (!email || !password) redirect(loginUrl({ error: "missing", next }));
+  if (!(await allow(limits.signIn, `${await clientIp()}`))) redirect(loginUrl({ error: "rate_limited", next }));
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error || !data.user) redirect(loginUrl({ error: "invalid", next, email }));
+  const { data: profile } = await supabase.from("profiles").select("role").eq("id", data.user.id).single();
+  redirect(next ?? homeFor(profile?.role));
+}
+
+const slugify = (s: string) =>
+  s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "organizator";
+
+/**
+ * Creates an account. Fans by default; "Sunt organizator" sign-ups also get an organizer
+ * profile. The role is set in app metadata by the server only (see migration 0008).
+ */
+export async function signUp(formData: FormData) {
+  const as = formData.get("as") === "organizer" ? "organizer" : "fan";
+  const name = String(formData.get("name") ?? "").trim().slice(0, 60);
+  const orgName = String(formData.get("org") ?? "").trim().slice(0, 80);
+  const email = String(formData.get("email") ?? "").trim().toLowerCase();
+  const password = String(formData.get("password") ?? "");
+  const next = safePath(formData.get("next"));
+  const back = (error: string) => redirect(loginUrl({ mode: "signup", as: as === "organizer" ? "organizer" : null, error, next, email, name }));
+
+  if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || (as === "organizer" && orgName.length < 2)) back("missing");
+  if (password.length < 8) back("weak_password");
+  if (email.endsWith(".pulse.test")) back("taken");
+  if (!(await allow(limits.signUp, `${await clientIp()}`))) back("rate_limited");
+
+  const admin = createServiceClient();
+  const { data: created, error } = await admin.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true, // prototype: no confirmation email is sent
+    user_metadata: { display_name: name },
+    app_metadata: { role: as },
+  });
+  if (error || !created.user) {
+    if (!/already|registered|exists/i.test(error?.message ?? "")) console.error("[sign-up] createUser failed", error?.message);
+    back(/already|registered|exists/i.test(error?.message ?? "") ? "taken" : "failed");
+  }
+
+  if (as === "organizer") {
+    const base = slugify(orgName);
+    const slug = `${base}-${created!.user!.id.slice(0, 6)}`;
+    const { error: orgError } = await admin.from("organizers").insert({ owner_id: created!.user!.id, name: orgName, slug, verified: false });
+    if (orgError) console.error("[sign-up] organizer insert failed", orgError.message);
+  }
+
+  const supabase = await createClient();
+  await supabase.auth.signOut();
+  const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
+  if (signInError) back("failed");
+  redirect(next ?? homeFor(as));
 }
 
 export async function signOut() {

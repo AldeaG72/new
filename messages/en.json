@@ -22,7 +22,10 @@
     "errorDemoUnavailable": "The demo account is being reset. Try again in a minute.",
     "demoFanNote": "You get your own private copy of the demo fan: 12 friends, favourite genres and tickets already bought.",
     "loading": "Signing you in…",
-    "adminPanel": "Admin panel"
+    "adminPanel": "Admin panel",
+    "areOrganizer": "I'm an organizer",
+    "loginSignup": "Login / Sign up",
+    "signInNeeded": "Sign in or create an account to continue."
   },
   "welcome": {
     "title": "Welcome back, {name}",
@@ -40,7 +43,7 @@
     "colSold": "Sold",
     "colRevenue": "Revenue",
     "notOrganizer": "This area is for organizers.",
-    "signInPrompt": "Sign in as the demo organizer to see the dashboard.",
+    "signInPrompt": "Sign in as an organizer to see the dashboard.",
     "status": {
       "draft": "Draft",
       "published": "Launch scheduled",
@@ -771,5 +774,192 @@
     "indexesTitle": "Indexes",
     "tableCol": "Table",
     "definition": "Definition"
+  },
+  "login": {
+    "tabs": {
+      "signin": "Sign in",
+      "signup": "New account"
+    },
+    "signinTitle": "Welcome back",
+    "signinText": "Sign in to your biletzel account.",
+    "signupTitle": "Create your account",
+    "signupText": "Buy tickets, follow artists and see where your friends are going.",
+    "orgTitle": "Organizer account",
+    "orgText": "Create events, launch sales and follow everything live.",
+    "name": "Your name",
+    "org": "Organization name",
+    "orgPlaceholder": "e.g. Subsol Club",
+    "email": "Email",
+    "password": "Password",
+    "passwordHint": "At least 8 characters.",
+    "submitSignin": "Sign in",
+    "submitSignup": "Create account",
+    "haveAccount": "Already have an account?",
+    "noAccount": "No account yet?",
+    "areOrganizer": "I'm an organizer",
+    "prototypeNote": "Prototype: no confirmation email is sent. Use test details, not real personal data.",
+    "demoEyebrow": "Demo accounts",
+    "demoTitle": "Try it without an account",
+    "demoText": "Three ready-made accounts with fictional data. One click and you're in.",
+    "demo": {
+      "fan": {
+        "title": "Event-goer",
+        "text": "Personal feed, friends, tickets already bought. You get your own copy."
+      },
+      "organizer": {
+        "title": "Organizer",
+        "text": "Nocturna Live's events: live sales, waves, gate scanner."
+      },
+      "admin": {
+        "title": "Platform admin",
+        "text": "The whole platform: orders, points of sale, accreditations, reports."
+      }
+    },
+    "errors": {
+      "missing": "Fill in every field.",
+      "invalid": "Wrong email or password.",
+      "weak_password": "The password needs at least 8 characters.",
+      "taken": "An account with this email already exists. Sign in instead.",
+      "rate_limited": "Too many attempts. Try again in a few minutes.",
+      "demo_unavailable": "The demo account is resetting. Try again in a minute.",
+      "failed": "Something went wrong. Please try again."
+    },
+    "switchAccount": "You are signed in as {name}, but this page needs a different account. Sign in with another account below."
+  },
+  "pro": {
+    "eyebrow": "biletzel for organizers",
+    "headline": "Sell out without the site going down at launch.",
+    "sub": "More than tickets: a fair virtual queue, price waves, a waitlist and live data, so you fill the room and bring your crowd back.",
+    "ctaStart": "Create an organizer account",
+    "ctaDemo": "See the demo account",
+    "ctaDashboard": "Go to your dashboard",
+    "ctaNote": "Free in the prototype. Payments run in Stripe test mode only.",
+    "segTitle": "Built for the way you work",
+    "seg": {
+      "venue": {
+        "tab": "Club & venue",
+        "title": "A full room, with the right crowd",
+        "text": "Put events up in minutes, follow sales live and grow a community that keeps coming back.",
+        "a": "Event calendar and price waves that open on their own",
+        "b": "Gate scanner with a rotating QR, so resold screenshots don't work",
+        "c": "Box offices and cashiers with allocated stock"
+      },
+      "promoter": {
+        "tab": "Promoter",
+        "title": "Launches that stay up",
+        "text": "The waiting room and virtual queue keep the sale running even when tens of thousands arrive at once.",
+        "a": "A fair queue: the order is drawn at opening, not by connection speed",
+        "b": "Promo codes for one event or the whole line-up",
+        "c": "Advice from your sales data, not gut feeling"
+      },
+      "festival": {
+        "tab": "Festival",
+        "title": "Thousands of people, no chaos at the gates",
+        "text": "From staff and press accreditations to points of sale and payouts, everything in one place.",
+        "a": "Accreditation groups with zones and CSV import",
+        "b": "Waitlist: returned tickets go to the next fan automatically",
+        "c": "Reports by day, city and sales channel"
+      }
+    },
+    "statsLabel": "Figures from the prototype",
+    "stats": {
+      "buyers": {
+        "value": "100k",
+        "label": "buyers simulated in the control room"
+      },
+      "hold": {
+        "value": "8 min",
+        "label": "tickets stay held at checkout"
+      },
+      "qr": {
+        "value": "30 s",
+        "label": "how often the entry QR changes"
+      },
+      "langs": {
+        "value": "RO · EN",
+        "label": "interface in both languages"
+      }
+    },
+    "featuresTitle": "Everything you need to grow your events",
+    "features": {
+      "reach": {
+        "title": "Reach the right crowd,",
+        "title2": "right where they are.",
+        "text": "Your events show up in the feed of fans who listen to your genre, next to friends who already have a ticket."
+      },
+      "insights": {
+        "title": "Smarter moves,",
+        "title2": "from live data.",
+        "text": "See who buys, when and what, in real time. We turn the numbers into simple next steps for your next launch."
+      },
+      "ops": {
+        "title": "Simpler ops,",
+        "title2": "bigger impact.",
+        "text": "From creating the event to the gate, everything is built so you move fast and stay in control."
+      }
+    },
+    "bullets": {
+      "feed": {
+        "title": "Personal feed",
+        "text": "By genre, city and the artists people follow."
+      },
+      "friends": {
+        "title": "Friends going",
+        "text": "Fans see who in their group has a ticket, when they allow it."
+      },
+      "waitlist": {
+        "title": "Waitlist",
+        "text": "A 15-minute offer for every ticket that frees up."
+      },
+      "live": {
+        "title": "Live sales",
+        "text": "A dashboard that updates with every order."
+      },
+      "waves": {
+        "title": "Price waves",
+        "text": "The next wave opens when the current one sells out."
+      },
+      "advice": {
+        "title": "Advice",
+        "text": "What to change at your next launch, from your own data."
+      },
+      "ai": {
+        "title": "Event created with AI",
+        "text": "Write an idea, get the description, waves and extras."
+      },
+      "scan": {
+        "title": "Gate scanner",
+        "text": "A QR that changes every 30 seconds and works on any phone."
+      },
+      "pos": {
+        "title": "Points of sale",
+        "text": "Box offices, cashiers, stock and cash/card reports."
+      }
+    },
+    "built": {
+      "title": "Built together with you",
+      "text": "Every feature starts from a real organizer's problem. We listen, iterate and ship fast."
+    },
+    "support": {
+      "title": "Support from people who get it",
+      "text": "On launch night you're not alone: you see live what's happening and what you can do."
+    },
+    "stepsTitle": "How to start",
+    "steps": {
+      "one": {
+        "title": "Create your account",
+        "text": "Your name, your organization, email and password. It takes a minute."
+      },
+      "two": {
+        "title": "Add your first event",
+        "text": "With AI or by hand: date, venue, price waves, extras."
+      },
+      "three": {
+        "title": "Launch and follow",
+        "text": "Pick the time; the waiting room and queue do the rest."
+      }
+    },
+    "finalTitle": "Ready for your first launch?",
+    "finalText": "Create your organizer account or sign in to the demo account and see the dashboard with fictional data."
   }
 }

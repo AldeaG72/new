@@ -22,7 +22,10 @@
     "errorDemoUnavailable": "Contul demo se resetează. Încearcă din nou peste un minut.",
     "demoFanNote": "Primești propria copie a fanului demo: 12 prieteni, genuri favorite și bilete deja cumpărate.",
     "loading": "Te conectăm…",
-    "adminPanel": "Panou admin"
+    "adminPanel": "Panou admin",
+    "areOrganizer": "Sunt organizator",
+    "loginSignup": "Login / Sign up",
+    "signInNeeded": "Intră în cont sau creează unul ca să continui."
   },
   "welcome": {
     "title": "Bine ai revenit, {name}",
@@ -40,7 +43,7 @@
     "colSold": "Vândute",
     "colRevenue": "Încasări",
     "notOrganizer": "Zona asta e pentru organizatori.",
-    "signInPrompt": "Intră ca organizator demo ca să vezi panoul.",
+    "signInPrompt": "Intră cu un cont de organizator ca să vezi panoul.",
     "status": {
       "draft": "Draft",
       "published": "Lansare programată",
@@ -771,5 +774,192 @@
     "indexesTitle": "Indexuri",
     "tableCol": "Tabel",
     "definition": "Definiție"
+  },
+  "login": {
+    "tabs": {
+      "signin": "Conectare",
+      "signup": "Cont nou"
+    },
+    "signinTitle": "Bine ai revenit",
+    "signinText": "Intră în contul tău biletzel.",
+    "signupTitle": "Creează-ți contul",
+    "signupText": "Cumperi bilete, urmărești artiști și vezi la ce merg prietenii.",
+    "orgTitle": "Cont de organizator",
+    "orgText": "Creezi evenimente, lansezi vânzarea și urmărești totul live.",
+    "name": "Numele tău",
+    "org": "Numele organizației",
+    "orgPlaceholder": "ex. Clubul Subsol",
+    "email": "Email",
+    "password": "Parolă",
+    "passwordHint": "Minimum 8 caractere.",
+    "submitSignin": "Intră în cont",
+    "submitSignup": "Creează contul",
+    "haveAccount": "Ai deja cont?",
+    "noAccount": "Nu ai cont?",
+    "areOrganizer": "Sunt organizator",
+    "prototypeNote": "Prototip: nu se trimite niciun email de confirmare. Folosește date de test, nu date personale reale.",
+    "demoEyebrow": "Conturi demo",
+    "demoTitle": "Încearcă fără cont",
+    "demoText": "Trei conturi gata pregătite, cu date fictive. Un click și ești înăuntru.",
+    "demo": {
+      "fan": {
+        "title": "Participant evenimente",
+        "text": "Feed personalizat, prieteni, bilete deja cumpărate. Primești copia ta."
+      },
+      "organizer": {
+        "title": "Organizator",
+        "text": "Evenimentele Nocturna Live: vânzări live, valuri, scanner la intrare."
+      },
+      "admin": {
+        "title": "Admin platformă",
+        "text": "Toată platforma: comenzi, puncte de vânzare, acreditări, rapoarte."
+      }
+    },
+    "errors": {
+      "missing": "Completează toate câmpurile.",
+      "invalid": "Email sau parolă greșite.",
+      "weak_password": "Parola trebuie să aibă cel puțin 8 caractere.",
+      "taken": "Există deja un cont cu acest email. Intră în cont.",
+      "rate_limited": "Prea multe încercări. Mai încearcă peste câteva minute.",
+      "demo_unavailable": "Contul demo se resetează. Încearcă din nou peste un minut.",
+      "failed": "Ceva n-a mers. Încearcă din nou."
+    },
+    "switchAccount": "Ești conectat ca {name}, dar pagina cere alt cont. Intră mai jos cu un alt cont."
+  },
+  "pro": {
+    "eyebrow": "biletzel pentru organizatori",
+    "headline": "Vinde tot, fără ca site-ul să cadă la lansare.",
+    "sub": "Mai mult decât bilete: coadă virtuală corectă, valuri de preț, listă de așteptare și date live, ca să umpli sala și să-ți aduci publicul înapoi.",
+    "ctaStart": "Creează cont de organizator",
+    "ctaDemo": "Vezi contul demo",
+    "ctaDashboard": "Mergi la panoul tău",
+    "ctaNote": "Gratuit în prototip. Plăți doar în modul de test Stripe.",
+    "segTitle": "Construit pentru felul în care lucrezi",
+    "seg": {
+      "venue": {
+        "tab": "Club & sală",
+        "title": "Sala plină, cu publicul potrivit",
+        "text": "Pui evenimentele în câteva minute, urmărești vânzările live și îți construiești o comunitate care revine.",
+        "a": "Calendar de evenimente și valuri de preț care se deschid singure",
+        "b": "Scanner la intrare cu QR rotativ, fără capturi de ecran revândute",
+        "c": "Case de bilete și casieri cu stoc alocat"
+      },
+      "promoter": {
+        "tab": "Promotor",
+        "title": "Lansări care nu cad",
+        "text": "Sala de așteptare și coada virtuală țin vânzarea în picioare chiar și când vin zeci de mii de oameni deodată.",
+        "a": "Coadă corectă: ordinea se stabilește la deschidere, nu după viteza conexiunii",
+        "b": "Coduri promoționale pe eveniment sau pe toată oferta",
+        "c": "Recomandări din datele de vânzare, nu din intuiție"
+      },
+      "festival": {
+        "tab": "Festival",
+        "title": "Mii de oameni, zero haos la porți",
+        "text": "De la acreditări pentru staff și presă până la puncte de vânzare și decontări, totul într-un singur loc.",
+        "a": "Grupuri de acreditări cu zone și import din CSV",
+        "b": "Listă de așteptare: biletele returnate ajung automat la următorul fan",
+        "c": "Rapoarte pe zi, pe oraș și pe canal de vânzare"
+      }
+    },
+    "statsLabel": "Cifre din prototip",
+    "stats": {
+      "buyers": {
+        "value": "100k",
+        "label": "cumpărători simulați în camera de control"
+      },
+      "hold": {
+        "value": "8 min",
+        "label": "biletele rămân rezervate la plată"
+      },
+      "qr": {
+        "value": "30 s",
+        "label": "la atât se schimbă codul QR de intrare"
+      },
+      "langs": {
+        "value": "RO · EN",
+        "label": "interfață în ambele limbi"
+      }
+    },
+    "featuresTitle": "Tot ce-ți trebuie ca să-ți crești evenimentele",
+    "features": {
+      "reach": {
+        "title": "Ajungi la oamenii potriviți,",
+        "title2": "acolo unde sunt deja.",
+        "text": "Evenimentele tale apar în feed-ul fanilor care ascultă genul tău, lângă prietenii care au deja bilet."
+      },
+      "insights": {
+        "title": "Decizii mai bune,",
+        "title2": "pe date live.",
+        "text": "Vezi cine cumpără, când și ce, în timp real. Transformăm cifrele în pași simpli pentru următoarea lansare."
+      },
+      "ops": {
+        "title": "Operațiuni simple,",
+        "title2": "impact mai mare.",
+        "text": "De la crearea evenimentului la poarta de intrare, totul e făcut ca să te miști repede și să ai controlul."
+      }
+    },
+    "bullets": {
+      "feed": {
+        "title": "Feed personalizat",
+        "text": "După genuri, oraș și artiștii urmăriți."
+      },
+      "friends": {
+        "title": "Prieteni care merg",
+        "text": "Fanii văd cine din grupul lor are bilet, dacă își dau acordul."
+      },
+      "waitlist": {
+        "title": "Listă de așteptare",
+        "text": "Ofertă de 15 minute pentru fiecare bilet eliberat."
+      },
+      "live": {
+        "title": "Vânzări live",
+        "text": "Panou care se actualizează la fiecare comandă."
+      },
+      "waves": {
+        "title": "Valuri de preț",
+        "text": "Următorul val se deschide când se termină cel curent."
+      },
+      "advice": {
+        "title": "Recomandări",
+        "text": "Ce să schimbi la următoarea lansare, din datele tale."
+      },
+      "ai": {
+        "title": "Eveniment creat cu AI",
+        "text": "Scrii o idee, primești descrierea, valurile și extra-opțiunile."
+      },
+      "scan": {
+        "title": "Scanner la intrare",
+        "text": "QR care se schimbă la 30 de secunde și funcționează pe orice telefon."
+      },
+      "pos": {
+        "title": "Puncte de vânzare",
+        "text": "Case de bilete, casieri, stoc și rapoarte pe numerar și card."
+      }
+    },
+    "built": {
+      "title": "Construit împreună cu tine",
+      "text": "Fiecare funcție pornește de la o problemă reală a unui organizator. Ascultăm, iterăm și livrăm repede."
+    },
+    "support": {
+      "title": "Suport de la oameni care te înțeleg",
+      "text": "În seara lansării nu ești singur: vezi live ce se întâmplă și ce poți face."
+    },
+    "stepsTitle": "Cum începi",
+    "steps": {
+      "one": {
+        "title": "Îți creezi contul",
+        "text": "Numele tău, al organizației, email și parolă. Durează un minut."
+      },
+      "two": {
+        "title": "Pui primul eveniment",
+        "text": "Cu AI sau de mână: dată, locație, valuri de preț, extra-opțiuni."
+      },
+      "three": {
+        "title": "Lansezi și urmărești",
+        "text": "Alegi ora, iar sala de așteptare și coada fac restul."
+      }
+    },
+    "finalTitle": "Gata de prima lansare?",
+    "finalText": "Creează-ți contul de organizator sau intră în contul demo și vezi panoul cu date fictive."
   }
 }
