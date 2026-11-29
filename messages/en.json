@@ -171,8 +171,11 @@
     "past": "You were here",
     "empty": "No tickets yet. Find something good in the feed.",
     "ticketNo": "Ticket #{n}",
-    "qrSoon": "Live QR code arrives in step 7",
-    "signIn": "Sign in to see your tickets"
+    "signIn": "Sign in to see your tickets",
+    "showQr": "Show QR code",
+    "qrLabel": "Ticket QR code",
+    "qrHint": "The code refreshes automatically — do not screenshot it.",
+    "qrError": "Could not refresh the code. Retrying…"
   },
   "brand": {
     "name": "biletzel",

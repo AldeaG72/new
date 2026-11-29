@@ -171,8 +171,11 @@
     "past": "Ai fost aici",
     "empty": "Încă nu ai bilete. Caută ceva bun în feed.",
     "ticketNo": "Biletul #{n}",
-    "qrSoon": "Codul QR live apare la pasul 7",
-    "signIn": "Intră în cont ca să-ți vezi biletele"
+    "signIn": "Intră în cont ca să-ți vezi biletele",
+    "showQr": "Arată codul QR",
+    "qrLabel": "Codul QR al biletului",
+    "qrHint": "Codul se actualizează automat, nu face screenshot.",
+    "qrError": "Codul nu s-a putut actualiza. Reîncercăm…"
   },
   "brand": {
     "name": "biletzel",

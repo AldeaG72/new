@@ -5,6 +5,7 @@ import { QrCode } from "lucide-react";
 import { BottomNav } from "@/components/bottom-nav";
 import { DemoLoginButtons } from "@/components/demo-login-buttons";
 import { SiteHeader } from "@/components/site-header";
+import { TicketQr } from "@/components/ticket-qr";
 import { formatEventDate } from "@/lib/format";
 import { createClient, getViewer } from "@/lib/supabase/server";
 
@@ -18,7 +19,8 @@ type Row = {
   } | null;
 };
 
-// A5 (first version): the fan's tickets through RLS. Step 7 adds the rotating signed QR code.
+// A5: the fan's tickets through RLS, with a rotating signed QR for upcoming events and
+// "You were here" for past ones.
 export default async function TicketsPage() {
   const [t, locale, viewer] = await Promise.all([getTranslations("tickets"), getLocale(), getViewer()]);
 
@@ -68,10 +70,11 @@ export default async function TicketsPage() {
               <section key={title} className="mt-8">
                 <h2 className="mb-3 font-display text-xl font-bold">{title}</h2>
                 <ul className="space-y-3">
-                  {list.map((r) => {
+                  {list.map((r, i) => {
                     const e = r.ticket_types!.events!;
+                    const isUpcoming = title === t("upcoming");
                     return (
-                      <li key={r.id}>
+                      <li key={r.id} className="space-y-2">
                         <Link href={`/e/${e.slug}`} className="flex gap-4 overflow-hidden rounded-card border border-line bg-surface hover:border-fg/30">
                           <div className="relative w-28 shrink-0 sm:w-40">
                             {e.cover_image_url && <Image src={e.cover_image_url} alt="" fill sizes="160px" className="object-cover" />}
@@ -84,13 +87,18 @@ export default async function TicketsPage() {
                             <p className="truncate text-sm text-muted">
                               {r.ticket_types!.name} · {t("ticketNo", { n: r.seq })} · {e.venues?.city}
                             </p>
-                            {title === t("upcoming") && (
-                              <p className="mt-1 flex items-center gap-1 text-xs text-muted">
-                                <QrCode className="size-3.5" aria-hidden /> {t("qrSoon")}
-                              </p>
-                            )}
                           </div>
                         </Link>
+                        {isUpcoming && r.status === "valid" && (
+                          <details open={i === 0} className="group rounded-card border border-line bg-surface p-4">
+                            <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 font-medium">
+                              <QrCode className="size-5 text-accent" aria-hidden /> {t("showQr")}
+                            </summary>
+                            <div className="pt-4">
+                              <TicketQr ticketId={r.id} />
+                            </div>
+                          </details>
+                        )}
                       </li>
                     );
                   })}
