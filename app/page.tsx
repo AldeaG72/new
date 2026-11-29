@@ -56,8 +56,10 @@ export default async function Feed({ searchParams }: { searchParams: Promise<Sea
 
   const filtered = upcoming.filter((e) => {
     if (terms.length) {
-      // Title, artists, venue, city and organizer: every word has to match somewhere.
-      const hay = fold([e.title, e.venues?.name, e.venues?.city, e.organizers?.name, ...e.event_artists.map((a) => a.artists?.name)].filter(Boolean).join(" "));
+      // Title, artists, venue, city, organizer and genre (its key and its name in this language,
+      // so "techno berlin" works): every word has to match somewhere.
+      const genreNames = e.genres.flatMap((g) => ((GENRES as readonly string[]).includes(g) ? [g, g.replace(/-/g, " "), t(`genres.${g}`)] : [g]));
+      const hay = fold([e.title, e.venues?.name, e.venues?.city, e.organizers?.name, ...e.event_artists.map((a) => a.artists?.name), ...genreNames].filter(Boolean).join(" "));
       if (!terms.every((w) => hay.includes(w))) return false;
     }
     if (genre && !e.genres.includes(genre)) return false;
