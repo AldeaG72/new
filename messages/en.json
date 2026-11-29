@@ -438,5 +438,17 @@
     "shareOn": "Friends can see where you are going.",
     "shareOff": "You are hidden from your friends.",
     "signIn": "Sign in to see your profile"
+  },
+  "status": {
+    "title": "System status",
+    "allOk": "All systems operational",
+    "degraded": "Some services need attention",
+    "checkedAt": "Checked at {time}",
+    "names": {
+      "database": "Database (Supabase Postgres)",
+      "redis": "Launch engine (Upstash Redis)",
+      "stripe": "Payments (Stripe, test mode)",
+      "ai": "AI event creation (Claude)"
+    }
   }
 }

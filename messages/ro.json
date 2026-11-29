@@ -438,5 +438,17 @@
     "shareOn": "Prietenii văd la ce evenimente mergi.",
     "shareOff": "Ești ascuns pentru prietenii tăi.",
     "signIn": "Intră în cont ca să-ți vezi profilul"
+  },
+  "status": {
+    "title": "Starea sistemului",
+    "allOk": "Toate sistemele funcționează",
+    "degraded": "Unele servicii au nevoie de atenție",
+    "checkedAt": "Verificat la {time}",
+    "names": {
+      "database": "Baza de date (Supabase Postgres)",
+      "redis": "Motorul de lansare (Upstash Redis)",
+      "stripe": "Plăți (Stripe, mod test)",
+      "ai": "Creare de eveniment cu AI (Claude)"
+    }
   }
 }
