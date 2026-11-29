@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const event = await getPublicEvent((await params).slug);
   if (!event) return {};
   return {
-    title: `${event.title} · Pulse`,
+    title: `${event.title} · biletzel`,
     description: event.description.slice(0, 150),
     openGraph: { images: event.cover_image_url ? [event.cover_image_url] : [] },
   };

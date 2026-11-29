@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Pulse — bilete corecte",
-    "description": "Descoperă evenimente, cumpără bilete corect și lansează vânzări care nu cad."
+    "title": "biletzel — Zone · Evenimente · Live",
+    "description": "O platformă digitală de descoperire și acces la evenimente, concerte, festivaluri."
   },
   "common": {
     "language": "Limbă",
@@ -173,5 +173,10 @@
     "ticketNo": "Biletul #{n}",
     "qrSoon": "Codul QR live apare la pasul 7",
     "signIn": "Intră în cont ca să-ți vezi biletele"
+  },
+  "brand": {
+    "name": "biletzel",
+    "slogan": "Zone · Evenimente · Live",
+    "tagline": "O platformă digitală de descoperire și acces la evenimente, concerte, festivaluri."
   }
 }

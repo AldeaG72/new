@@ -68,13 +68,14 @@ export default async function Feed({ searchParams }: { searchParams: Promise<Sea
 
       {!viewer && (
         <section className="py-10 sm:py-14">
-          <p className="mb-3 inline-flex rounded-full border border-line px-3 py-1 text-xs font-medium text-muted">
-            {t("landing.eyebrow")}
+          <p className="mb-3 inline-flex rounded-full border border-accent/40 bg-accent/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-accent">
+            {t("brand.slogan")}
           </p>
           <h1 className="max-w-3xl font-display text-4xl font-bold leading-[1.05] tracking-tight text-balance sm:text-6xl">
             {t("landing.headline")}
           </h1>
-          <p className="mt-4 max-w-2xl text-muted text-pretty sm:text-lg">{t("landing.sub")}</p>
+          <p className="mt-4 max-w-2xl text-lg text-fg/90 text-pretty sm:text-xl">{t("brand.tagline")}</p>
+          <p className="mt-3 max-w-2xl text-sm text-muted text-pretty sm:text-base">{t("landing.sub")}</p>
           <div className="mt-7">
             <DemoLoginButtons />
             <p className="mt-3 max-w-xl text-sm text-muted">{t("auth.demoFanNote")}</p>

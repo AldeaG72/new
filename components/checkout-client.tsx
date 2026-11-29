@@ -262,7 +262,7 @@ export function CheckoutClient({ eventId, slug, ticket, qty, upsells, currency, 
               locale: locale === "ro" ? "ro" : "en",
               appearance: {
                 theme: "night",
-                variables: { colorPrimary: "#c6ff3d", colorBackground: "#141416", borderRadius: "12px", fontFamily: "Inter, system-ui, sans-serif" },
+                variables: { colorPrimary: "#a6e51f", colorBackground: "#141416", borderRadius: "12px", fontFamily: "Inter, system-ui, sans-serif" },
               },
             }}
           >

@@ -1,7 +1,7 @@
 {
   "meta": {
-    "title": "Pulse — tickets that are fair",
-    "description": "Discover events, buy fair tickets and launch sales that never crash."
+    "title": "biletzel — Zone · Evenimente · Live",
+    "description": "A digital platform for discovering and getting into events, concerts and festivals."
   },
   "common": {
     "language": "Language",
@@ -173,5 +173,10 @@
     "ticketNo": "Ticket #{n}",
     "qrSoon": "Live QR code arrives in step 7",
     "signIn": "Sign in to see your tickets"
+  },
+  "brand": {
+    "name": "biletzel",
+    "slogan": "Zone · Evenimente · Live",
+    "tagline": "A digital platform for discovering and getting into events, concerts and festivals."
   }
 }

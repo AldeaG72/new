@@ -69,7 +69,7 @@ export async function POST(request: Request) {
           amount: o.total_cents,
           currency: o.currency.toLowerCase(),
           automatic_payment_methods: { enabled: true, allow_redirects: "never" },
-          description: `${event.title} — Pulse demo`,
+          description: `${event.title} — biletzel demo`,
           metadata: { orderId: o.order_id, reservationId: reservation.reservationId, eventId: event.id, userId: viewer.id },
         },
         { idempotencyKey: `order:${o.order_id}` },

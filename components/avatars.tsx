@@ -2,7 +2,7 @@ import { cn } from "@/lib/utils";
 
 // Generated avatars (gradient + initials) — no real photos of people anywhere in the prototype.
 const GRADIENTS = [
-  "from-[#c6ff3d] to-[#3dd6ff]",
+  "from-[#a6e51f] to-[#3dd6ff]",
   "from-[#ff7a59] to-[#ffcf3d]",
   "from-[#a78bfa] to-[#f472b6]",
   "from-[#34d399] to-[#3b82f6]",

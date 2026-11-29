@@ -20,8 +20,8 @@ export async function SiteHeader({ viewer }: { viewer: Viewer | null }) {
   const t = await getTranslations("auth");
   return (
     <header className="flex items-center justify-between gap-3">
-      <Link href="/" aria-label="Pulse" className="rounded-lg">
-        <Logo />
+      <Link href="/" aria-label="biletzel" className="rounded-lg">
+        <Logo withSlogan />
       </Link>
       <div className="flex items-center gap-2">
         <LocaleSwitcher />

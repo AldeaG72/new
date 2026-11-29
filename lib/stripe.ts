@@ -10,7 +10,7 @@ export function stripe(): Stripe {
   assertStripeTestMode();
   const key = process.env.STRIPE_SECRET_KEY;
   if (!key) throw new Error("STRIPE_SECRET_KEY is not set");
-  client = new Stripe(key, { appInfo: { name: "Pulse prototype" } });
+  client = new Stripe(key, { appInfo: { name: "biletzel prototype" } });
   return client;
 }
 
