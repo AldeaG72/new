@@ -151,6 +151,9 @@ begin
   -- ───────── Wipe previous demo data ─────────
   delete from auth.users
    where email like '%@seed.pulse.test' or email like '%@demo.pulse.test' or email like '%@visitors.pulse.test';
+  -- Orders that real accounts placed on demo events go first: their order_items point at the
+  -- demo ticket types (a NO ACTION key), and the demo events are about to be rebuilt.
+  delete from public.orders where event_id in (select id from public.events where organizer_id = any (array[${orgIds.map(q).join(",")}]::uuid[]));
   delete from public.organizers where id = any (array[${orgIds.map(q).join(",")}]::uuid[]);
   delete from public.events where is_sandbox;
   -- Venues and artists are upserted below, never deleted: real organizers' events point at them.

@@ -184,6 +184,10 @@ console.log("demo roles after seed:", JSON.stringify(await one(`select u.email, 
   await db.query(`insert into public.events (id, organizer_id, venue_id, slug, title, starts_at, status, currency, genres)
                   values ('e0000000-0000-4000-8000-0000000000e1', 'e0000000-0000-4000-8000-0000000000a1', $1, 'real-event', 'Real Event', now() + interval '30 days', 'published', 'RON', array['jazz'])`, [venue]);
   await db.query(`insert into public.promo_codes (code, kind, value) values ('ADMINMADE', 'percent', 15)`);
+  // A real account that bought on a demo event (what broke the first production reset).
+  const demoTT = (await one(`select tt.id, tt.event_id, tt.price_cents from public.ticket_types tt join public.events e on e.id = tt.event_id where e.slug = 'cluj-electric-weekender' limit 1`))[0];
+  const realOrder = (await db.query(`select public.create_pending_order($1, $2, 'res-real', 'idem-real', $3::jsonb) r`, ['e0000000-0000-4000-8000-000000000003', demoTT.event_id, JSON.stringify([{ ticket_type_id: demoTT.id, qty: 1 }])])).rows[0].r;
+  await db.query(`select public.issue_order($1)`, [realOrder.order_id]);
   for (let i = 0; i < 2; i++) await seed();
   console.log("after two resets:", JSON.stringify(await one(`select
     (select venue_id is not null from public.events where id = 'e0000000-0000-4000-8000-0000000000e1') real_event_keeps_venue,

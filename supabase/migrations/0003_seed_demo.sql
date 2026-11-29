@@ -48,6 +48,9 @@ begin
   -- ───────── Wipe previous demo data ─────────
   delete from auth.users
    where email like '%@seed.pulse.test' or email like '%@demo.pulse.test' or email like '%@visitors.pulse.test';
+  -- Orders that real accounts placed on demo events go first: their order_items point at the
+  -- demo ticket types (a NO ACTION key), and the demo events are about to be rebuilt.
+  delete from public.orders where event_id in (select id from public.events where organizer_id = any (array['2b82cf3e-e36c-4c46-86b2-0cfe59a60bc6','3e191ce4-b533-4256-a544-8fd40abff812','bf00e680-b682-4b84-a749-c5e04ec4a974','4752cfbb-6b57-4dc5-a586-30171d46f645','e2a390af-2a82-46c7-b5c6-d113e065d15b','f98449cf-256e-4bdb-b08d-aac7d2a98923','176256e7-f452-4a8b-b4e3-189ffc5a12e3','040aaf71-6fed-48cf-a73e-b6795a41bccb']::uuid[]));
   delete from public.organizers where id = any (array['2b82cf3e-e36c-4c46-86b2-0cfe59a60bc6','3e191ce4-b533-4256-a544-8fd40abff812','bf00e680-b682-4b84-a749-c5e04ec4a974','4752cfbb-6b57-4dc5-a586-30171d46f645','e2a390af-2a82-46c7-b5c6-d113e065d15b','f98449cf-256e-4bdb-b08d-aac7d2a98923','176256e7-f452-4a8b-b4e3-189ffc5a12e3','040aaf71-6fed-48cf-a73e-b6795a41bccb']::uuid[]);
   delete from public.events where is_sandbox;
   -- Venues and artists are upserted below, never deleted: real organizers' events point at them.
