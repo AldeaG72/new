@@ -46,7 +46,9 @@
       "on_sale": "În vânzare",
       "sold_out": "Sold out",
       "ended": "Încheiat"
-    }
+    },
+    "newEvent": "Creează eveniment cu AI",
+    "simulate": "Simulează o lansare"
   },
   "landing": {
     "eyebrow": "Prototip · date fictive",
@@ -267,6 +269,50 @@
       "siteUp": "Site-ul și-a revenit",
       "waitlistOffer": "{count, plural, one {# bilet eliberat oferit} few {# bilete eliberate oferite} other {# de bilete eliberate oferite}} listei de așteptare",
       "finished": "Lansare încheiată: {sold, plural, one {# bilet vândut} few {# bilete vândute} other {# de bilete vândute}}"
+    }
+  },
+  "creator": {
+    "title": "Creează un eveniment cu AI",
+    "subtitle": "Descrie evenimentul într-o propoziție-două. AI-ul face tot draftul; tu verifici și publici.",
+    "placeholder": "ex. Concert rock în Cluj, 2.000 de locuri, 15 martie, public 20–35 de ani, vreau să vând tot în 3 săptămâni.",
+    "examples": "Încearcă un exemplu (instant, salvat dinainte):",
+    "generate": "Generează cu AI",
+    "generating": "Se generează… (aprox. 15–30 s)",
+    "noKey": "AI-ul live nu e conectat încă, așa că se folosește un șablon. Cele trei exemple arată răspunsuri AI reale, salvate.",
+    "fromExample": "Răspuns AI salvat pentru acest exemplu — instant, fără apel la AI.",
+    "fromAi": "Generat de AI din {attempts, plural, one {# încercare} few {# încercări} other {# de încercări}}.",
+    "fromTemplate": "AI-ul nu a fost disponibil, așa că draftul vine dintr-un șablon. Editează-l liber.",
+    "review": "Verifică draftul",
+    "preview": "Previzualizare live",
+    "fTitle": "Titlu",
+    "fDate": "Data și ora (locală)",
+    "fVenue": "Locația",
+    "fGenres": "Genuri",
+    "fDescription": "Descriere",
+    "fTickets": "Tipuri de bilete (valuri de preț)",
+    "fName": "Nume",
+    "fPrice": "Preț",
+    "fQty": "Cantitate",
+    "fWave": "Val",
+    "vip": "independent",
+    "fMax": "Maximum bilete pe comandă",
+    "fQueue": "Ritmul cozii / min",
+    "fPresale": "Presale de 24 h pentru urmăritori",
+    "fOnsale": "Vânzarea începe peste (zile)",
+    "fUpsells": "Upsell-uri",
+    "fSocial": "Text pentru social media",
+    "why": "De ce",
+    "regenPrices": "Regenerează prețurile",
+    "regenDescription": "Regenerează descrierea",
+    "publish": "Publică evenimentul",
+    "publishing": "Se publică…",
+    "total": "Total bilete: {total} / capacitate {capacity}",
+    "errors": {
+      "rate_limited": "Ai ajuns la 10 drafturi AI în ora asta. Încearcă un exemplu sau așteaptă.",
+      "daily_limit": "Bugetul zilnic de AI pentru demo s-a terminat. Exemplele merg în continuare.",
+      "organizer_only": "Intră ca organizator demo.",
+      "invalid_prompt": "Scrie măcar o propoziție (minimum 10 caractere).",
+      "generic": "Ceva n-a mers. Încearcă din nou."
     }
   }
 }

@@ -1,4 +1,6 @@
+import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
+import { Gauge, Sparkles } from "lucide-react";
 import { DemoLoginButtons } from "@/components/demo-login-buttons";
 import { SiteHeader } from "@/components/site-header";
 import { formatEventDate, formatMoney, formatNumber } from "@/lib/format";
@@ -55,8 +57,20 @@ export default async function OrganizerHome() {
     <div className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col px-5 pb-10 pt-5 sm:px-8">
       <SiteHeader viewer={viewer} />
       <main className="py-10">
-        <h1 className="font-display text-3xl font-bold">{t("title")}</h1>
-        <p className="mt-1 text-muted">{t("subtitle", { name: org?.name ?? viewer.displayName })}</p>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h1 className="font-display text-3xl font-bold">{t("title")}</h1>
+            <p className="mt-1 text-muted">{t("subtitle", { name: org?.name ?? viewer.displayName })}</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/organizer/new" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-5 font-semibold text-accent-fg">
+              <Sparkles className="size-4" aria-hidden /> {t("newEvent")}
+            </Link>
+            <Link href="/control-room" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-line px-5 font-medium hover:bg-surface">
+              <Gauge className="size-4" aria-hidden /> {t("simulate")}
+            </Link>
+          </div>
+        </div>
 
         <div className="mt-8 overflow-x-auto rounded-card border border-line">
           <table className="w-full min-w-[640px] text-left text-sm">
