@@ -55,6 +55,21 @@ form[role="search"] input:focus-visible {
   outline: none;
 }
 
+/* A 44px tap area around a control that looks smaller (header pills, switches, text links),
+   without changing how it looks. */
+.hit-44 {
+  position: relative;
+}
+.hit-44::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
+
 /* Skip link: hidden until focused with the keyboard. */
 .skip-link {
   position: absolute;

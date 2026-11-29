@@ -36,7 +36,7 @@ export function Logo({ className, withSlogan = false }: { className?: string; wi
           bilet<span className="text-accent">zel</span>
         </span>
         {withSlogan && (
-          <span className="mt-1 hidden font-brand text-[10px] font-semibold tracking-[0.08em] text-muted sm:block">
+          <span className="mt-1 hidden font-brand text-[11px] font-semibold tracking-[0.08em] text-muted sm:block">
             Zone · Evenimente · Live
           </span>
         )}

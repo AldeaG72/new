@@ -176,7 +176,7 @@ export default async function Feed({ searchParams }: { searchParams: Promise<Sea
                   scroll={false}
                   aria-current={when === w ? "true" : undefined}
                   className={cn(
-                    "inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition-colors",
+                    "hit-44 inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition-colors",
                     when === w ? "bg-fg text-bg" : "text-muted hover:text-fg",
                   )}
                 >

@@ -71,7 +71,7 @@ export function MarketTicket({ t, labels, compact = false }: { t: MarketTicketVi
       ref={card}
       href={t.href}
       aria-label={t.label}
-      className={cn("group grid shrink-0 grid-cols-[minmax(0,1fr)_auto] overflow-hidden rounded-[22px] will-change-transform", compact ? "w-[300px] sm:w-[340px]" : "w-full")}
+      className={cn("group grid shrink-0 grid-cols-[minmax(0,1fr)_auto] overflow-hidden rounded-[22px]", compact ? "w-[300px] sm:w-[340px]" : "w-full")}
     >
       <div className="relative min-w-0 bg-paper px-5 py-4 text-ink">
         <span aria-hidden className="absolute inset-y-3 right-0 border-r-2 border-dashed border-ink/30" />

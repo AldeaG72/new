@@ -41,7 +41,7 @@ export function LocaleSwitcher({ className }: { className?: string }) {
             })
           }
           className={cn(
-            "min-h-8 min-w-10 rounded-full px-3 uppercase transition-colors",
+            "hit-44 min-h-8 min-w-10 rounded-full px-3 uppercase transition-colors",
             current === l ? "bg-fg text-bg" : "text-muted hover:text-fg",
           )}
         >

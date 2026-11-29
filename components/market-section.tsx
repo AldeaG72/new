@@ -77,7 +77,7 @@ export async function HomeMarket() {
           <h2 id="home-market" className="font-display text-2xl font-bold">{t("homeTitle")}</h2>
           <p className="mt-1 text-sm text-muted">{t("homeText")}</p>
         </div>
-        <Link href="/market" className="shrink-0 text-sm font-semibold text-accent hover:underline">
+        <Link href="/market" className="hit-44 shrink-0 text-sm font-semibold text-accent hover:underline">
           {t("seeAll")}
         </Link>
       </div>

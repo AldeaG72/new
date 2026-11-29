@@ -62,7 +62,7 @@ async function ReminderBanner({ viewer }: { viewer: Viewer }) {
         </Link>
         <form action={dismissReminder}>
           <input type="hidden" name="eventId" value={due.event_id} />
-          <button type="submit" aria-label={t("reminderDismiss")} title={t("reminderDismiss")} className="grid size-10 place-items-center rounded-full text-muted hover:bg-surface hover:text-fg">
+          <button type="submit" aria-label={t("reminderDismiss")} title={t("reminderDismiss")} className="hit-44 grid size-10 place-items-center rounded-full text-muted hover:bg-surface hover:text-fg">
             <X className="size-4" aria-hidden />
           </button>
         </form>
@@ -92,19 +92,19 @@ async function HeaderBar({ viewer }: { viewer: Viewer | null }) {
       </Link>
       <div className="flex items-center gap-2">
         {/* Discovery links for everyone, from tablets up (phones have the bottom bar) */}
-        <Link href="/market" className="hidden min-h-10 items-center rounded-full px-3 text-sm font-medium text-muted hover:bg-surface hover:text-fg lg:inline-flex">
+        <Link href="/market" className="hit-44 hidden min-h-10 items-center rounded-full px-3 text-sm font-medium text-muted hover:bg-surface hover:text-fg lg:inline-flex">
           {tn("market")}
         </Link>
-        <Link href="/artisti" className="hidden min-h-10 items-center rounded-full px-3 text-sm font-medium text-muted hover:bg-surface hover:text-fg lg:inline-flex">
+        <Link href="/artisti" className="hit-44 hidden min-h-10 items-center rounded-full px-3 text-sm font-medium text-muted hover:bg-surface hover:text-fg lg:inline-flex">
           {tn("artists")}
         </Link>
         <LocaleSwitcher />
         {!viewer && (
           <>
-            <Link href="/pro" className="hidden min-h-10 items-center rounded-full px-3 text-sm font-medium text-muted hover:text-fg sm:inline-flex">
+            <Link href="/pro" className="hit-44 hidden min-h-10 items-center rounded-full px-3 text-sm font-medium text-muted hover:text-fg sm:inline-flex">
               {t("areOrganizer")}
             </Link>
-            <Link href="/login" className="inline-flex min-h-10 items-center whitespace-nowrap rounded-full bg-accent px-3 text-sm font-semibold text-accent-fg hover:brightness-95 sm:px-4">
+            <Link href="/login" className="hit-44 inline-flex min-h-10 items-center whitespace-nowrap rounded-full bg-accent px-3 text-sm font-semibold text-accent-fg hover:brightness-95 sm:px-4">
               <span className="sm:hidden">{t("loginShort")}</span>
               <span className="hidden sm:inline">{t("loginSignup")}</span>
             </Link>
@@ -113,18 +113,18 @@ async function HeaderBar({ viewer }: { viewer: Viewer | null }) {
         {viewer && (
           <div className="flex items-center gap-2">
             {/* Phones get these in the bottom navigation; from tablets up they live here. */}
-            <Link href="/tickets" className="hidden min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-muted hover:bg-surface hover:text-fg md:inline-flex">
+            <Link href="/tickets" className="hit-44 hidden min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-muted hover:bg-surface hover:text-fg md:inline-flex">
               <Ticket className="size-4" aria-hidden />
               {tn("tickets")}
             </Link>
-            <Link href="/me" className="hidden min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-muted hover:bg-surface hover:text-fg md:inline-flex">
+            <Link href="/me" className="hit-44 hidden min-h-10 items-center gap-1.5 rounded-full px-3 text-sm font-medium text-muted hover:bg-surface hover:text-fg md:inline-flex">
               <User className="size-4" aria-hidden />
               {tn("profile")}
             </Link>
             {viewer.role === "admin" && (
               <Link
                 href="/admin"
-                className="hidden min-h-10 items-center gap-1.5 rounded-full border border-accent/50 px-3 text-sm font-medium text-accent hover:bg-surface sm:inline-flex"
+                className="hit-44 hidden min-h-10 items-center gap-1.5 rounded-full border border-accent/50 px-3 text-sm font-medium text-accent hover:bg-surface sm:inline-flex"
               >
                 <LayoutDashboard className="size-4" aria-hidden />
                 {t("adminPanel")}
@@ -133,7 +133,7 @@ async function HeaderBar({ viewer }: { viewer: Viewer | null }) {
             {viewer.role === "organizer" && (
               <Link
                 href="/organizer"
-                className="hidden min-h-10 items-center gap-1.5 rounded-full border border-line px-3 text-sm font-medium hover:bg-surface sm:inline-flex"
+                className="hit-44 hidden min-h-10 items-center gap-1.5 rounded-full border border-line px-3 text-sm font-medium hover:bg-surface sm:inline-flex"
               >
                 <LayoutDashboard className="size-4" aria-hidden />
                 {t("organizerDashboard")}
@@ -145,7 +145,7 @@ async function HeaderBar({ viewer }: { viewer: Viewer | null }) {
             >
               {initials(viewer.displayName) || "?"}
               {viewer.isDemo && (
-                <span className="absolute -bottom-1 -right-1 rounded-full bg-accent px-1.5 text-[10px] font-bold leading-4 text-accent-fg">
+                <span className="absolute -bottom-1 -right-1 rounded-full bg-accent px-1.5 text-[11px] font-bold leading-4 text-accent-fg">
                   {t("demoBadge")}
                 </span>
               )}
@@ -155,7 +155,7 @@ async function HeaderBar({ viewer }: { viewer: Viewer | null }) {
                 type="submit"
                 aria-label={t("signOut")}
                 title={t("signOut")}
-                className="grid size-10 place-items-center rounded-full text-muted hover:bg-surface hover:text-fg"
+                className="hit-44 grid size-10 place-items-center rounded-full text-muted hover:bg-surface hover:text-fg"
               >
                 <LogOut className="size-5" aria-hidden />
               </button>
