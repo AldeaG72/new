@@ -48,6 +48,7 @@ export default async function CheckoutPage({ params, searchParams }: Props) {
         <CheckoutClient
           eventId={event.id}
           slug={event.slug}
+          event={{ title: event.title, when: formatEventDate(event.starts_at, locale, event.venues?.city), city: event.venues?.city ?? null }}
           ticket={{ id: type.id, name: type.name, price_cents: type.price_cents, currency: type.currency }}
           qty={qty}
           upsells={event.upsells.map((u) => ({ id: u.id, name: locale === "ro" && u.name_ro ? u.name_ro : u.name, price_cents: u.price_cents }))}

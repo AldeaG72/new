@@ -5,14 +5,16 @@ import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { loadStripe, type Stripe as StripeJs } from "@stripe/stripe-js";
 import { Elements, PaymentElement, useElements, useStripe } from "@stripe/react-stripe-js";
-import { motion } from "framer-motion";
-import { CircleAlert, Loader2, PartyPopper, Timer } from "lucide-react";
+import { CircleAlert, Loader2, Timer } from "lucide-react";
+import { PurchaseReceipt, type ReceiptData } from "@/components/purchase-receipt";
 import { formatMoney } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 type Props = {
   eventId: string;
   slug: string;
+  /** Printed on the receipt. */
+  event: ReceiptData["event"];
   ticket: { id: string; name: string; price_cents: number; currency: string };
   qty: number;
   upsells: { id: string; name: string; price_cents: number }[];
@@ -26,8 +28,8 @@ type Phase =
   | { kind: "reserving" }
   | { kind: "held" }
   | { kind: "payment"; orderId: string; clientSecret: string; totalCents: number; discountCents: number }
-  | { kind: "processing"; orderId: string }
-  | { kind: "done"; tickets: number }
+  | { kind: "processing"; receipt: ReceiptData }
+  | { kind: "done"; tickets: number; receipt: ReceiptData }
   | { kind: "refunded" }
   | { kind: "expired" }
   | { kind: "error"; code: string };
@@ -43,7 +45,7 @@ async function api<T>(url: string, init?: RequestInit): Promise<{ ok: boolean; s
   return { ok: res.ok, status: res.status, data: await res.json().catch(() => ({})) };
 }
 
-export function CheckoutClient({ eventId, slug, ticket, qty, upsells, currency, publishableKey, existingReservationId }: Props) {
+export function CheckoutClient({ eventId, slug, event, ticket, qty, upsells, currency, publishableKey, existingReservationId }: Props) {
   const t = useTranslations("checkout");
   const locale = useLocale();
   const [phase, setPhase] = useState<Phase>({ kind: "reserving" });
@@ -130,10 +132,10 @@ export function CheckoutClient({ eventId, slug, ticket, qty, upsells, currency, 
   useEffect(() => {
     if (phase.kind !== "processing") return;
     const id = setInterval(async () => {
-      const r = await api<{ status: string; tickets: number }>(`/api/orders/${phase.orderId}`);
+      const r = await api<{ status: string; tickets: number }>(`/api/orders/${phase.receipt.orderId}`);
       if (r.data.status === "paid" && r.data.tickets > 0) {
         sessionStorage.removeItem(storageKey);
-        setPhase({ kind: "done", tickets: r.data.tickets });
+        setPhase({ kind: "done", tickets: r.data.tickets, receipt: phase.receipt });
       } else if (r.data.status === "refunded") setPhase({ kind: "refunded" });
     }, 1500);
     return () => clearInterval(id);
@@ -175,32 +177,13 @@ export function CheckoutClient({ eventId, slug, ticket, qty, upsells, currency, 
       </div>
     );
 
-  if (phase.kind === "done")
-    return (
-      <motion.div
-        initial={{ opacity: 0, scale: 0.96, y: 12 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        transition={{ type: "spring", stiffness: 220, damping: 20 }}
-        className="mt-8 space-y-4 rounded-card border border-accent/40 bg-accent/10 p-6 text-center"
-      >
-        <PartyPopper className="mx-auto size-10 text-accent" aria-hidden />
-        <h2 className="font-display text-3xl font-bold">{t("doneTitle")}</h2>
-        <p>{t("doneText", { count: phase.tickets })}</p>
-        <Link href="/tickets" className="inline-flex min-h-12 items-center rounded-full bg-accent px-6 font-semibold text-accent-fg">
-          {t("viewTickets")}
-        </Link>
-      </motion.div>
-    );
+  // 6) The receipt printer: "confirming" while the webhook works, then the paper prints.
+  // Same component for both phases, so it keeps its state and the paper feeds out of the slot.
+  if (phase.kind === "processing" || phase.kind === "done")
+    return <PurchaseReceipt data={phase.receipt} tickets={phase.kind === "done" ? phase.tickets : null} />;
 
   if (phase.kind === "refunded")
     return <p role="alert" className="mt-8 rounded-card border border-warning/40 bg-warning/10 p-5">{t("refunded")}</p>;
-
-  if (phase.kind === "processing")
-    return (
-      <p className="mt-10 flex items-center gap-2" aria-live="polite">
-        <Loader2 className="size-5 animate-spin text-accent" aria-hidden /> {t("processing")}
-      </p>
-    );
 
   const lowTime = remainingMs < 60_000;
   return (
@@ -300,7 +283,22 @@ export function CheckoutClient({ eventId, slug, ticket, qty, upsells, currency, 
             <PayForm
               reservationId={reservation.id}
               amount={formatMoney(phase.totalCents, currency, locale)}
-              onPaid={() => setPhase({ kind: "processing", orderId: phase.orderId })}
+              onPaid={() =>
+                setPhase({
+                  kind: "processing",
+                  receipt: {
+                    event,
+                    ticket: { name: ticket.name, price_cents: ticket.price_cents },
+                    qty,
+                    extras: chosen.map((u) => ({ name: u.name, price_cents: u.price_cents })),
+                    promo: promo.trim(),
+                    orderId: phase.orderId,
+                    totalCents: phase.totalCents,
+                    discountCents: phase.discountCents,
+                    currency,
+                  },
+                })
+              }
               onExtended={(expiresAt) => setReservation({ id: reservation.id, expiresAt })}
             />
           </Elements>

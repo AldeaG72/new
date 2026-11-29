@@ -173,7 +173,26 @@
     "promo": "Promo code (optional)",
     "promoPlaceholder": "e.g. BILETZEL10",
     "promoInvalid": "This code isn't valid for this event, or it has expired.",
-    "discount": "Discount {code}"
+    "discount": "Discount {code}",
+    "printer": {
+      "label": "Ticket printer",
+      "processing": "Confirming your payment…",
+      "printing": "Printing your receipt…",
+      "complete": "Order complete",
+      "home": "Home"
+    },
+    "receipt": {
+      "title": "Order receipt",
+      "discount": "Discount",
+      "total": "TOTAL PAID",
+      "order": "Order",
+      "date": "Date",
+      "payment": "Payment",
+      "paymentValue": "Card · Stripe (test)",
+      "tickets": "{count, plural, one {# ticket is in your account} other {# tickets are in your account}}",
+      "qr": "Show the rotating QR from the app at the gate.",
+      "thanks": "Thank you! See you there."
+    }
   },
   "tickets": {
     "title": "My tickets",

@@ -173,7 +173,26 @@
     "promo": "Cod promoțional (opțional)",
     "promoPlaceholder": "ex. BILETZEL10",
     "promoInvalid": "Codul nu e valid pentru acest eveniment sau a expirat.",
-    "discount": "Reducere {code}"
+    "discount": "Reducere {code}",
+    "printer": {
+      "label": "Imprimantă de bilete",
+      "processing": "Se confirmă plata…",
+      "printing": "Se tipărește bonul…",
+      "complete": "Comandă finalizată",
+      "home": "Acasă"
+    },
+    "receipt": {
+      "title": "Bon de comandă",
+      "discount": "Reducere",
+      "total": "TOTAL PLĂTIT",
+      "order": "Comanda",
+      "date": "Data",
+      "payment": "Plată",
+      "paymentValue": "Card · Stripe (test)",
+      "tickets": "{count, plural, one {# bilet e în contul tău} few {# bilete sunt în contul tău} other {# de bilete sunt în contul tău}}",
+      "qr": "La intrare arăți codul QR rotativ din aplicație.",
+      "thanks": "Mulțumim! Ne vedem acolo."
+    }
   },
   "tickets": {
     "title": "Biletele mele",
