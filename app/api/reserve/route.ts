@@ -10,6 +10,7 @@ import { queueCookie, verifyQueueToken } from "@/lib/queue/token";
 import { liveTicketTypes } from "@/lib/launch";
 import { allow, limits, reservationStore } from "@/lib/redis";
 import { getViewer } from "@/lib/supabase/server";
+import { offerFromWaitlist } from "@/lib/waitlist";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -43,6 +44,8 @@ export async function POST(request: Request) {
     }
   }
 
+  // Expired holds come back to stock here; people on the waitlist get them before open sale.
+  await offerFromWaitlist(event);
   const types = await liveTicketTypes(event);
   // Tickets already bought count toward the per-person limit (Postgres → Redis, once).
   await reservationStore.initHeld(event.id, viewer.id, await ownedTicketCount(viewer.id, event.id));

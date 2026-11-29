@@ -3,6 +3,7 @@ import { z } from "zod";
 import { reservationStore } from "@/lib/redis";
 import { stripe, stripeConfigured } from "@/lib/stripe";
 import { createServiceClient, getViewer } from "@/lib/supabase/server";
+import { offerForEvent } from "@/lib/waitlist";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -21,7 +22,10 @@ export async function POST(request: Request) {
 
   const r = await reservationStore.get(parsed.data.reservationId);
   let released = 0;
-  if (r && r.userId === viewer.id) released = await reservationStore.release(r.eventId, r.reservationId);
+  if (r && r.userId === viewer.id) {
+    released = await reservationStore.release(r.eventId, r.reservationId);
+    if (released) await offerForEvent(r.eventId); // waitlist first (spec B3.4)
+  }
 
   if (parsed.data.orderId) {
     const admin = createServiceClient();

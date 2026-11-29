@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
-import { LayoutDashboard, LogOut } from "lucide-react";
+import { BellRing, LayoutDashboard, LogOut } from "lucide-react";
+import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/actions/auth";
 import { Logo } from "@/components/logo";
 import { LocaleSwitcher } from "@/components/locale-switcher";
@@ -16,7 +17,41 @@ function initials(name: string) {
     .join("");
 }
 
+/** In-app banner (spec B3.3): a waitlist ticket is reserved for this fan. */
+async function OfferBanner({ viewer }: { viewer: Viewer }) {
+  const t = await getTranslations("banner");
+  const supabase = await createClient();
+  const { data } = await supabase
+    .from("waitlist_entries")
+    .select("reservation_id, offered_until, events(title, slug)")
+    .eq("user_id", viewer.id)
+    .eq("status", "offered")
+    .gt("offered_until", new Date().toISOString())
+    .limit(1);
+  const offer = data?.[0] as unknown as { reservation_id: string; events: { title: string; slug: string } | null } | undefined;
+  if (!offer?.events) return null;
+  return (
+    <p role="status" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-card border border-accent bg-accent/10 p-3 text-sm font-medium">
+      <span className="flex items-center gap-2">
+        <BellRing className="size-4 text-accent" aria-hidden /> {t("offer", { title: offer.events.title })}
+      </span>
+      <Link href={`/e/${offer.events.slug}/checkout?res=${offer.reservation_id}`} className="min-h-10 rounded-full bg-accent px-4 py-2 font-semibold text-accent-fg">
+        {t("pay")}
+      </Link>
+    </p>
+  );
+}
+
 export async function SiteHeader({ viewer }: { viewer: Viewer | null }) {
+  return (
+    <>
+      <HeaderBar viewer={viewer} />
+      {viewer && viewer.role === "fan" && <OfferBanner viewer={viewer} />}
+    </>
+  );
+}
+
+async function HeaderBar({ viewer }: { viewer: Viewer | null }) {
   const t = await getTranslations("auth");
   return (
     <header className="flex items-center justify-between gap-3">

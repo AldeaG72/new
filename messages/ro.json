@@ -373,5 +373,27 @@
       "moved": "Valul următor e deschis ({count} bilete mutate)."
     },
     "addDateDemo": "Demo: din acest eveniment s-ar crea o dată suplimentară."
+  },
+  "waitlist": {
+    "title": "Lista de așteptare",
+    "intro": "Evenimentul e sold out. Intră pe lista de așteptare: când un bilet revine (rezervare expirată, rambursare sau revânzare), primul om din listă îl primește rezervat pentru 15 minute.",
+    "type": "Tipul de bilet",
+    "qty": "Câte bilete",
+    "join": "Intră pe lista de așteptare",
+    "joining": "Te înscriem…",
+    "position": "Ești al {position}-lea pe lista de așteptare",
+    "notJoined": "Încă nu ești pe listă.",
+    "demoReturn": "Demo: simulează un bilet returnat",
+    "demoNote": "Doar pentru demo — pune un bilet înapoi ca și cum cineva a fost rambursat, ca să vezi oferta ajungând la primul om din listă.",
+    "offerTitle": "Ai un bilet rezervat!",
+    "offerText": "Ai timp până la {time} să-l plătești.",
+    "payNow": "Plătește acum",
+    "signIn": "Intră în cont ca să intri pe lista de așteptare",
+    "offered": "Oferit primului om din listă.",
+    "nobody": "Nu aștepta nimeni pentru acest tip de bilet."
+  },
+  "banner": {
+    "offer": "Ai un bilet rezervat la {title} — ai 15 minute să-l plătești.",
+    "pay": "Plătește acum"
   }
 }

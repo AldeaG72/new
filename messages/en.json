@@ -373,5 +373,27 @@
       "moved": "Opened the next wave ({count} tickets moved)."
     },
     "addDateDemo": "Demo: an extra date would be created from this event."
+  },
+  "waitlist": {
+    "title": "Waitlist",
+    "intro": "This event is sold out. Join the waitlist: when a ticket comes back (an expired reservation, a refund or a resale), the first person in line gets it reserved for 15 minutes.",
+    "type": "Ticket type",
+    "qty": "How many",
+    "join": "Join the waitlist",
+    "joining": "Joining…",
+    "position": "You are number {position} on the waitlist",
+    "notJoined": "Not on the list yet.",
+    "demoReturn": "Demo: simulate a returned ticket",
+    "demoNote": "Demo only — puts one ticket back as if someone was refunded, so you can see the offer reach the first person in line.",
+    "offerTitle": "A ticket is reserved for you!",
+    "offerText": "You have until {time} to pay for it.",
+    "payNow": "Pay now",
+    "signIn": "Sign in to join the waitlist",
+    "offered": "Offered to the first person in line.",
+    "nobody": "Nobody was waiting for this ticket type."
+  },
+  "banner": {
+    "offer": "A ticket for {title} is reserved for you — you have 15 minutes to pay.",
+    "pay": "Pay now"
   }
 }

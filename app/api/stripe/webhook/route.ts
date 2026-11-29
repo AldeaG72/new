@@ -78,6 +78,11 @@ export async function POST(request: Request) {
     console.error("[webhook] issue_order", error.message);
     return NextResponse.json({ error: "issue_failed" }, { status: 500 }); // Stripe retries
   }
+  // A waitlist offer that was paid is converted (spec B3).
+  const { data: paidOrder } = await admin.from("orders").select("reservation_id").eq("id", orderId).single();
+  if (paidOrder?.reservation_id) {
+    await admin.from("waitlist_entries").update({ status: "converted" }).eq("reservation_id", paidOrder.reservation_id);
+  }
   revalidateTag("events");
   return NextResponse.json({ ok: true, issued });
 }

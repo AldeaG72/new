@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { reservationStore } from "@/lib/redis";
 import { getViewer } from "@/lib/supabase/server";
+import { offerForEvent } from "@/lib/waitlist";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -19,5 +20,7 @@ export async function POST(request: Request) {
   const r = await reservationStore.get(parsed.data.reservationId);
   if (!r || r.userId !== viewer.id) return NextResponse.json({ error: "not_found" }, { status: 404 });
   const released = await reservationStore.release(r.eventId, r.reservationId);
-  return NextResponse.json({ released });
+  // Released tickets go to the waitlist first (spec B3.4).
+  const offered = released ? await offerForEvent(r.eventId) : 0;
+  return NextResponse.json({ released, offered });
 }

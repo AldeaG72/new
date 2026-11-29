@@ -18,6 +18,8 @@ type Props = {
   upsells: { id: string; name: string; price_cents: number }[];
   currency: string;
   publishableKey: string;
+  /** A reservation already made for this fan (waitlist offer) — pay it instead of reserving. */
+  existingReservationId?: string;
 };
 
 type Phase =
@@ -41,7 +43,7 @@ async function api<T>(url: string, init?: RequestInit): Promise<{ ok: boolean; s
   return { ok: res.ok, status: res.status, data: await res.json().catch(() => ({})) };
 }
 
-export function CheckoutClient({ eventId, slug, ticket, qty, upsells, currency, publishableKey }: Props) {
+export function CheckoutClient({ eventId, slug, ticket, qty, upsells, currency, publishableKey, existingReservationId }: Props) {
   const t = useTranslations("checkout");
   const locale = useLocale();
   const [phase, setPhase] = useState<Phase>({ kind: "reserving" });
@@ -54,6 +56,7 @@ export function CheckoutClient({ eventId, slug, ticket, qty, upsells, currency, 
   // 1) Reserve on entry (or resume the reservation from a refresh).
   const reserve = useCallback(async () => {
     setPhase({ kind: "reserving" });
+    if (existingReservationId) sessionStorage.setItem(storageKey, existingReservationId);
     const saved = sessionStorage.getItem(storageKey);
     if (saved) {
       const r = await api<{ expiresAt: number; status: string }>(`/api/reserve?id=${saved}`);
@@ -75,7 +78,7 @@ export function CheckoutClient({ eventId, slug, ticket, qty, upsells, currency, 
     sessionStorage.setItem(storageKey, r.data.reservationId);
     setReservation({ id: r.data.reservationId, expiresAt: r.data.expiresAt });
     setPhase({ kind: "held" });
-  }, [eventId, qty, storageKey, ticket.id]);
+  }, [eventId, qty, storageKey, ticket.id, existingReservationId]);
 
   useEffect(() => {
     if (started.current) return;

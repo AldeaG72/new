@@ -5,9 +5,10 @@ import { DemoLoginButtons } from "@/components/demo-login-buttons";
 import { SiteHeader } from "@/components/site-header";
 import { getPublicEvent } from "@/lib/events";
 import { formatEventDate } from "@/lib/format";
+import { ownedLiveReservation } from "@/lib/checkout";
 import { getViewer } from "@/lib/supabase/server";
 
-type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ type?: string; qty?: string }> };
+type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ type?: string; qty?: string; res?: string }> };
 
 // A4 — checkout. The reservation is made on entry; prices shown here are informative only,
 // the server recomputes every amount from the database.
@@ -16,8 +17,11 @@ export default async function CheckoutPage({ params, searchParams }: Props) {
   const event = await getPublicEvent(slug);
   if (!event) notFound();
 
-  const type = event.ticket_types.find((x) => x.id === sp.type) ?? null;
-  const qty = Math.min(event.max_per_order, Math.max(1, Number(sp.qty) || 1));
+  // ?res=… resumes a reservation made for this fan elsewhere (a waitlist offer, spec B3).
+  const offered = viewer && sp.res ? await ownedLiveReservation(sp.res, viewer.id) : null;
+  const typeId = offered?.lines[0]?.ticketTypeId ?? sp.type;
+  const type = event.ticket_types.find((x) => x.id === typeId) ?? null;
+  const qty = offered?.lines[0]?.qty ?? Math.min(event.max_per_order, Math.max(1, Number(sp.qty) || 1));
   const here = `/e/${slug}/checkout?type=${sp.type ?? ""}&qty=${qty}`;
 
   return (
@@ -49,6 +53,7 @@ export default async function CheckoutPage({ params, searchParams }: Props) {
           upsells={event.upsells.map((u) => ({ id: u.id, name: locale === "ro" && u.name_ro ? u.name_ro : u.name, price_cents: u.price_cents }))}
           currency={event.currency}
           publishableKey={process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ""}
+          existingReservationId={offered?.reservationId}
         />
       )}
     </div>
