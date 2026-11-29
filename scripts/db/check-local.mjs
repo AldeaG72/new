@@ -46,7 +46,7 @@ for (const f of readdirSync(migDir).filter((f) => f.endsWith(".sql")).sort()) {
   }
 }
 
-const seed = async () => (await db.query(`select public.seed_demo('fan-pass-123', 'org-pass-123') as r`)).rows[0].r;
+const seed = async () => (await db.query(`select public.seed_demo('fan-pass-123', 'org-pass-123', 'admin-pass-123') as r`)).rows[0].r;
 console.log("seed #1:", JSON.stringify(await seed()));
 console.log("seed #2 (reset is repeatable):", JSON.stringify(await seed()));
 
@@ -79,6 +79,7 @@ console.log("webhook x3 → tickets issued once:", JSON.stringify(issued.map((x)
 console.log("seed after visitor removes visitors:", JSON.stringify(await seed()),
   JSON.stringify(await one(`select count(*)::int n from auth.users where email like '%@visitors.pulse.test'`)));
 const checks = {
+  "admin data": await one(`select (select count(*)::int from public.points_of_sale) pos, (select count(*)::int from public.cashiers) cashiers, (select count(*)::int from public.pos_sales) pos_sales, (select count(*)::int from public.accreditations) accreditations, (select count(*)::int from public.promo_codes) promos, (select count(*)::int from public.organizer_agreements) agreements, (select role from public.profiles where id = 'd0000000-0000-4000-8000-00000000ad01') admin_role`),
   "events by status": await one(`select status, count(*)::int n from public.events group by 1 order by 1`),
   "upcoming public": await one(`select count(*)::int n from public.events where status in ('on_sale','published','sold_out') and starts_at > now()`),
   "past": await one(`select count(*)::int n from public.events where status = 'ended'`),
@@ -132,3 +133,32 @@ const fanEdits = await as("authenticated", FAN, `update public.ticket_types set 
 console.log(`fan price edit affected rows: ${fanEdits.length} (expected 0)`);
 const orgOther = await as("authenticated", ORG, `update public.events set title = 'hacked' where slug = 'bassline-theory' returning id`).catch(() => []);
 console.log(`organizer edits another organizer's event: ${orgOther.length} rows (expected 0)`);
+
+// ───────── Admin panel (0006/0007) ─────────
+const promoOrder = (await db.query(`select public.create_pending_order($1, $2, 'res-p', 'idem-promo', $3::jsonb, 'biletzel10') r`, [FAN, tt.event_id, items])).rows[0].r;
+console.log("promo order:", JSON.stringify({ total: promoOrder.total_cents, discount: promoOrder.discount_cents }));
+await db.query(`select public.create_pending_order($1, $2, 'res-q', 'idem-bad', $3::jsonb, 'NOPE') r`, [FAN, tt.event_id, items])
+  .then(() => console.log("FAIL invalid promo accepted"), (e) => console.log("invalid promo rejected:", e.message.includes("promo_invalid")));
+await db.query(`select public.issue_order($1)`, [promoOrder.order_id]);
+console.log("promo uses after paid:", JSON.stringify(await one(`select uses from public.promo_codes where code = 'BILETZEL10'`)));
+const refund = (await db.query(`select public.refund_order($1) r`, [promoOrder.order_id])).rows[0].r;
+console.log("refund:", JSON.stringify({ event: !!refund.event_id }), JSON.stringify(await one(`select status, (select count(*)::int from public.tickets k where k.order_id = o.id and k.status = 'void') void from public.orders o where id = $1`, [promoOrder.order_id])));
+for (const t of ["promo_codes", "points_of_sale", "pos_sales", "accreditations", "organizer_agreements", "ticket_templates"]) {
+  const fanRows = await as("authenticated", FAN, `select count(*)::int n from public.${t}`).catch(() => [{ n: "denied" }]);
+  const orgRows = await as("authenticated", ORG, `select count(*)::int n from public.${t}`).catch(() => [{ n: "denied" }]);
+  console.log(`admin table ${t}: fan ${fanRows[0].n}, organizer ${orgRows[0].n} (expected 0/denied)`);
+}
+// The admin pages' own queries must run.
+const pageQueries = {
+  customers: `select p.id, (select json_agg(json_build_object('currency', x.currency, 'cents', x.cents)) from (select currency, sum(total_cents)::bigint cents from public.orders o where o.user_id = p.id and o.status = 'paid' group by currency) x) spend from public.profiles p join auth.users u on u.id = p.id limit 3`,
+  groups: `select (select count(*)::int from (select user_id from public.orders where status = 'paid' group by user_id having count(*) > 1) x) repeat_buyers,
+    (select count(distinct user_id)::int from public.waitlist_entries where status in ('waiting','offered')) waitlisted,
+    (select count(distinct user_id)::int from public.follows) followers, (select count(*)::int from public.profiles where not share_attendance) private_profiles`,
+  marketing: `select p.code, coalesce((select sum(o.discount_cents)::int from public.orders o where o.promo_code_id = p.id and o.status = 'paid'), 0) d from public.promo_codes p left join public.events e on e.id = p.event_id`,
+  covers: `select cover_image_url url, count(*)::int n from public.events where cover_image_url is not null group by 1 limit 2`,
+  tables: `select relname, n_live_tup::int, pg_size_pretty(pg_total_relation_size(relid)) from pg_stat_user_tables where schemaname = 'public' limit 2`,
+  indexes: `select s.indexrelname, i.indexdef from pg_stat_user_indexes s join pg_indexes i on i.schemaname = s.schemaname and i.indexname = s.indexrelname where s.schemaname = 'public' limit 2`,
+};
+for (const [k, q] of Object.entries(pageQueries)) {
+  await db.query(q).then((r) => console.log(`page ${k}: ok`, JSON.stringify(r.rows[0] ?? null).slice(0, 140)), (e) => console.log(`page ${k}: FAIL ${e.message}`));
+}

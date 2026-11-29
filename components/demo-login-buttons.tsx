@@ -2,14 +2,14 @@
 
 import { useFormStatus } from "react-dom";
 import { useTranslations } from "next-intl";
-import { Building2, Loader2, Ticket } from "lucide-react";
+import { Building2, Loader2, ShieldCheck, Ticket } from "lucide-react";
 import { demoLogin } from "@/app/actions/auth";
 import { cn } from "@/lib/utils";
 
-function SubmitButton({ role, children }: { role: "fan" | "organizer"; children: React.ReactNode }) {
+function SubmitButton({ role, children }: { role: "fan" | "organizer" | "admin"; children: React.ReactNode }) {
   const { pending } = useFormStatus();
   const t = useTranslations("auth");
-  const Icon = role === "fan" ? Ticket : Building2;
+  const Icon = role === "fan" ? Ticket : role === "admin" ? ShieldCheck : Building2;
   return (
     <button
       type="submit"
@@ -29,22 +29,29 @@ function SubmitButton({ role, children }: { role: "fan" | "organizer"; children:
 }
 
 /** One-click demo logins. Usable on the landing page and on any screen that needs an account. */
-export function DemoLoginButtons({ next, only }: { next?: string; only?: "fan" | "organizer" }) {
+export function DemoLoginButtons({ next, only }: { next?: string; only?: "fan" | "organizer" | "admin" }) {
   const t = useTranslations("landing");
   return (
     <div className="flex flex-col gap-3 sm:flex-row">
-      {only !== "organizer" && (
+      {(only === undefined || only === "fan") && (
         <form action={demoLogin}>
           <input type="hidden" name="role" value="fan" />
           {next && <input type="hidden" name="next" value={next} />}
           <SubmitButton role="fan">{t("demoFan")}</SubmitButton>
         </form>
       )}
-      {only !== "fan" && (
+      {(only === undefined || only === "organizer") && (
         <form action={demoLogin}>
           <input type="hidden" name="role" value="organizer" />
           {next && <input type="hidden" name="next" value={next} />}
           <SubmitButton role="organizer">{t("demoOrganizer")}</SubmitButton>
+        </form>
+      )}
+      {(only === undefined || only === "admin") && (
+        <form action={demoLogin}>
+          <input type="hidden" name="role" value="admin" />
+          {next && <input type="hidden" name="next" value={next} />}
+          <SubmitButton role="admin">{t("demoAdmin")}</SubmitButton>
         </form>
       )}
     </div>

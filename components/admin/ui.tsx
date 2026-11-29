@@ -1,0 +1,116 @@
+import Link from "next/link";
+import { cn } from "@/lib/utils";
+
+// Small building blocks shared by every admin page (server components).
+
+export function AdminPage({ title, subtitle, actions, children }: { title: string; subtitle?: string; actions?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <div className="px-5 py-8 sm:px-8">
+      <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <h1 className="font-display text-3xl font-bold">{title}</h1>
+          {subtitle && <p className="mt-1 max-w-3xl text-muted">{subtitle}</p>}
+        </div>
+        {actions}
+      </header>
+      {children}
+    </div>
+  );
+}
+
+export function Stat({ label, value, hint, accent }: { label: string; value: string; hint?: string; accent?: boolean }) {
+  return (
+    <div className="rounded-card border border-line bg-surface p-4">
+      <p className="text-xs text-muted">{label}</p>
+      <p className={cn("font-display text-2xl font-bold tabular-nums", accent && "text-accent")}>{value}</p>
+      {hint && <p className="mt-0.5 text-xs text-muted">{hint}</p>}
+    </div>
+  );
+}
+
+export type Column<T> = { key: string; label: string; align?: "right"; render: (row: T) => React.ReactNode };
+
+export function DataTable<T>({ columns, rows, rowKey, empty }: { columns: Column<T>[]; rows: T[]; rowKey: (r: T) => string; empty: string }) {
+  return (
+    <div className="overflow-x-auto rounded-card border border-line">
+      <table className="w-full min-w-[720px] text-left text-sm">
+        <thead className="bg-surface text-xs uppercase tracking-wide text-muted">
+          <tr>
+            {columns.map((c) => (
+              <th key={c.key} className={cn("px-4 py-3 font-medium", c.align === "right" && "text-right")}>
+                {c.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-line">
+          {rows.length === 0 ? (
+            <tr>
+              <td colSpan={columns.length} className="px-4 py-8 text-center text-muted">
+                {empty}
+              </td>
+            </tr>
+          ) : (
+            rows.map((r) => (
+              <tr key={rowKey(r)} className="hover:bg-surface/60">
+                {columns.map((c) => (
+                  <td key={c.key} className={cn("px-4 py-3 align-middle", c.align === "right" && "text-right tabular-nums")}>
+                    {c.render(r)}
+                  </td>
+                ))}
+              </tr>
+            ))
+          )}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+export function SearchBar({ placeholder, q, extra }: { placeholder: string; q?: string; extra?: React.ReactNode }) {
+  return (
+    <form className="mb-4 flex flex-wrap gap-2">
+      <input name="q" defaultValue={q} placeholder={placeholder} className="min-h-11 w-full max-w-sm rounded-xl border border-line bg-bg px-3" />
+      {extra}
+      <button type="submit" className="min-h-11 rounded-full border border-line px-5 font-medium hover:bg-surface">
+        ↵
+      </button>
+    </form>
+  );
+}
+
+const PILL: Record<string, string> = {
+  paid: "bg-accent/15 text-accent",
+  valid: "bg-accent/15 text-accent",
+  active: "bg-accent/15 text-accent",
+  on_sale: "bg-accent/15 text-accent",
+  succeeded: "bg-accent/15 text-accent",
+  pending: "bg-warning/15 text-warning",
+  published: "bg-warning/15 text-warning",
+  requires_payment_method: "bg-warning/15 text-warning",
+  refunded: "bg-danger/15 text-danger",
+  void: "bg-danger/15 text-danger",
+  revoked: "bg-danger/15 text-danger",
+  sold_out: "bg-danger/15 text-danger",
+  canceled: "bg-danger/15 text-danger",
+  suspended: "bg-danger/15 text-danger",
+};
+
+export function Pill({ value }: { value: string }) {
+  return <span className={cn("whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold", PILL[value] ?? "bg-surface-2 text-muted")}>{value.replace(/_/g, " ")}</span>;
+}
+
+export function Tag({ children }: { children: React.ReactNode }) {
+  return <span className="rounded-full border border-line px-2 py-0.5 text-xs text-muted">{children}</span>;
+}
+
+export function TextLink({ href, children }: { href: string; children: React.ReactNode }) {
+  return (
+    <Link href={href} className="text-accent underline-offset-4 hover:underline">
+      {children}
+    </Link>
+  );
+}
+
+export const btn = "inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line px-3 text-xs font-semibold hover:border-accent disabled:opacity-40";
+export const input = "min-h-11 rounded-xl border border-line bg-bg px-3";

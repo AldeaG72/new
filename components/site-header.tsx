@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { BellRing, LayoutDashboard, LogOut } from "lucide-react";
+import { redis } from "@/lib/redis";
 import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/app/actions/auth";
 import { Logo } from "@/components/logo";
@@ -43,6 +44,8 @@ async function OfferBanner({ viewer }: { viewer: Viewer }) {
 }
 
 export async function SiteHeader({ viewer }: { viewer: Viewer | null }) {
+  // "Online now" for the admin panel: a 5-minute presence key per signed-in user.
+  if (viewer && redis) void redis.set(`online:${viewer.id}`, Date.now(), { ex: 300 }).catch(() => null);
   return (
     <>
       <HeaderBar viewer={viewer} />
@@ -62,6 +65,15 @@ async function HeaderBar({ viewer }: { viewer: Viewer | null }) {
         <LocaleSwitcher />
         {viewer && (
           <div className="flex items-center gap-2">
+            {viewer.role === "admin" && (
+              <Link
+                href="/admin"
+                className="hidden min-h-10 items-center gap-1.5 rounded-full border border-accent/50 px-3 text-sm font-medium text-accent hover:bg-surface sm:inline-flex"
+              >
+                <LayoutDashboard className="size-4" aria-hidden />
+                {t("adminPanel")}
+              </Link>
+            )}
             {viewer.role === "organizer" && (
               <Link
                 href="/organizer"

@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
   // The migration runner reads the SQL files at request time.
   outputFileTracingIncludes: {
     "/api/admin/db": ["./supabase/migrations/*.sql"],
+    // The admin media gallery lists the cover files and their license sources.
+    "/admin/**": ["./public/covers/*"],
   },
 };
 

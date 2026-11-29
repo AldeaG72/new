@@ -25,7 +25,7 @@ type Props = {
 type Phase =
   | { kind: "reserving" }
   | { kind: "held" }
-  | { kind: "payment"; orderId: string; clientSecret: string; totalCents: number }
+  | { kind: "payment"; orderId: string; clientSecret: string; totalCents: number; discountCents: number }
   | { kind: "processing"; orderId: string }
   | { kind: "done"; tickets: number }
   | { kind: "refunded" }
@@ -49,6 +49,8 @@ export function CheckoutClient({ eventId, slug, ticket, qty, upsells, currency, 
   const [phase, setPhase] = useState<Phase>({ kind: "reserving" });
   const [reservation, setReservation] = useState<{ id: string; expiresAt: number } | null>(null);
   const [extras, setExtras] = useState<Record<string, boolean>>({});
+  const [promo, setPromo] = useState("");
+  const [promoError, setPromoError] = useState(false);
   const [now, setNow] = useState(() => Date.now());
   const started = useRef(false);
   const storageKey = `pulse:res:${eventId}:${ticket.id}:${qty}`;
@@ -109,16 +111,19 @@ export function CheckoutClient({ eventId, slug, ticket, qty, upsells, currency, 
   // 3) Create the order + PaymentIntent (one Idempotency-Key per attempt).
   async function toPayment() {
     if (!reservation) return;
-    const r = await api<{ orderId: string; clientSecret: string; totalCents: number; error?: string }>("/api/checkout", {
+    setPromoError(false);
+    const code = promo.trim();
+    const r = await api<{ orderId: string; clientSecret: string; totalCents: number; discountCents: number; error?: string }>("/api/checkout", {
       method: "POST",
       headers: { "idempotency-key": crypto.randomUUID() },
-      body: JSON.stringify({ reservationId: reservation.id, upsells: chosen.map((u) => ({ upsellId: u.id, qty: 1 })) }),
+      body: JSON.stringify({ reservationId: reservation.id, upsells: chosen.map((u) => ({ upsellId: u.id, qty: 1 })), promo: code || undefined }),
     });
     if (!r.ok) {
+      if (r.data.error === "promo_invalid" || r.data.error === "invalid_body") return setPromoError(true);
       setPhase(r.data.error === "reservation_expired" ? { kind: "expired" } : { kind: "error", code: r.data.error ?? "generic" });
       return;
     }
-    setPhase({ kind: "payment", orderId: r.data.orderId, clientSecret: r.data.clientSecret, totalCents: r.data.totalCents });
+    setPhase({ kind: "payment", orderId: r.data.orderId, clientSecret: r.data.clientSecret, totalCents: r.data.totalCents, discountCents: r.data.discountCents ?? 0 });
   }
 
   // 5) After Stripe confirms in the browser, wait for the webhook to issue the tickets.
@@ -239,6 +244,29 @@ export function CheckoutClient({ eventId, slug, ticket, qty, upsells, currency, 
               </label>
             ))}
           </fieldset>
+        )}
+        <div className="mt-4">
+          <label htmlFor="promo" className="mb-1 block text-sm font-medium text-muted">{t("promo")}</label>
+          <input
+            id="promo"
+            value={promo}
+            onChange={(e) => {
+              setPromo(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 20));
+              setPromoError(false);
+            }}
+            disabled={phase.kind === "payment"}
+            placeholder={t("promoPlaceholder")}
+            aria-invalid={promoError}
+            aria-describedby={promoError ? "promo-error" : undefined}
+            className={cn("min-h-11 w-full rounded-xl border bg-bg px-3 font-mono uppercase disabled:opacity-60", promoError ? "border-danger" : "border-line")}
+          />
+          {promoError && <p id="promo-error" role="alert" className="mt-1 text-sm text-danger">{t("promoInvalid")}</p>}
+        </div>
+        {phase.kind === "payment" && phase.discountCents > 0 && (
+          <div className="mt-3 flex justify-between text-accent">
+            <span>{t("discount", { code: promo })}</span>
+            <span className="tabular-nums">−{formatMoney(phase.discountCents, currency, locale)}</span>
+          </div>
         )}
         <div className="mt-4 flex justify-between border-t border-line pt-4 font-display text-xl font-bold">
           <span>{t("total")}</span>

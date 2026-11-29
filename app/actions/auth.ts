@@ -18,7 +18,8 @@ async function clientIp() {
  * signs in to the shared demo organizer. Passwords never reach the browser.
  */
 export async function demoLogin(formData: FormData) {
-  const role = formData.get("role") === "organizer" ? "organizer" : "fan";
+  const asked = formData.get("role");
+  const role = asked === "organizer" ? "organizer" : asked === "admin" ? "admin" : "fan";
   const next = String(formData.get("next") ?? "");
 
   if (!(await allow(limits.demoLogin, `${role}:${await clientIp()}`))) {
@@ -32,6 +33,9 @@ export async function demoLogin(formData: FormData) {
   if (role === "organizer") {
     email = DEMO_ORGANIZER_EMAIL;
     password = process.env.DEMO_ORGANIZER_PASSWORD ?? "";
+  } else if (role === "admin") {
+    email = "admin@demo.pulse.test";
+    password = process.env.DEMO_ADMIN_PASSWORD ?? "";
   } else {
     password = randomBytes(24).toString("base64url");
     const admin = createServiceClient();
@@ -52,7 +56,7 @@ export async function demoLogin(formData: FormData) {
   }
 
   const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : null;
-  redirect(safeNext ?? (role === "organizer" ? "/organizer" : "/"));
+  redirect(safeNext ?? (role === "organizer" ? "/organizer" : role === "admin" ? "/admin" : "/"));
 }
 
 export async function signOut() {

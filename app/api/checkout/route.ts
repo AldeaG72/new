@@ -12,9 +12,10 @@ export const dynamic = "force-dynamic";
 const Body = z.object({
   reservationId: z.string().uuid(),
   upsells: z.array(z.object({ upsellId: z.string().uuid(), qty: z.number().int().min(1).max(4) })).max(5).default([]),
+  promo: z.string().trim().max(20).regex(/^[A-Za-z0-9]*$/).optional(),
 });
 
-type CheckoutResponse = { orderId: string; clientSecret: string; totalCents: number; currency: string };
+type CheckoutResponse = { orderId: string; clientSecret: string; totalCents: number; discountCents: number; currency: string };
 
 /**
  * POST /api/checkout (spec section 9, step 1). Header Idempotency-Key: one UUID per checkout attempt.
@@ -55,13 +56,15 @@ export async function POST(request: Request) {
     p_reservation: reservation.reservationId,
     p_idempotency_key: idemKey,
     p_items: items,
+    p_promo: parsed.data.promo || null,
   });
+  if (error?.message.includes("promo_invalid")) return NextResponse.json({ error: "promo_invalid" }, { status: 400 });
   if (error || !order) {
     console.error("[checkout] create_pending_order", error?.message);
     return NextResponse.json({ error: "order_failed" }, { status: 500 });
   }
 
-  const o = order as { order_id: string; total_cents: number; currency: string; payment_intent: string | null };
+  const o = order as { order_id: string; total_cents: number; discount_cents: number; currency: string; payment_intent: string | null };
   const pi = o.payment_intent
     ? await stripe().paymentIntents.retrieve(o.payment_intent)
     : await stripe().paymentIntents.create(
@@ -82,6 +85,7 @@ export async function POST(request: Request) {
     orderId: o.order_id,
     clientSecret: pi.client_secret!,
     totalCents: o.total_cents,
+    discountCents: o.discount_cents ?? 0,
     currency: o.currency,
   };
   await redis?.set(idemRedisKey, response, { ex: 24 * 3600 });
