@@ -70,6 +70,8 @@ export function ScrollRail() {
           window.scrollTo({ top: scrollFor(drag.current.scroll + e.clientY - drag.current.y) });
         }}
         onPointerUp={() => (drag.current = null)}
+        onPointerCancel={() => (drag.current = null)}
+        onLostPointerCapture={() => (drag.current = null)}
         style={{ height: state.size, transform: `translateY(${state.top}px)` }}
         className="absolute left-0 top-0 w-3 cursor-grab rounded-[4px] bg-accent transition-[width] hover:w-3.5 active:cursor-grabbing"
       >

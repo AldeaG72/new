@@ -47,9 +47,11 @@ export function Avatar({ name, size = 32, className, src }: { name: string; size
   );
 }
 
-export function AvatarStack({ names, max = 3, size = 28 }: { names: string[]; max?: number; size?: number }) {
+export function AvatarStack({ names, max = 3, size = 28, label }: { names: string[]; max?: number; size?: number; label?: string }) {
   return (
     <span className="flex -space-x-2">
+      {/* The faces are decoration; this is what screen readers hear */}
+      {label && <span className="sr-only">{label}</span>}
       {names.slice(0, max).map((n) => (
         <Avatar key={n} name={n} size={size} />
       ))}

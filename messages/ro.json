@@ -5,7 +5,8 @@
   },
   "common": {
     "language": "Limbă",
-    "soon": "În curând"
+    "soon": "În curând",
+    "skipToContent": "Sari la conținut"
   },
   "nav": {
     "home": "Acasă",
@@ -13,7 +14,8 @@
     "tickets": "Bilete",
     "profile": "Profil",
     "market": "Market",
-    "artists": "Artiști"
+    "artists": "Artiști",
+    "label": "Principal"
   },
   "auth": {
     "signedInAs": "Conectat ca {name}",
@@ -122,7 +124,8 @@
     "genre": "Gen",
     "date": "Dată",
     "romania": "România",
-    "otherCities": "Alte orașe"
+    "otherCities": "Alte orașe",
+    "friendsGoingCount": "{count, plural, one {# prieten merge} few {# prieteni merg} other {# de prieteni merg}}"
   },
   "badge": {
     "sold_out": "Sold out",
@@ -1047,7 +1050,9 @@
       "failed": "Ceva n-a mers. Încearcă din nou."
     },
     "from": "de la",
-    "forSale": "{count, plural, one {# bilet de vânzare} few {# bilete de vânzare} other {# de bilete de vânzare}}"
+    "forSale": "{count, plural, one {# bilet de vânzare} few {# bilete de vânzare} other {# de bilete de vânzare}}",
+    "ticketLabel": "{event}, {type}, {when}. {price}, inițial {original}. Cumpără",
+    "ticketLabelMany": "{event}, {type}, {when}. {forSale}, de la {price}, inițial {original}. Cumpără"
   },
   "wallet": {
     "sell": "Vinde",

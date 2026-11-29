@@ -65,7 +65,11 @@ export async function HomeMarket() {
   }
   const picked = [...groups.values()].slice(0, 16);
   const [t, base, l] = await Promise.all([getTranslations("market"), views(picked.map((g) => g.first), true), labels()]);
-  const items = base.map((v, i) => ({ ...v, count: picked[i].count, forSaleLabel: t("forSale", { count: picked[i].count }) }));
+  const items = base.map((v, i) => {
+    const forSaleLabel = t("forSale", { count: picked[i].count });
+    const many = picked[i].count > 1;
+    return { ...v, count: picked[i].count, forSaleLabel, label: t(many ? "ticketLabelMany" : "ticketLabel", { event: v.eventTitle ?? "", type: v.typeName, when: v.when, price: v.price, original: v.original, forSale: forSaleLabel }) };
+  });
   return (
     <section aria-labelledby="home-market" className="mt-12">
       <div className="mb-4 flex items-end justify-between gap-4">
@@ -89,7 +93,8 @@ export async function HomeMarket() {
 /** /market: everything for sale, grouped by event. */
 export async function FullMarket() {
   const listings = await getMarketListings({ limit: 200 });
-  const [t, items, l] = await Promise.all([getTranslations("market"), views(listings, true), labels()]);
+  const [t, base, l] = await Promise.all([getTranslations("market"), views(listings, true), labels()]);
+  const items = base.map((v) => ({ ...v, label: t("ticketLabel", { event: v.eventTitle ?? "", type: v.typeName, when: v.when, price: v.price, original: v.original }) }));
   if (items.length === 0) return <p className="mt-8 text-muted">{t("empty")}</p>;
   return (
     <ul className="mt-8 grid gap-4 md:grid-cols-2">

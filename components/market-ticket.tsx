@@ -24,6 +24,8 @@ export type MarketTicketView = {
   /** How many tickets of this kind fans are selling; the card shows the cheapest. */
   count?: number;
   forSaleLabel?: string;
+  /** The whole ticket in one sentence, for screen readers (the visible text is a stub layout). */
+  label?: string;
 };
 
 /**
@@ -68,6 +70,7 @@ export function MarketTicket({ t, labels, compact = false }: { t: MarketTicketVi
     <Link
       ref={card}
       href={t.href}
+      aria-label={t.label}
       className={cn("group grid shrink-0 grid-cols-[minmax(0,1fr)_auto] overflow-hidden rounded-[22px] will-change-transform", compact ? "w-[300px] sm:w-[340px]" : "w-full")}
     >
       <div className="relative min-w-0 bg-paper px-5 py-4 text-ink">

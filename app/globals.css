@@ -44,6 +44,28 @@ body {
   border-radius: 6px;
 }
 
+/* On paper (ink on #ece6d8) lime would be ~1.2:1, so focus switches to ink there. */
+.bg-paper :focus-visible,
+.bg-paper:focus-visible {
+  outline-color: var(--color-ink);
+}
+
+/* The search ticket draws its own ring around the whole ticket (focus-within); no second one inside. */
+form[role="search"] input:focus-visible {
+  outline: none;
+}
+
+/* Skip link: hidden until focused with the keyboard. */
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -100px;
+  z-index: 100;
+}
+.skip-link:focus {
+  top: 1rem;
+}
+
 ::selection {
   background: var(--color-accent);
   color: var(--color-accent-fg);

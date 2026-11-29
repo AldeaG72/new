@@ -68,7 +68,7 @@ export async function EventCard({
           <span className="text-sm font-semibold">
             {price !== null && t("feed.from", { price: formatMoney(price, event.currency, locale) })}
           </span>
-          {friends.length > 0 && <AvatarStack names={friends.map((f) => f.display_name)} size={24} />}
+          {friends.length > 0 && <AvatarStack names={friends.map((f) => f.display_name)} size={24} label={t("feed.friendsGoingCount", { count: friends.length })} />}
         </div>
       </div>
     </Link>

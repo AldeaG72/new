@@ -84,7 +84,11 @@ export default async function Feed({ searchParams }: { searchParams: Promise<Sea
 
   return (
     <div className="mx-auto w-full max-w-6xl px-5 pb-28 pt-5 sm:px-8 md:pb-12">
+      <a href="#main" className="skip-link rounded-full bg-accent px-4 py-3 text-sm font-semibold text-accent-fg">
+        {t("common.skipToContent")}
+      </a>
       <SiteHeader viewer={viewer} />
+      <main id="main" tabIndex={-1} className="outline-none">
 
       {params.error && (
         <p role="alert" className="mt-6 flex items-start gap-2 rounded-card border border-warning/40 bg-warning/10 p-4 text-sm">
@@ -115,7 +119,7 @@ export default async function Feed({ searchParams }: { searchParams: Promise<Sea
 
       {/* Search is a paper ticket: what you type on the left, how many shows match on the stub */}
       <nav id="filters" aria-label={t("feed.filters")} className="mt-5 scroll-mt-4 space-y-4">
-        <form role="search" action="/#filters" className="grid max-w-2xl grid-cols-[minmax(0,1fr)_auto] overflow-hidden rounded-[22px]">
+        <form role="search" action="/#filters" className="grid max-w-2xl grid-cols-[minmax(0,1fr)_auto] overflow-hidden rounded-[22px] outline-offset-2 focus-within:outline-2 focus-within:outline-accent">
           <div className="relative flex items-center gap-3 bg-paper px-5 text-ink">
             <SearchIcon className="size-5 shrink-0" aria-hidden />
             <label htmlFor="feed-search" className="sr-only">{t("feed.searchLabel")}</label>
@@ -244,9 +248,12 @@ export default async function Feed({ searchParams }: { searchParams: Promise<Sea
         </>
       )}
 
-      <p className="pt-10 text-center text-xs text-muted" lang={locale}>
-        {t("landing.eyebrow")}
-      </p>
+      </main>
+      <footer>
+        <p className="pt-10 text-center text-xs text-muted" lang={locale}>
+          {t("landing.eyebrow")}
+        </p>
+      </footer>
       <BottomNav />
     </div>
   );

@@ -5,7 +5,8 @@
   },
   "common": {
     "language": "Language",
-    "soon": "Coming soon"
+    "soon": "Coming soon",
+    "skipToContent": "Skip to content"
   },
   "nav": {
     "home": "Home",
@@ -13,7 +14,8 @@
     "tickets": "Tickets",
     "profile": "Profile",
     "market": "Market",
-    "artists": "Artists"
+    "artists": "Artists",
+    "label": "Main"
   },
   "auth": {
     "signedInAs": "Signed in as {name}",
@@ -122,7 +124,8 @@
     "genre": "Genre",
     "date": "Date",
     "romania": "Romania",
-    "otherCities": "Other cities"
+    "otherCities": "Other cities",
+    "friendsGoingCount": "{count, plural, one {# friend going} other {# friends going}}"
   },
   "badge": {
     "sold_out": "Sold out",
@@ -1047,7 +1050,9 @@
       "failed": "Something went wrong. Please try again."
     },
     "from": "from",
-    "forSale": "{count, plural, one {# ticket for sale} other {# tickets for sale}}"
+    "forSale": "{count, plural, one {# ticket for sale} other {# tickets for sale}}",
+    "ticketLabel": "{event}, {type}, {when}. {price}, was {original}. Buy",
+    "ticketLabelMany": "{event}, {type}, {when}. {forSale}, from {price}, was {original}. Buy"
   },
   "wallet": {
     "sell": "Sell",
