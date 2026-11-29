@@ -40,7 +40,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <LogoMark className="h-6" />
         </Link>
         <div className="mx-4 mb-2 border-t border-line" />
-        <ul className="flex-1 overflow-y-auto">
+        <ul className="scroll-fade flex-1 overflow-y-auto pb-8 pt-3">
           {ADMIN_NAV.map((s: NavSection) => {
             const Icon = ICONS[s.icon as keyof typeof ICONS];
             const active = current === s.key || open === s.key;
@@ -88,7 +88,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: -24, opacity: 0 }}
             transition={{ type: "spring", stiffness: 520, damping: 40 }}
-            className="fixed left-[76px] top-0 z-40 h-dvh w-[min(320px,calc(100vw-76px))] overflow-y-auto border-r border-line bg-surface p-6 shadow-2xl sm:left-[92px]"
+            className="scroll-fade fixed left-[76px] top-0 z-40 h-dvh w-[min(320px,calc(100vw-76px))] overflow-y-auto border-r border-line bg-surface p-6 shadow-2xl sm:left-[92px]"
           >
             <div className="mb-6 flex items-center justify-between">
               <h2 className="font-display text-2xl font-bold">{t(`nav.${section.key}`)}</h2>

@@ -97,7 +97,37 @@ export default async function OrganizerHome({ searchParams }: { searchParams: Pr
             </div>
           </section>
         ) : (
-        <div className="mt-8 overflow-x-auto rounded-card border border-line">
+        <>
+        {/* Phones: one card per event instead of a table that scrolls sideways */}
+        <ul className="mt-8 space-y-3 md:hidden">
+          {(events ?? []).map((e) => {
+            const sold = e.ticket_types.reduce((s, tt) => s + tt.quantity_sold, 0);
+            const total = e.ticket_types.reduce((s, tt) => s + tt.quantity_total, 0);
+            const revenue = e.ticket_types.reduce((s, tt) => s + tt.quantity_sold * tt.price_cents, 0);
+            const pct = total ? Math.round((sold / total) * 100) : 0;
+            return (
+              <li key={e.id}>
+                <Link href={`/organizer/events/${e.id}`} className="block rounded-card border border-line bg-surface p-4 hover:border-fg/30">
+                  <div className="flex items-start justify-between gap-3">
+                    <p className="font-semibold">{e.title}</p>
+                    <span className={cn("shrink-0 rounded-full px-2.5 py-1 text-xs font-semibold", STATUS_STYLE[e.status])}>{t(`status.${e.status}`)}</span>
+                  </div>
+                  <p className="text-xs text-muted">{formatEventDate(e.starts_at, locale, e.venues?.city)} · {e.venues?.city}</p>
+                  <div className="mt-3 flex items-end justify-between gap-3 text-sm tabular-nums">
+                    <span>
+                      {formatNumber(sold, locale)} / {formatNumber(total, locale)}
+                      <span className="mt-1.5 block h-1.5 w-28 overflow-hidden rounded-full bg-surface-2">
+                        <span className="block h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
+                      </span>
+                    </span>
+                    <span className="font-semibold">{formatMoney(revenue, e.currency, locale)}</span>
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+        <div className="mt-8 hidden overflow-x-auto rounded-card border border-line md:block">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="bg-surface text-xs uppercase tracking-wide text-muted">
               <tr>
@@ -143,6 +173,7 @@ export default async function OrganizerHome({ searchParams }: { searchParams: Pr
             </tbody>
           </table>
         </div>
+        </>
         )}
         {/* Artists are added by biletzel: ask for one that isn't on the platform yet */}
         <section className="mt-12 rounded-card border border-line bg-surface p-5">

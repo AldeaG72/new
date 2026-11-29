@@ -56,7 +56,28 @@ export default async function OrgPayouts() {
         ))}
       </div>
 
-      <div className="mt-6 overflow-x-auto rounded-card border border-line">
+      {/* Phones: one card per event */}
+      <ul className="mt-6 space-y-3 md:hidden">
+        {rows.map((r) => (
+          <li key={r.id} className="rounded-card border border-line bg-surface p-4">
+            <p className="font-semibold">
+              {r.title}
+              {r.status === "canceled" && <span className="ml-2 rounded-full bg-danger/15 px-2 py-0.5 text-xs text-danger">{t("canceled")}</span>}
+            </p>
+            <dl className="mt-2 grid grid-cols-2 gap-y-1 text-sm tabular-nums">
+              <dt className="text-muted">{t("pay.gross")}</dt>
+              <dd className="text-right">{m(r.gross, r.currency)}</dd>
+              <dt className="text-muted">{t("pay.fee")}</dt>
+              <dd className="text-right">−{m(r.fee, r.currency)}</dd>
+              <dt className="text-muted">{t("pay.refunds")}</dt>
+              <dd className="text-right text-muted">{m(r.refunds, r.currency)}</dd>
+              <dt className="font-semibold">{t("pay.net")}</dt>
+              <dd className="text-right font-semibold text-accent">{m(r.net, r.currency)}</dd>
+            </dl>
+          </li>
+        ))}
+      </ul>
+      <div className="mt-6 hidden overflow-x-auto rounded-card border border-line md:block">
         <table className="w-full min-w-[640px] text-left text-sm">
           <thead className="bg-surface text-xs text-muted">
             <tr>

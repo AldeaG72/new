@@ -5,6 +5,7 @@ import { BottomNav } from "@/components/bottom-nav";
 import { HomeHero } from "@/components/home-hero";
 import { HomeMarket } from "@/components/market-section";
 import { RollingNumber } from "@/components/motion/rolling-number";
+import { ProgressRow } from "@/components/progress-row";
 import { StampChip } from "@/components/stamp-chip";
 import ScrollVelocity from "@/components/react-bits/scroll-velocity";
 import { EventCard } from "@/components/event-card";
@@ -158,7 +159,7 @@ export default async function Feed({ searchParams }: { searchParams: Promise<Sea
         </form>
 
         {/* Filters as perforated stubs; tapping an active one takes it off again */}
-        <div className="-mx-5 flex items-center gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:-mx-8 sm:px-8 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
+        <div className="flex flex-wrap items-center gap-2">
           {GENRES.map((g) => (
             <StampChip key={`${g}-${genre === g}`} href={href({ genre: genre === g ? undefined : g })} active={genre === g}>
               {t(`genres.${g}`)}
@@ -198,13 +199,13 @@ export default async function Feed({ searchParams }: { searchParams: Promise<Sea
           <section key={s.title} className="pt-10">
             <h2 className="mb-4 font-display text-2xl font-bold">{s.title}</h2>
             {s.events.length ? (
-              <div className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:px-8 [scrollbar-width:thin]">
+              <ProgressRow className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 sm:-mx-8 sm:px-8">
                 {s.events.map((e, j) => (
                   <div key={e.id} className="w-[78vw] max-w-80 shrink-0 snap-start sm:w-72">
                     <EventCard event={e} friends={friendsOf(e)} priority={i === 0 && j < 2} />
                   </div>
                 ))}
-              </div>
+              </ProgressRow>
             ) : (
               <p className="text-sm text-muted">{t("feed.empty")}</p>
             )}

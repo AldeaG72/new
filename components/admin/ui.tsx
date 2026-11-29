@@ -31,8 +31,37 @@ export function Stat({ label, value, hint, accent }: { label: string; value: str
 export type Column<T> = { key: string; label: string; align?: "right"; render: (row: T) => React.ReactNode };
 
 export function DataTable<T>({ columns, rows, rowKey, empty }: { columns: Column<T>[]; rows: T[]; rowKey: (r: T) => string; empty: string }) {
+  const [first, ...rest] = columns;
   return (
-    <div className="overflow-x-auto rounded-card border border-line">
+    <>
+      {/* Narrow screens: every row is a card (first column as its title), no sideways scrolling */}
+      <div className="space-y-2 lg:hidden">
+        {rows.length === 0 ? (
+          <p className="rounded-card border border-line px-4 py-8 text-center text-sm text-muted">{empty}</p>
+        ) : (
+          rows.map((r) => (
+            <div key={rowKey(r)} className="rounded-card border border-line bg-surface p-4">
+              <div className="text-sm font-medium">{first?.render(r)}</div>
+              <dl className="mt-2 grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5 text-sm">
+                {rest.map((c) => (
+                  <div key={c.key} className="contents">
+                    {c.label ? <dt className="text-xs text-muted">{c.label}</dt> : <dt className="sr-only">{c.key}</dt>}
+                    <dd className={cn("min-w-0 break-words", !c.label && "col-span-2", c.align === "right" && "tabular-nums")}>{c.render(r)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ))
+        )}
+      </div>
+      <DataTableWide columns={columns} rows={rows} rowKey={rowKey} empty={empty} />
+    </>
+  );
+}
+
+function DataTableWide<T>({ columns, rows, rowKey, empty }: { columns: Column<T>[]; rows: T[]; rowKey: (r: T) => string; empty: string }) {
+  return (
+    <div className="hidden overflow-x-auto rounded-card border border-line lg:block">
       <table className="w-full min-w-[720px] text-left text-sm">
         <thead className="bg-surface text-xs uppercase tracking-wide text-muted">
           <tr>

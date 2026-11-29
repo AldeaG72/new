@@ -87,7 +87,33 @@ export default async function EventDashboard({ params }: { params: Promise<{ id:
               <h2 className="font-display text-lg font-bold">{t("waves")}</h2>
               {next && <OpenNextWaveButton eventId={event.id} />}
             </div>
-            <div className="overflow-x-auto">
+            {/* Phones: one row per wave as a small card */}
+            <ul className="space-y-2 md:hidden">
+              {types.map((x) => {
+                const state = d.states[x.id];
+                return (
+                  <li key={x.id} className="rounded-xl border border-line p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-medium">{x.name}</span>
+                      <span className={cn("rounded-full px-2.5 py-1 text-xs font-semibold", state === "active" ? "bg-accent/15 text-accent" : state === "sold_out" ? "bg-danger/15 text-danger" : "bg-surface-2 text-muted")}>
+                        {t(`state.${state}`)}
+                      </span>
+                    </div>
+                    <div className="mt-2 flex items-center justify-between gap-3 text-sm tabular-nums">
+                      {state === "locked" && x.wave !== null ? (
+                        <FuturePriceForm eventId={event.id} ticketTypeId={x.id} price={x.price_cents / 100} />
+                      ) : (
+                        <span>{formatMoney(x.price_cents, cur, locale)}</span>
+                      )}
+                      <span className="text-muted">
+                        {formatNumber(x.quantity_sold, locale)} / {formatNumber(x.quantity_total, locale)}
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+            <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[560px] text-left text-sm">
                 <thead className="text-xs uppercase tracking-wide text-muted">
                   <tr>

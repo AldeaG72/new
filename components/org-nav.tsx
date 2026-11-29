@@ -14,7 +14,7 @@ const LINKS = [
 export async function OrgNav({ current }: { current: (typeof LINKS)[number]["key"] }) {
   const t = await getTranslations("orgTools.nav");
   return (
-    <nav aria-label={t("label")} className="mt-6 flex gap-1 overflow-x-auto rounded-full border border-line bg-surface p-1">
+    <nav aria-label={t("label")} className="mt-6 flex flex-wrap gap-1 rounded-3xl border border-line bg-surface p-1 sm:rounded-full">
       {LINKS.map((l) => (
         <Link
           key={l.key}

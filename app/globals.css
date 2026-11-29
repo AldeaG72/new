@@ -48,3 +48,29 @@ body {
   background: var(--color-accent);
   color: var(--color-accent-fg);
 }
+
+/* The page's own scrollbar is replaced by the ticket rail (components/scroll-rail.tsx).
+   Wheel, keyboard, touch and the scroll position itself are untouched. */
+html {
+  scrollbar-width: none;
+}
+html::-webkit-scrollbar {
+  display: none;
+}
+
+/* Lists that scroll inside a panel: no bar, the ends fade to show there is more. */
+.scroll-fade {
+  scrollbar-width: none;
+  mask-image: linear-gradient(to bottom, transparent, #000 20px, #000 calc(100% - 28px), transparent);
+}
+.scroll-fade::-webkit-scrollbar {
+  display: none;
+}
+
+/* Horizontal rows that draw their own progress line. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}

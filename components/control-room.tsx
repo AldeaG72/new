@@ -213,7 +213,7 @@ export function ControlRoom({ initial, prefilledTitle }: { initial?: Partial<Sim
               {/* C3 — event log */}
               <section className="rounded-card border border-line bg-surface p-5">
                 <h2 className="mb-3 font-display text-lg font-bold">{t("log")}</h2>
-                <ol className="max-h-72 space-y-1 overflow-y-auto font-mono text-sm" aria-live="polite">
+                <ol className="scroll-fade max-h-72 space-y-1 overflow-y-auto font-mono text-sm" aria-live="polite">
                   {logs.map((l, i) => (
                     <li key={`${l.t}-${l.key}-${i}`} className={cn(l.key === "siteDown" && "text-danger", l.key === "soldOut" && "font-bold text-accent")}>
                       <span className="text-muted">{clock(l.t)}</span> – {t(`logs.${l.key}`, l.values ?? {})}

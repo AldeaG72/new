@@ -3,6 +3,7 @@ import { Big_Shoulders, Inter, Nunito, Space_Grotesk } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { MotionRoot } from "@/components/motion/motion-root";
+import { ScrollRail } from "@/components/scroll-rail";
 import { SmoothScroll } from "@/components/smooth-scroll";
 import "./globals.css";
 
@@ -35,6 +36,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={locale} className={`${inter.variable} ${spaceGrotesk.variable} ${nunito.variable} ${poster.variable}`}>
       <body className="min-h-dvh antialiased">
         <SmoothScroll />
+        <ScrollRail />
         <NextIntlClientProvider>
           <MotionRoot>{children}</MotionRoot>
         </NextIntlClientProvider>
