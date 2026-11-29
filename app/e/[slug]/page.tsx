@@ -98,6 +98,7 @@ export default async function EventPage({ params }: Props) {
             <Tickets />
           </section>
 
+          {event.event_artists.some(({ artists }) => artists) && (
           <section>
             <h2 className="mb-3 font-display text-xl font-bold">{t("lineup")}</h2>
             <ol className="flex flex-wrap gap-3">
@@ -111,6 +112,7 @@ export default async function EventPage({ params }: Props) {
               )}
             </ol>
           </section>
+          )}
 
           <section>
             <h2 className="mb-3 font-display text-xl font-bold">{t("about")}</h2>

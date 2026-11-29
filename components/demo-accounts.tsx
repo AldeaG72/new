@@ -39,7 +39,7 @@ export function DemoAccounts({ next }: { next?: string | null }) {
       {ACCOUNTS.map(({ role, icon }) => (
         <form key={role} action={demoLogin}>
           <input type="hidden" name="role" value={role} />
-          {next && role === "fan" && <input type="hidden" name="next" value={next} />}
+          {next && <input type="hidden" name="next" value={next} />}
           <Submit role={role} icon={icon} />
         </form>
       ))}
