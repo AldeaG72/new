@@ -26,9 +26,24 @@ export type WalletTicketData = {
  * A ticket in "My tickets": printed card stock with a stub. The stub's button opens the
  * rotating QR right under the ticket, the way you'd pull a ticket out at the door.
  */
-export function WalletTicket({ ticket, defaultOpen = false, labels, wallet }: { ticket: WalletTicketData; defaultOpen?: boolean; labels: { showQr: string; hideQr: string; no: string }; wallet?: WalletState }) {
-  // On the market or sent as a gift: the QR stays closed (nobody walks in with it meanwhile).
-  const locked = Boolean(wallet?.listing || wallet?.gift);
+export type InstalmentBadge = { title: string; note: string; paid: number; of: number; defaulted: boolean };
+
+export function WalletTicket({
+  ticket,
+  defaultOpen = false,
+  labels,
+  wallet,
+  instalments,
+}: {
+  ticket: WalletTicketData;
+  defaultOpen?: boolean;
+  labels: { showQr: string; hideQr: string; no: string };
+  wallet?: WalletState;
+  /** Bought in instalments and not fully paid: held, no QR until the last instalment. */
+  instalments?: InstalmentBadge;
+}) {
+  // On the market, sent as a gift or still being paid off: the QR stays closed.
+  const locked = Boolean(wallet?.listing || wallet?.gift || instalments);
   const showQr = ticket.usable && !locked;
   const [open, setOpen] = useState(defaultOpen && showQr);
   const panelId = `qr-${ticket.id}`;
@@ -87,6 +102,19 @@ export function WalletTicket({ ticket, defaultOpen = false, labels, wallet }: { 
           </motion.div>
         )}
       </AnimatePresence>
+      {instalments && (
+        <div className={cn("mt-2 rounded-2xl border px-4 py-3 text-sm", instalments.defaulted ? "border-danger/40 bg-danger/10" : "border-warning/40 bg-warning/10")}>
+          <p className="font-semibold">{instalments.title}</p>
+          {!instalments.defaulted && (
+            <div className="mt-2 flex gap-1" aria-hidden>
+              {Array.from({ length: instalments.of }, (_, i) => (
+                <span key={i} className={cn("h-1.5 flex-1 rounded-full", i < instalments.paid ? "bg-accent" : "bg-fg/15")} />
+              ))}
+            </div>
+          )}
+          {instalments.note && <p className="mt-1.5 text-muted">{instalments.note}</p>}
+        </div>
+      )}
       {wallet && <WalletActions s={wallet} />}
     </li>
   );

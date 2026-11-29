@@ -95,7 +95,15 @@ const slugify = (s: string) =>
  */
 export async function signUp(formData: FormData) {
   const as = formData.get("as") === "organizer" ? "organizer" : "fan";
-  const name = String(formData.get("name") ?? "").trim().slice(0, 60);
+  // Fans give their name, date of birth, sex and address (used, aggregated, in event demographics).
+  const text = (k: string, max: number) => String(formData.get(k) ?? "").trim().replace(/\s+/g, " ").slice(0, max);
+  const firstName = text("first_name", 60);
+  const lastName = text("last_name", 60);
+  const birthDate = text("birth_date", 10);
+  const gender = ["female", "male", "other"].includes(text("gender", 10)) ? text("gender", 10) : "";
+  const address = text("address", 200);
+  const city = text("city", 60);
+  const name = as === "fan" ? `${firstName} ${lastName}`.trim().slice(0, 60) : text("name", 60);
   const orgName = String(formData.get("org") ?? "").trim().slice(0, 80);
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
@@ -104,6 +112,12 @@ export async function signUp(formData: FormData) {
   const back = (error: string) => redirect(loginUrl({ mode: "signup", as: as === "organizer" ? "organizer" : null, error, next, email, name }));
 
   if (name.length < 2 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || (as === "organizer" && orgName.length < 2)) back("missing");
+  if (as === "fan") {
+    if (!firstName || !lastName || !gender || address.length < 3 || city.length < 2) back("missing");
+    const born = new Date(`${birthDate}T00:00:00Z`);
+    const age = (Date.now() - born.getTime()) / (365.25 * 86_400_000);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate) || Number.isNaN(age) || age < 14 || age > 110) back("birth_date");
+  }
   if (password.length < 8) back("weak_password");
   if (email.endsWith(".pulse.test")) back("taken");
   if (!(await allow(limits.signUp, `${await clientIp()}`))) back("rate_limited");
@@ -113,12 +127,24 @@ export async function signUp(formData: FormData) {
     email,
     password,
     email_confirm: true, // prototype: no confirmation email is sent
-    user_metadata: { display_name: name },
+    user_metadata:
+      as === "fan"
+        ? { display_name: name, first_name: firstName, last_name: lastName, birth_date: birthDate, gender, address, city }
+        : { display_name: name },
     app_metadata: { role: as },
   });
   if (error || !created.user) {
     if (!/already|registered|exists/i.test(error?.message ?? "")) console.error("[sign-up] createUser failed", error?.message);
     back(/already|registered|exists/i.test(error?.message ?? "") ? "taken" : "failed");
+  }
+
+  if (as === "fan") {
+    // The profile trigger reads these from the metadata; write them again in case it ran first.
+    const { error: demoError } = await admin
+      .from("profiles")
+      .update({ first_name: firstName, last_name: lastName, birth_date: birthDate, gender, address, city })
+      .eq("id", created!.user!.id);
+    if (demoError) console.error("[sign-up] profile details not saved", demoError.message);
   }
 
   if (phone.length >= 8) {

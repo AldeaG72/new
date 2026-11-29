@@ -23,12 +23,14 @@ type Props = {
   publishableKey: string;
   /** A reservation already made for this fan (waitlist offer) — pay it instead of reserving. */
   existingReservationId?: string;
+  /** Instalment plans that end at least 7 days before the event (empty: pay in full only). */
+  instalmentOptions?: number[];
 };
 
 type Phase =
   | { kind: "reserving" }
   | { kind: "held" }
-  | { kind: "payment"; orderId: string; clientSecret: string; totalCents: number; discountCents: number }
+  | { kind: "payment"; orderId: string; clientSecret: string; totalCents: number; discountCents: number; instalments: number; firstCents: number }
   | { kind: "processing"; receipt: ReceiptData }
   | { kind: "done"; tickets: number; receipt: ReceiptData }
   | { kind: "refunded" }
@@ -49,7 +51,7 @@ async function api<T>(url: string, init?: RequestInit): Promise<{ ok: boolean; s
   return { ok: res.ok, status: res.status, data: await res.json().catch(() => ({})) };
 }
 
-export function CheckoutClient({ eventId, slug, event, ticket, qty, upsells, currency, publishableKey, existingReservationId }: Props) {
+export function CheckoutClient({ eventId, slug, event, ticket, qty, upsells, currency, publishableKey, existingReservationId, instalmentOptions = [] }: Props) {
   const t = useTranslations("checkout");
   const locale = useLocale();
   const [phase, setPhase] = useState<Phase>({ kind: "reserving" });
@@ -59,6 +61,7 @@ export function CheckoutClient({ eventId, slug, event, ticket, qty, upsells, cur
   const [promoError, setPromoError] = useState(false);
   const [gift, setGift] = useState<{ on: boolean; email: string; phone: string; message: string }>({ on: false, email: "", phone: "", message: "" });
   const giftReady = !gift.on || Boolean(gift.email.trim() || gift.phone.trim());
+  const [plan, setPlan] = useState(1);
   const [now, setNow] = useState(() => Date.now());
   const started = useRef(false);
   const storageKey = `pulse:res:${eventId}:${ticket.id}:${qty}`;
@@ -121,7 +124,7 @@ export function CheckoutClient({ eventId, slug, event, ticket, qty, upsells, cur
     if (!reservation) return;
     setPromoError(false);
     const code = promo.trim();
-    const r = await api<{ orderId: string; clientSecret: string; totalCents: number; discountCents: number; error?: string }>("/api/checkout", {
+    const r = await api<{ orderId: string; clientSecret: string; totalCents: number; discountCents: number; instalments: number; firstCents: number; error?: string }>("/api/checkout", {
       method: "POST",
       headers: { "idempotency-key": crypto.randomUUID() },
       body: JSON.stringify({
@@ -129,6 +132,7 @@ export function CheckoutClient({ eventId, slug, event, ticket, qty, upsells, cur
         upsells: chosen.map((u) => ({ upsellId: u.id, qty: 1 })),
         promo: code || undefined,
         gift: gift.on ? { email: gift.email.trim(), phone: gift.phone.trim(), message: gift.message.trim() } : undefined,
+        instalments: gift.on ? 1 : plan,
       }),
     });
     if (!r.ok) {
@@ -136,7 +140,7 @@ export function CheckoutClient({ eventId, slug, event, ticket, qty, upsells, cur
       setPhase(r.data.error === "reservation_expired" ? { kind: "expired" } : { kind: "error", code: r.data.error ?? "generic" });
       return;
     }
-    setPhase({ kind: "payment", orderId: r.data.orderId, clientSecret: r.data.clientSecret, totalCents: r.data.totalCents, discountCents: r.data.discountCents ?? 0 });
+    setPhase({ kind: "payment", orderId: r.data.orderId, clientSecret: r.data.clientSecret, totalCents: r.data.totalCents, discountCents: r.data.discountCents ?? 0, instalments: r.data.instalments ?? 1, firstCents: r.data.firstCents ?? r.data.totalCents });
   }
 
   // 5) After Stripe confirms in the browser, wait for the webhook to issue the tickets.
@@ -298,6 +302,37 @@ export function CheckoutClient({ eventId, slug, event, ticket, qty, upsells, cur
             </div>
           )}
         </div>
+        <fieldset className="mt-4 rounded-xl border border-line p-3" disabled={phase.kind === "payment"}>
+          <legend className="px-1 text-sm font-medium text-muted">{t("payment")}</legend>
+          <div className="grid gap-2 sm:grid-cols-3">
+            {[1, ...instalmentOptions].map((n) => {
+              const total = phase.kind === "payment" ? phase.totalCents : estimate;
+              const off = n > 1 && gift.on;
+              return (
+                <label
+                  key={n}
+                  className={cn(
+                    "flex min-h-14 cursor-pointer flex-col justify-center rounded-xl border px-3 py-2 text-sm has-[:checked]:border-accent has-[:checked]:bg-accent/10 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-accent",
+                    off ? "cursor-not-allowed border-line opacity-50" : "border-line",
+                  )}
+                >
+                  <input type="radio" name="plan" className="sr-only" checked={plan === n && !off} disabled={off} onChange={() => setPlan(n)} />
+                  <span className="font-semibold">{n === 1 ? t("payFull") : t("payInstalments", { n })}</span>
+                  <span className="tabular-nums text-muted">
+                    {n === 1 ? formatMoney(total, currency, locale) : t("perInstalment", { n, amount: formatMoney(Math.round(total / n), currency, locale) })}
+                  </span>
+                </label>
+              );
+            })}
+          </div>
+          {instalmentOptions.length === 0 ? (
+            <p className="mt-2 text-xs text-muted">{t("instalmentsUnavailable")}</p>
+          ) : gift.on ? (
+            <p className="mt-2 text-xs text-muted">{t("instalmentsNoGift")}</p>
+          ) : plan > 1 ? (
+            <p className="mt-2 text-xs text-muted">{t("instalmentsNote")}</p>
+          ) : null}
+        </fieldset>
         {phase.kind === "payment" && phase.discountCents > 0 && (
           <div className="mt-3 flex justify-between text-accent">
             <span>{t("discount", { code: promo })}</span>
@@ -336,7 +371,8 @@ export function CheckoutClient({ eventId, slug, event, ticket, qty, upsells, cur
           >
             <PayForm
               reservationId={reservation.id}
-              amount={formatMoney(phase.totalCents, currency, locale)}
+              amount={formatMoney(phase.instalments > 1 ? phase.firstCents : phase.totalCents, currency, locale)}
+              label={phase.instalments > 1 ? t("payFirst", { amount: formatMoney(phase.firstCents, currency, locale) }) : undefined}
               onPaid={() =>
                 setPhase({
                   kind: "processing",
@@ -369,11 +405,13 @@ export function CheckoutClient({ eventId, slug, event, ticket, qty, upsells, cur
 function PayForm({
   reservationId,
   amount,
+  label,
   onPaid,
   onExtended,
 }: {
   reservationId: string;
   amount: string;
+  label?: string;
   onPaid: () => void;
   onExtended: (expiresAt: number) => void;
 }) {
@@ -418,7 +456,7 @@ function PayForm({
         className="flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-accent px-6 font-semibold text-accent-fg disabled:opacity-70"
       >
         {busy && <Loader2 className="size-5 animate-spin" aria-hidden />}
-        {busy ? t("paying") : t("pay", { amount })}
+        {busy ? t("paying") : label ?? t("pay", { amount })}
       </button>
     </form>
   );

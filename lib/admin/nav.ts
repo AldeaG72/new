@@ -31,7 +31,25 @@ export const ADMIN_NAV: NavSection[] = [
       },
     ],
   },
-  { key: "reports", icon: "chart", groups: [{ key: "reports", items: [{ key: "reportsOverview", href: "/admin/reports" }] }] },
+  {
+    key: "reports",
+    icon: "chart",
+    groups: [
+      {
+        key: "reports",
+        items: [
+          { key: "reportsOverview", href: "/admin/reports" },
+          { key: "repAccounting", href: "/admin/reports/accounting" },
+          { key: "repSales", href: "/admin/reports/sales" },
+          { key: "repDemographics", href: "/admin/reports/demographics" },
+          { key: "repTraffic", href: "/admin/reports/traffic" },
+          { key: "repDaily", href: "/admin/reports/daily" },
+          { key: "repBundles", href: "/admin/reports/bundles" },
+          { key: "repInstalments", href: "/admin/reports/instalments" },
+        ],
+      },
+    ],
+  },
   {
     key: "sales",
     icon: "coins",

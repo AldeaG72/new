@@ -142,6 +142,23 @@ declare
   v_names text[] := array['Andra Pop','Bogdan Ilie','Carla Mureșan','Dan Toma','Eva Rusu','Flavia Neagu','George Stan','Horia Dima','Irina Matei','Ion Zaharia','Lia Barbu','Marius Oprea','Nora Pavel','Ovidiu Lazăr','Paula Enache','Radu Ciobanu','Sara Moldovan','Tudor Vlad','Vera Lungu','Zoe Marin'];
   v_companies text[] := array['Radio Nord FM','Ziarul Clujean','Sound & Light SRL','Stage Crew Union','Fotografia Urbană','Tech Rider Co.','Catering Bun','Securitate Plus'];
   r record;
+  -- bundles, instalments, demographics
+  v_ev record;
+  v_tt uuid;
+  v_price int;
+  v_size int;
+  v_inst int;
+  v_start timestamptz;
+  v_latest timestamptz;
+  v_plan uuid;
+  v_total int;
+  v_base int;
+  v_paid_n int;
+  v_fail_mode int;
+  v_planned int := 0;
+  v_bundles int := 0;
+  v_last_names text[] := array['Popescu','Ionescu','Popa','Pop','Radu','Dumitru','Stan','Stoica','Gheorghe','Matei','Ciobanu','Rusu','Munteanu','Moldovan','Lazăr','Marin','Toma','Mureșan','Florea','Barbu','Neagu','Dima','Enache','Constantin'];
+  v_streets text[] := array['Str. Memorandumului','Bd. Eroilor','Str. Horea','Calea Dorobanților','Str. Observatorului','Bd. Unirii','Calea Victoriei','Str. Lipscani','Bd. Magheru','Str. Republicii','Str. Avram Iancu','Calea Moților'];
 begin
   if p_fan_password is null or length(p_fan_password) < 8 or p_org_password is null or length(p_org_password) < 8 then
     raise exception 'seed_demo: demo passwords must be at least 8 characters';
@@ -522,6 +539,125 @@ push(`
   ) x
   where x.id = t.id;
 
+
+  -- ───────── Demographics: every demo fan gets a name, date of birth, sex and address ─────────
+  update public.profiles p set
+    first_name = coalesce(p.first_name, nullif(split_part(p.display_name, ' ', 1), '')),
+    last_name  = coalesce(p.last_name, v_last_names[1 + floor(random() * array_length(v_last_names, 1))::int]),
+    birth_date = coalesce(p.birth_date, ((current_date - make_interval(years => x.age))::date - (floor(random() * 360))::int)),
+    gender     = coalesce(p.gender, case when x.g < 0.49 then 'female' when x.g < 0.97 then 'male' else 'other' end),
+    address    = coalesce(p.address, v_streets[1 + floor(random() * array_length(v_streets, 1))::int] || ' ' || (1 + floor(random() * 120))::int),
+    city       = coalesce(p.city, 'Cluj-Napoca')
+  from (
+    select u.id, random() as g,
+           case when r1 < 0.06 then 16 + floor(random() * 2)::int
+                when r1 < 0.40 then 18 + floor(random() * 7)::int
+                when r1 < 0.74 then 25 + floor(random() * 10)::int
+                when r1 < 0.90 then 35 + floor(random() * 10)::int
+                when r1 < 0.97 then 45 + floor(random() * 10)::int
+                else 55 + floor(random() * 15)::int end as age
+    from (select id, email, random() as r1 from auth.users) u
+    where u.email like '%@seed.pulse.test' or u.email like '%@demo.pulse.test'
+  ) x
+  where x.id = p.id and p.role = 'fan';
+
+  -- ───────── Bundles: group packs on demo events that are on sale ─────────
+  for v_ev in
+    select ev.id, ev.currency, ev.onsale_at, row_number() over (order by ev.starts_at) as n
+    from public.events ev
+    where ev.organizer_id = any (array[${orgIds.map(q).join(",")}]::uuid[]) and ev.status = 'on_sale' and ev.starts_at > v_now
+  loop
+    v_size := case when v_ev.n % 3 = 0 then 2 else 4 end;
+    select min(price_cents) into v_price from public.ticket_types where event_id = v_ev.id and wave is not null and bundle_size = 1;
+    continue when v_price is null;
+    v_price := (round(v_price * v_size * case when v_size = 4 then 0.85 else 0.9 end / 100) * 100)::int;
+    v_tt := gen_random_uuid();
+    insert into public.ticket_types (id, event_id, name, description, price_cents, currency, quantity_total, quantity_sold, wave, sort_order, bundle_size)
+    values (v_tt, v_ev.id,
+            case when v_size = 4 then 'Friends pack ×4' else 'Duo pack ×2' end,
+            case when v_size = 4 then '4 general admission tickets, 15% off' else '2 general admission tickets, 10% off' end,
+            v_price, v_ev.currency, 40, 0, null, 5, v_size);
+    v_n := 2 + floor(random() * 12)::int;
+    v_start := greatest(coalesce(v_ev.onsale_at, v_now - interval '20 days'), v_now - interval '25 days');
+    for v_i in 1..v_n loop
+      v_ts := least(v_start + random() * (v_now - v_start), v_now - interval '5 minutes');
+      v_order := gen_random_uuid();
+      insert into public.orders (id, user_id, event_id, status, total_cents, currency, created_at, paid_at)
+      values (v_order, v_buyers[1 + floor(random() * 60)::int], v_ev.id, 'paid', v_price, v_ev.currency, v_ts - interval '3 minutes', v_ts);
+      insert into public.order_items (order_id, ticket_type_id, quantity, unit_price_cents) values (v_order, v_tt, 1, v_price);
+      insert into public.tickets (order_id, ticket_type_id, owner_id, seq, issued_at, paid_cents)
+      select v_order, v_tt, o.user_id, s, v_ts, (v_price / v_size)
+      from public.orders o, generate_series(1, v_size) s where o.id = v_order;
+      v_bundles := v_bundles + 1;
+    end loop;
+    update public.ticket_types set quantity_sold = v_n where id = v_tt;
+  end loop;
+
+  -- ───────── Instalments: plans in every state (paying, behind, completed, defaulted) ─────────
+  for v_ev in
+    select ev.id, ev.currency, ev.starts_at
+    from public.events ev
+    where ev.organizer_id = any (array[${orgIds.map(q).join(",")}]::uuid[])
+      and ev.status in ('on_sale', 'sold_out', 'ended')
+    order by ev.starts_at
+  loop
+    for v_k in 1..2 loop
+      v_inst := case when random() < 0.6 then 3 else 6 end;
+      v_latest := v_ev.starts_at - interval '7 days' - make_interval(days => 30 * (v_inst - 1));
+      v_start := v_latest - random() * interval '40 days';
+      if v_start > v_now - interval '1 hour' and v_inst = 6 then
+        v_inst := 3;
+        v_start := v_ev.starts_at - interval '67 days' - random() * interval '40 days';
+      end if;
+      continue when v_start > v_now - interval '1 hour';
+
+      select id, price_cents into v_tt, v_price from public.ticket_types
+       where event_id = v_ev.id and bundle_size = 1 and wave is not null order by wave limit 1;
+      continue when v_tt is null;
+      v_qty := 1 + floor(random() * 2)::int;
+      v_total := v_price * v_qty;
+      continue when v_total < v_inst * 100;
+
+      v_order := gen_random_uuid();
+      insert into public.orders (id, user_id, event_id, status, total_cents, currency, created_at, paid_at, idempotency_key)
+      values (v_order, v_buyers[1 + floor(random() * 60)::int], v_ev.id, 'paid', v_total, v_ev.currency, v_start - interval '4 minutes', v_start, 'seed-inst:' || v_order);
+      insert into public.order_items (order_id, ticket_type_id, quantity, unit_price_cents) values (v_order, v_tt, v_qty, v_price);
+      insert into public.tickets (order_id, ticket_type_id, owner_id, seq, issued_at, paid_cents)
+      select v_order, v_tt, o.user_id, s, v_start, v_price from public.orders o, generate_series(1, v_qty) s where o.id = v_order;
+      update public.ticket_types set quantity_sold = least(quantity_total, quantity_sold + v_qty) where id = v_tt;
+
+      v_plan := gen_random_uuid();
+      v_base := v_total / v_inst;
+      insert into public.instalment_plans (id, order_id, user_id, instalments, total_cents, currency, status, created_at)
+      select v_plan, v_order, o.user_id, v_inst, v_total, v_ev.currency, 'active', v_start from public.orders o where o.id = v_order;
+      insert into public.instalment_payments (plan_id, seq, amount_cents, due_at)
+      select v_plan, s, case when s = 1 then v_total - v_base * (v_inst - 1) else v_base end, v_start + make_interval(days => 30 * (s - 1))
+      from generate_series(1, v_inst) s;
+
+      -- Every instalment already due was paid, except for a few fans who fell behind.
+      select count(*) into v_paid_n from public.instalment_payments where plan_id = v_plan and due_at <= v_now;
+      v_fail_mode := case when v_paid_n >= 2 and random() < 0.4 then (case when random() < 0.5 then 1 else 2 end) else 0 end;
+      update public.instalment_payments set status = 'paid', paid_at = due_at + interval '2 minutes', attempts = 1, last_attempt_at = due_at,
+             stripe_payment_intent_id = 'seed_pi_' || left(replace(gen_random_uuid()::text, '-', ''), 20)
+       where plan_id = v_plan and due_at <= v_now and (v_fail_mode = 0 or seq < v_paid_n);
+      if v_fail_mode = 1 then
+        -- Behind: the latest charge was declined; biletzel retries it.
+        update public.instalment_payments set attempts = 1 + floor(random() * 2)::int, last_attempt_at = v_now - interval '1 day',
+               last_error = 'Your card was declined.' where plan_id = v_plan and seq = v_paid_n;
+      elsif v_fail_mode = 2 then
+        update public.instalment_payments set attempts = 3, last_attempt_at = due_at + interval '7 days', last_error = 'Your card has insufficient funds.'
+         where plan_id = v_plan and seq = v_paid_n;
+        perform public.default_instalment_plan(v_plan);
+        update public.instalment_plans set defaulted_at = (select due_at + interval '7 days' from public.instalment_payments where plan_id = v_plan and seq = v_paid_n) where id = v_plan;
+      end if;
+      if not exists (select 1 from public.instalment_payments where plan_id = v_plan and status <> 'paid') then
+        update public.instalment_plans set status = 'completed',
+               completed_at = (select max(paid_at) from public.instalment_payments where plan_id = v_plan) where id = v_plan;
+      end if;
+      v_planned := v_planned + 1;
+    end loop;
+  end loop;
+
   -- A living Market: seeded fans resell a ticket here and there (sold-out shows first), at
   -- 72-90% of what they paid, always under the 90% cap.
   insert into public.resale_listings (ticket_id, event_id, seller_id, price_cents, currency, paid_cents)
@@ -532,7 +668,7 @@ push(`
     join public.ticket_types tt on tt.id = k.ticket_type_id
     join public.events e on e.id = tt.event_id
     join auth.users u on u.id = k.owner_id
-    where u.email like '%@seed.pulse.test' and k.status = 'valid' and k.paid_cents >= 200
+    where u.email like '%@seed.pulse.test' and k.status = 'valid' and k.paid_cents >= 200 and not public.ticket_is_locked(k.id)
       and e.starts_at > now() and e.status in ('on_sale', 'sold_out')
       and e.organizer_id = any (array[${orgIds.map(q).join(",")}]::uuid[])
     order by tt.event_id, k.owner_id, random()
@@ -544,6 +680,8 @@ push(`
     'events', (select count(*) from public.events where organizer_id = any (array[${orgIds.map(q).join(",")}]::uuid[])),
     'history_orders', v_orders,
     'history_tickets', v_tickets,
+    'bundle_orders', v_bundles,
+    'instalment_plans', v_planned,
     'seeded_at', v_now
   );
 end;

@@ -213,7 +213,7 @@ console.log("demo roles after seed:", JSON.stringify(await one(`select u.email, 
 {
   const rpc = async (sql, params) => (await db.query(sql, params)).rows[0]?.r;
   const tix = await one(`select k.id, k.paid_cents from public.tickets k join public.ticket_types tt on tt.id = k.ticket_type_id join public.events e on e.id = tt.event_id
-                         where k.owner_id = $1 and k.status = 'valid' and e.starts_at > now() and e.status in ('on_sale','published','sold_out') order by k.issued_at limit 3`, [FAN]);
+                         where k.owner_id = $1 and k.status = 'valid' and not public.ticket_is_locked(k.id) and e.starts_at > now() and e.status in ('on_sale','published','sold_out') order by k.issued_at limit 3`, [FAN]);
   const [t1] = tix;
   const overCap = await rpc(`select public.create_listing($1, $2, $3) r`, [FAN, t1.id, Math.floor(t1.paid_cents * 0.9) + 1]).then(() => "accepted", (e) => e.message.includes("price_over_cap") ? "refused" : e.message);
   const listing = await rpc(`select public.create_listing($1, $2, $3) r`, [FAN, t1.id, Math.floor(t1.paid_cents * 0.9)]);
@@ -226,7 +226,7 @@ console.log("demo roles after seed:", JSON.stringify(await one(`select u.email, 
   console.log("resale:", JSON.stringify({ paid: t1.paid_cents, overCap, lockedWhileListed: locked, sellerBuysOwn: ownBuy, fee: sale.fee, payout: sale.payout, feeIs20pct: sale.fee === Math.round(Math.floor(t1.paid_cents * 0.9) * 0.2), idempotent: again.already, ownerMoved: after.moved, newPaid: after.paid_cents }));
 
   const giftable = await one(`select k.id, k.owner_id from public.tickets k join public.ticket_types tt on tt.id = k.ticket_type_id join public.events e on e.id = tt.event_id
-                              where k.status = 'valid' and e.starts_at > now() and e.status in ('on_sale','published','sold_out') and k.owner_id <> $1 order by k.issued_at limit 2`, [ORG]);
+                              where k.status = 'valid' and not public.ticket_is_locked(k.id) and e.starts_at > now() and e.status in ('on_sale','published','sold_out') and k.owner_id <> $1 order by k.issued_at limit 2`, [ORG]);
   const [g2, g3] = giftable;
   const known = await rpc(`select public.gift_ticket($1, $2, 'org@example.test', null, 'enjoy', 'tok_known_123456789') r`, [g2.owner_id, g2.id]);
   const pending = await rpc(`select public.gift_ticket($1, $2, 'nobody@example.test', null, null, 'tok_new_1234567890') r`, [g3.owner_id, g3.id]);
@@ -236,4 +236,79 @@ console.log("demo roles after seed:", JSON.stringify(await one(`select u.email, 
   console.log("gifts:", JSON.stringify({ toExistingAccount: known.status, toNewPerson: pending.status, lockedUntilClaimed: lockedGift, claimed: !claimed.already, ownerIsClaimer: owner3 === 'e0000000-0000-4000-8000-000000000001' }));
   console.log("artists:", JSON.stringify(await one(`select count(*) filter (where real_person)::int real, count(*) filter (where slug is null)::int no_slug, count(*) filter (where image_url is not null and image_credit is not null)::int with_photo from public.artists`)));
   console.log("seeded market:", JSON.stringify(await one(`select count(*)::int listings, count(*) filter (where price_cents > floor(paid_cents * 0.9))::int over_cap from public.resale_listings where status = 'active'`)));
+}
+
+// ───────── 0013: demographics, bundles, instalments ─────────
+{
+  const rpc = async (sql, params) => (await db.query(sql, params)).rows[0]?.r;
+  console.log("demographics:", JSON.stringify(await one(`select count(*)::int fans,
+    count(*) filter (where birth_date is not null and gender is not null and address is not null and last_name is not null)::int complete
+    from public.profiles p join auth.users u on u.id = p.id where u.email like '%@seed.pulse.test' and p.role = 'fan'`)));
+  // Sign-up metadata lands on the profile; a bad date or gender is dropped, never stored.
+  await db.query(`insert into auth.users (id, email, raw_app_meta_data, raw_user_meta_data) values
+    ('e0000000-0000-4000-8000-000000000011', 'newfan@example.test', '{"provider":"email"}',
+     '{"display_name":"Ana Pop","first_name":"Ana","last_name":"Pop","birth_date":"1999-04-12","gender":"female","address":"Str. Horea 3","city":"Cluj-Napoca"}'),
+    ('e0000000-0000-4000-8000-000000000012', 'badfan@example.test', '{"provider":"email"}', '{"display_name":"X","birth_date":"not-a-date","gender":"robot"}')`);
+  console.log("sign-up fields:", JSON.stringify(await one(`select email, first_name, birth_date::text, gender, address, city from public.profiles p join auth.users u on u.id = p.id
+    where u.email in ('newfan@example.test','badfan@example.test') order by email`)));
+
+  // A bundle unit issues bundle_size tickets, each carrying its share of the price.
+  const pack = (await one(`select tt.id, tt.event_id, tt.price_cents, tt.bundle_size, tt.quantity_sold from public.ticket_types tt where tt.bundle_size = 4 limit 1`))[0];
+  const packOrder = await rpc(`select public.create_pending_order($1, $2, 'res-pack', 'idem-pack', $3::jsonb) r`, [FAN, pack.event_id, JSON.stringify([{ ticket_type_id: pack.id, qty: 1 }])]);
+  const issued = await rpc(`select public.issue_order($1) r`, [packOrder.order_id]);
+  console.log("bundle:", JSON.stringify({ size: pack.bundle_size, ticketsIssued: issued.tickets,
+    paidEach: (await one(`select min(paid_cents) a, max(paid_cents) b from public.tickets where order_id = $1`, [packOrder.order_id]))[0], expectedEach: pack.price_cents / 4,
+    stockCountsBundles: (await one(`select quantity_sold from public.ticket_types where id = $1`, [pack.id]))[0].quantity_sold === pack.quantity_sold + 1 }));
+
+  // Instalments: schedule, lock until fully paid, default keeps the money and frees the stock.
+  const ev = (await one(`select e.id, tt.id tt, tt.price_cents from public.events e join public.ticket_types tt on tt.event_id = e.id
+    where e.starts_at > now() + interval '80 days' and e.status = 'on_sale' and tt.bundle_size = 1 and tt.quantity_sold < tt.quantity_total - 2 order by e.starts_at limit 1`))[0];
+  const near = (await one(`select e.id, tt.id tt from public.events e join public.ticket_types tt on tt.event_id = e.id
+    where e.starts_at < now() + interval '40 days' and e.starts_at > now() and e.status = 'on_sale' and tt.bundle_size = 1 limit 1`))[0];
+  const tooLate = await db.query(`select public.create_pending_order($1, $2, 'res-i0', 'idem-i0', $3::jsonb) r`, [FAN, near.id, JSON.stringify([{ ticket_type_id: near.tt, qty: 1 }])])
+    .then((r) => db.query(`select public.create_instalment_plan($1, 3)`, [r.rows[0].r.order_id])).then(() => "accepted", (e) => (e.message.includes("instalments_too_late") ? "refused" : e.message));
+  const o1 = await rpc(`select public.create_pending_order($1, $2, 'res-i1', 'idem-i1', $3::jsonb) r`, [FAN, ev.id, JSON.stringify([{ ticket_type_id: ev.tt, qty: 2 }])]);
+  const plan = await rpc(`select public.create_instalment_plan($1, 3) r`, [o1.order_id]);
+  const again = await rpc(`select public.create_instalment_plan($1, 3) r`, [o1.order_id]);
+  const sched = await one(`select seq, amount_cents, (due_at::date - now()::date) days from public.instalment_payments where plan_id = $1 order by seq`, [plan.plan_id]);
+  await db.query(`select public.issue_order($1)`, [o1.order_id]);
+  const s1 = await rpc(`select public.record_instalment_paid($1, 1, 'pi_i1') r`, [plan.plan_id]);
+  const tk = (await one(`select id from public.tickets where order_id = $1 limit 1`, [o1.order_id]))[0].id;
+  const lockedWhilePaying = await rpc(`select public.ticket_is_locked($1) r`, [tk]);
+  const listWhilePaying = await rpc(`select public.create_listing($1, $2, 100) r`, [FAN, tk]).then(() => "accepted", () => "refused");
+  await rpc(`select public.record_instalment_paid($1, 2, 'pi_i2') r`, [plan.plan_id]);
+  const done = await rpc(`select public.record_instalment_paid($1, 3, 'pi_i3') r`, [plan.plan_id]);
+  const unlocked = !(await rpc(`select public.ticket_is_locked($1) r`, [tk]));
+  console.log("instalments plan:", JSON.stringify({ tooLate, total: o1.total_cents, sum: sched.reduce((s, x) => s + x.amount_cents, 0), days: sched.map((x) => x.days), idempotent: again.existing,
+    afterFirst: s1.status, lockedWhilePaying, listWhilePaying, afterLast: done.status, unlocked }));
+
+  const before = (await one(`select quantity_sold from public.ticket_types where id = $1`, [ev.tt]))[0].quantity_sold;
+  const o2 = await rpc(`select public.create_pending_order($1, $2, 'res-i2', 'idem-i2', $3::jsonb) r`, [FAN, ev.id, JSON.stringify([{ ticket_type_id: ev.tt, qty: 1 }])]);
+  const p2 = await rpc(`select public.create_instalment_plan($1, 3) r`, [o2.order_id]);
+  await db.query(`select public.issue_order($1)`, [o2.order_id]);
+  await rpc(`select public.record_instalment_paid($1, 1, 'pi_j1') r`, [p2.plan_id]);
+  const f1 = await rpc(`select public.record_instalment_failed($1, 2, 'declined') r`, [p2.plan_id]);
+  await rpc(`select public.record_instalment_failed($1, 2, 'declined') r`, [p2.plan_id]);
+  const f3 = await rpc(`select public.record_instalment_failed($1, 2, 'declined') r`, [p2.plan_id]);
+  const after = (await one(`select (select status from public.orders where id = $1) order_status,
+    (select count(*)::int from public.tickets where order_id = $1 and status = 'void') void_tickets,
+    (select quantity_sold from public.ticket_types where id = $2) sold`, [o2.order_id, ev.tt]))[0];
+  const late = await rpc(`select public.record_instalment_paid($1, 2, 'pi_late') r`, [p2.plan_id]);
+  console.log("instalments default:", JSON.stringify({ firstFailure: f1.status, third: f3.status, kept: f3.kept_cents, keptIsFirst: f3.kept_cents === p2.first_cents, ...after, stockBack: after.sold === before, latePaymentIgnored: late.late === true }));
+  const fanReads = await as("authenticated", FAN, `select count(*)::int n from public.instalment_plans`);
+  const orgReads = await as("authenticated", ORG, `select count(*)::int n from public.instalment_plans`);
+  const fanWrites = await as("authenticated", FAN, `update public.instalment_plans set status = 'completed' returning id`).then((r) => r.length, () => "refused");
+  console.log("instalments rls:", JSON.stringify({ fanSeesOwn: fanReads[0].n, organizerSees: orgReads[0].n, fanCanComplete: fanWrites }));
+  console.log("seeded plans:", JSON.stringify(await one(`select status, count(*)::int n from public.instalment_plans group by 1 order by 1`)));
+}
+
+// ───────── Admin reports: every query in lib/reports/load.ts runs against the seeded data ─────────
+{
+  const src = readFileSync(path.join(root, "lib/reports/load.ts"), "utf8");
+  const queries = [...src.matchAll(/sql`([\s\S]*?)`/g)].map((m) => m[1]);
+  let i = 0;
+  for (const q of queries) {
+    i += 1;
+    await db.query(q).then((r) => console.log(`report query ${i}: ok (${r.rows.length} rows)`), (e) => console.log(`report query ${i}: FAIL ${e.message}`));
+  }
 }

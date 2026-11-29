@@ -209,7 +209,10 @@
       "rate_limited": "Prea multe încercări. Așteaptă un minut și încearcă din nou.",
       "payments_not_configured": "Plățile nu sunt configurate încă.",
       "reservation_expired": "Rezervarea a expirat.",
-      "generic": "Ceva n-a mers. Încearcă din nou."
+      "generic": "Ceva n-a mers. Încearcă din nou.",
+      "instalments_too_late": "Plata în rate nu mai e disponibilă la acest eveniment.",
+      "instalments_no_gift": "Plata în rate nu e disponibilă pentru cadouri.",
+      "instalments_amount_too_small": "Suma e prea mică pentru a fi împărțită în rate."
     },
     "perTicket": "{qty} × {price}",
     "secure": "Plățile sunt procesate de Stripe în mod test. Nu se mișcă bani reali.",
@@ -240,7 +243,16 @@
     "giftEmail": "Emailul persoanei",
     "giftPhone": "Telefonul persoanei",
     "giftMessage": "Mesaj (opțional)",
-    "giftHint": "Dacă persoana are cont, biletele ajung direct la ea după plată. Altfel primește un link de revendicare."
+    "giftHint": "Dacă persoana are cont, biletele ajung direct la ea după plată. Altfel primește un link de revendicare.",
+    "payment": "Cum vrei să plătești?",
+    "payFull": "Integral",
+    "payInstalments": "{n} rate fără dobândă",
+    "perInstalment": "{n} × {amount}",
+    "instalmentsNote": "Cardul se debitează automat la fiecare 30 de zile. Biletele sunt rezervate pentru tine și apar în aplicație după ce plătești ultima rată. Dacă o rată nu poate fi încasată după 3 încercări, biletele se anulează, iar ce ai plătit nu se returnează.",
+    "instalmentsNoGift": "Plata în rate nu e disponibilă pentru cadouri.",
+    "instalmentsUnavailable": "Plata în rate nu e disponibilă la acest eveniment: ultima rată trebuie plătită cu cel puțin 7 zile înainte.",
+    "payFirst": "Plătește prima rată: {amount}",
+    "heldNote": "Plătit: rata 1 din {n}. Biletele sunt rezervate și apar în aplicație după ultima rată."
   },
   "tickets": {
     "title": "Biletele mele",
@@ -254,7 +266,11 @@
     "qrHint": "Codul se actualizează automat, nu face screenshot.",
     "qrError": "Codul nu s-a putut actualiza. Reîncercăm…",
     "hideQr": "Ascunde codul QR",
-    "stubNo": "Bilet"
+    "stubNo": "Bilet",
+    "instalmentHeld": "Rezervat pentru tine: {paid} din {of} rate plătite",
+    "instalmentNext": "Următoarea rată: {amount} pe {date}. Codul QR apare după ultima rată.",
+    "instalmentDefaulted": "Anulat: rate neplătite",
+    "instalmentDefaultedNote": "După 3 încercări eșuate biletele au fost anulate. Suma plătită nu se returnează."
   },
   "brand": {
     "name": "biletzel",
@@ -590,7 +606,14 @@
       "promoCodes": "Coduri promoționale",
       "mediaGallery": "Galerie media",
       "cache": "Cache și date",
-      "indexes": "Indexuri și migrări"
+      "indexes": "Indexuri și migrări",
+      "repAccounting": "Contabilitate vânzări",
+      "repSales": "Raport vânzări",
+      "repDemographics": "Demografie evenimente",
+      "repTraffic": "Trafic așteptat",
+      "repDaily": "Raport zilnic",
+      "repBundles": "Pachete de bilete",
+      "repInstalments": "Bilete în rate"
     },
     "col": {
       "id": "ID",
@@ -884,11 +907,24 @@
       "taken": "Există deja un cont cu acest email. Intră în cont.",
       "rate_limited": "Prea multe încercări. Mai încearcă peste câteva minute.",
       "demo_unavailable": "Contul demo se resetează. Încearcă din nou peste un minut.",
-      "failed": "Ceva n-a mers. Încearcă din nou."
+      "failed": "Ceva n-a mers. Încearcă din nou.",
+      "birth_date": "Verifică data nașterii (trebuie să ai cel puțin 14 ani)."
     },
     "switchAccount": "Ești conectat ca {name}, dar pagina cere alt cont. Intră mai jos cu un alt cont.",
     "phone": "Telefon (opțional)",
-    "phoneHint": "Ca prietenii să-ți poată trimite bilete cadou după număr."
+    "phoneHint": "Ca prietenii să-ți poată trimite bilete cadou după număr.",
+    "firstName": "Prenume",
+    "lastName": "Nume",
+    "birthDate": "Data nașterii",
+    "gender": "Sex",
+    "genderPick": "Alege",
+    "genderFemale": "Feminin",
+    "genderMale": "Masculin",
+    "genderOther": "Altul",
+    "address": "Adresă",
+    "addressPlaceholder": "Strada și numărul",
+    "city": "Oraș",
+    "whyDetails": "Organizatorii văd aceste date doar ca totaluri anonime (grupe de vârstă, sex, oraș) pentru evenimentele lor."
   },
   "pro": {
     "eyebrow": "biletzel pentru organizatori",
@@ -1202,5 +1238,237 @@
     },
     "canceled": "anulat",
     "payoutsNote": "Prototip: sumele sunt calculate din comenzile de test; nu se fac plăți reale. Revânzările din Market nu intră aici."
+  },
+  "reports": {
+    "accounting": {
+      "title": "Contabilitate vânzări bilete",
+      "description": "Fiecare bilet vândut: cât a plătit fanul, cât s-a încasat efectiv, comisionul biletzel și partea organizatorului. La biletele în rate se socotește doar ce s-a încasat până acum; dacă fanul nu mai plătește, ce a plătit rămâne la platformă."
+    },
+    "sales": {
+      "title": "Raport vânzări",
+      "description": "Stoc și încasări live pentru fiecare tip de bilet: capacitate, vândute, rămase, rambursări, bilete în rate și comenzi în ultimele 24 de ore."
+    },
+    "demographics": {
+      "title": "Demografie evenimente",
+      "description": "Cine deține biletele la fiecare eveniment: vârsta la data evenimentului, sexul și orașul, din datele pe care fanii le dau la crearea contului."
+    },
+    "traffic": {
+      "title": "Raport trafic așteptat",
+      "description": "Câți oameni sunt așteptați la porți, pe intervale de jumătate de oră de la deschiderea porților (cu 90 de minute înainte de start), alături de câți au fost deja scanați. Evenimente în următoarele 60 de zile."
+    },
+    "daily": {
+      "title": "Raport zilnic",
+      "description": "Pentru fiecare zi și eveniment: comenzi, bilete, valoare rezervată, încasări cu cardul și în rate, rambursări și încasări nete."
+    },
+    "bundles": {
+      "title": "Raport pachete de bilete",
+      "description": "Pachete de grup (o cumpărare, mai multe bilete): pachete vândute și rămase, bilete emise, încasări și cât au economisit fanii față de bilete separate."
+    },
+    "instalments": {
+      "title": "Raport bilete în rate",
+      "description": "Bilete cumpărate în 3 sau 6 rate fără dobândă, debitate automat de pe card. Biletele sunt rezervate până la ultima rată; după 3 încercări eșuate planul este reziliat, biletele revin la vânzare, iar ce s-a plătit rămâne la biletzel."
+    },
+    "col": {
+      "paid_at": "Plătit la",
+      "order": "Comandă",
+      "ticket": "Bilet",
+      "event": "Eveniment",
+      "organizer": "Organizator",
+      "ticket_type": "Tip bilet",
+      "buyer": "Cumpărător",
+      "email": "Email",
+      "payment": "Plată",
+      "status": "Stare",
+      "ticket_status": "Stare bilet",
+      "currency": "Monedă",
+      "list_price": "Preț de listă",
+      "discount": "Reducere",
+      "paid": "Preț plătit",
+      "collected": "Încasat",
+      "commission": "Comision biletzel",
+      "organizer_net": "Net organizator",
+      "platform_retained": "Reținut de platformă",
+      "city": "Oraș",
+      "starts_at": "Data evenimentului",
+      "event_status": "Stare eveniment",
+      "bundle_size": "Bilete în pachet",
+      "price": "Preț",
+      "capacity": "Capacitate",
+      "sold": "Vândute",
+      "available": "Rămase",
+      "sold_pct": "% vândut",
+      "tickets": "Bilete",
+      "revenue": "Încasări",
+      "refunded": "Rambursate",
+      "via_instalments": "În rate",
+      "orders_24h": "Comenzi (24 h)",
+      "dimension": "Criteriu",
+      "value": "Grup",
+      "holders": "Deținători de bilete",
+      "share": "Pondere",
+      "avg_age": "Vârsta medie",
+      "venue": "Locație",
+      "doors_at": "Deschiderea porților",
+      "slot_from": "De la",
+      "slot_to": "Până la",
+      "expected_arrivals": "Sosiri așteptate",
+      "expected_cumulative": "Așteptați înăuntru (cumulat)",
+      "crowd_pct": "% din public înăuntru",
+      "checked_in": "Scanați",
+      "ticket_holders": "Deținători de bilete",
+      "slot_status": "Interval",
+      "day": "Ziua",
+      "orders": "Comenzi",
+      "booked": "Valoare rezervată",
+      "discounts": "Reduceri",
+      "instalment_orders": "Comenzi în rate",
+      "card_cash": "Încasat cu cardul",
+      "instalments_cash": "Încasat din rate",
+      "refunds": "Rambursări",
+      "cash_net": "Încasări nete",
+      "bundle": "Pachet",
+      "separate_price": "Preț dacă le cumperi separat",
+      "saving_pct": "Fanul economisește",
+      "packs_sold": "Pachete vândute",
+      "packs_left": "Pachete rămase",
+      "last_sale": "Ultima vânzare",
+      "created_at": "Cumpărat la",
+      "phone": "Telefon",
+      "plan": "Plan",
+      "total": "Total",
+      "paid_amount": "Plătit până acum",
+      "remaining": "Rămas de plată",
+      "progress": "Rate plătite",
+      "next_due": "Următoarea scadență",
+      "next_amount": "Următoarea rată",
+      "attempts": "Încercări",
+      "last_error": "Ultima eroare",
+      "tickets_state": "Bilete",
+      "schedule": "Calendar rate",
+      "card": "Card",
+      "action": "Acțiune"
+    },
+    "enum": {
+      "payment": {
+        "card": "Card, integral",
+        "instalments_3": "3 rate",
+        "instalments_6": "6 rate"
+      },
+      "saleStatus": {
+        "paid": "Plătit",
+        "instalments_open": "Rate în curs",
+        "defaulted": "Reziliat (neplată)",
+        "refunded": "Rambursat"
+      },
+      "ticketStatus": {
+        "valid": "Valabil",
+        "used": "Folosit",
+        "void": "Anulat",
+        "transferred": "Transferat",
+        "resold": "Revândut"
+      },
+      "eventStatus": {
+        "published": "Publicat",
+        "on_sale": "În vânzare",
+        "sold_out": "Sold out",
+        "ended": "Încheiat",
+        "canceled": "Anulat"
+      },
+      "dimension": {
+        "age": "Vârstă",
+        "gender": "Sex",
+        "city": "Oraș"
+      },
+      "demo": {
+        "u18": "Sub 18",
+        "18_24": "18–24",
+        "25_34": "25–34",
+        "35_44": "35–44",
+        "45_54": "45–54",
+        "55_plus": "55+",
+        "unknown": "Nespecificat",
+        "female": "Feminin",
+        "male": "Masculin",
+        "other": "Altul"
+      },
+      "slot": {
+        "upcoming": "Urmează",
+        "now": "Acum",
+        "past": "Trecut"
+      },
+      "plan": {
+        "pending": "Așteaptă prima plată",
+        "active": "Plătește",
+        "behind": "Întârziat (se reîncearcă)",
+        "completed": "Plătit integral",
+        "defaulted": "Reziliat (neplată)",
+        "canceled": "Anulat"
+      },
+      "ticketsState": {
+        "held": "Rezervate",
+        "available": "În aplicație",
+        "cancelled": "Anulate"
+      },
+      "card": {
+        "stripe": "Card Stripe",
+        "demo": "Date demo"
+      }
+    },
+    "sum": {
+      "tickets": "Bilete",
+      "collected": "Încasat (echiv. RON)",
+      "commission": "Comision (echiv. RON)",
+      "organizerNet": "Net organizatori (echiv. RON)",
+      "retained": "Reținut de platformă",
+      "revenue": "Încasări (echiv. RON)",
+      "orders24h": "Comenzi în 24 h",
+      "ticketTypes": "Tipuri de bilete",
+      "holders": "Deținători de bilete",
+      "avgAge": "Vârsta medie",
+      "women": "Femei",
+      "men": "Bărbați",
+      "unknownAge": "Vârstă nespecificată",
+      "events60": "Evenimente în 60 de zile",
+      "expected7": "Așteptați în 7 zile",
+      "checkedIn": "Scanați",
+      "peak": "Cel mai aglomerat interval",
+      "peakValue": "60–90 min înainte de start",
+      "today": "Încasări nete azi",
+      "ordersToday": "Comenzi azi",
+      "ticketsToday": "Bilete azi",
+      "days": "Zile cu vânzări",
+      "packs": "Pachete vândute",
+      "bundleTypes": "Tipuri de pachete",
+      "activePlans": "Planuri în plată",
+      "behind": "Întârziate",
+      "completed": "Plătite integral",
+      "defaulted": "Reziliate",
+      "outstanding": "Rămas de încasat"
+    },
+    "ui": {
+      "live": "Live",
+      "paused": "Pe pauză",
+      "pause": "Pauză",
+      "resume": "Reia",
+      "updated": "Actualizat la {time}",
+      "exportCsv": "Export CSV",
+      "exportXlsx": "Export XLSX",
+      "rows": "{shown} din {total} rânduri",
+      "clearFilters": "Șterge filtrele",
+      "filter": "Caută…",
+      "numberHint": ">100, 10-50",
+      "all": "Toate",
+      "showMore": "Arată încă {count}",
+      "total": "Total",
+      "chargeNow": "Încasează rata următoare",
+      "charging": "Se încasează…",
+      "charged": "Încasat",
+      "chargeFailed": "Refuzat",
+      "sortBy": "Sortează după {label}",
+      "back": "Toate rapoartele",
+      "open": "Deschide raportul",
+      "reportsIntro": "Fiecare raport se actualizează live și se exportă în Excel (XLSX) sau CSV, cu filtrele pe care le-ai setat.",
+      "filterFor": "Filtrează {label}"
+    }
   }
 }

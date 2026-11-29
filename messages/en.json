@@ -209,7 +209,10 @@
       "rate_limited": "Too many attempts. Wait a minute and try again.",
       "payments_not_configured": "Payments are not configured yet.",
       "reservation_expired": "Your reservation expired.",
-      "generic": "Something went wrong. Please try again."
+      "generic": "Something went wrong. Please try again.",
+      "instalments_too_late": "Instalments aren't available for this event anymore.",
+      "instalments_no_gift": "Instalments aren't available for gifts.",
+      "instalments_amount_too_small": "The amount is too small to split into instalments."
     },
     "perTicket": "{qty} × {price}",
     "secure": "Payments are processed by Stripe in test mode. No real money moves.",
@@ -240,7 +243,16 @@
     "giftEmail": "Their email",
     "giftPhone": "Their phone",
     "giftMessage": "Message (optional)",
-    "giftHint": "If they have an account, the tickets land in it after payment. Otherwise they get a claim link."
+    "giftHint": "If they have an account, the tickets land in it after payment. Otherwise they get a claim link.",
+    "payment": "How do you want to pay?",
+    "payFull": "In full",
+    "payInstalments": "{n} interest-free instalments",
+    "perInstalment": "{n} × {amount}",
+    "instalmentsNote": "Your card is charged automatically every 30 days. Your tickets are held for you and appear in the app once the last instalment is paid. If an instalment can't be collected after 3 attempts, the tickets are cancelled and what you paid is not refunded.",
+    "instalmentsNoGift": "Instalments aren't available for gifts.",
+    "instalmentsUnavailable": "Instalments aren't available for this event: the last one has to be paid at least 7 days before it.",
+    "payFirst": "Pay the first instalment: {amount}",
+    "heldNote": "Paid: instalment 1 of {n}. Your tickets are held and appear in the app after the last instalment."
   },
   "tickets": {
     "title": "My tickets",
@@ -254,7 +266,11 @@
     "qrHint": "The code refreshes automatically — do not screenshot it.",
     "qrError": "Could not refresh the code. Retrying…",
     "hideQr": "Hide the QR code",
-    "stubNo": "Ticket"
+    "stubNo": "Ticket",
+    "instalmentHeld": "Held for you: {paid} of {of} instalments paid",
+    "instalmentNext": "Next instalment: {amount} on {date}. The QR code appears after the last one.",
+    "instalmentDefaulted": "Cancelled: instalments not paid",
+    "instalmentDefaultedNote": "After 3 failed attempts the tickets were cancelled. The amount paid is not refunded."
   },
   "brand": {
     "name": "biletzel",
@@ -590,7 +606,14 @@
       "promoCodes": "Promo codes",
       "mediaGallery": "Media gallery",
       "cache": "Cache & data",
-      "indexes": "Indexes & migrations"
+      "indexes": "Indexes & migrations",
+      "repAccounting": "Accounting ticket sales",
+      "repSales": "Sales report",
+      "repDemographics": "Event demographics",
+      "repTraffic": "Expected traffic",
+      "repDaily": "Daily report",
+      "repBundles": "Bundles",
+      "repInstalments": "Instalments"
     },
     "col": {
       "id": "ID",
@@ -884,11 +907,24 @@
       "taken": "An account with this email already exists. Sign in instead.",
       "rate_limited": "Too many attempts. Try again in a few minutes.",
       "demo_unavailable": "The demo account is resetting. Try again in a minute.",
-      "failed": "Something went wrong. Please try again."
+      "failed": "Something went wrong. Please try again.",
+      "birth_date": "Check the date of birth (you need to be at least 14)."
     },
     "switchAccount": "You are signed in as {name}, but this page needs a different account. Sign in with another account below.",
     "phone": "Phone (optional)",
-    "phoneHint": "So friends can send you tickets as gifts by number."
+    "phoneHint": "So friends can send you tickets as gifts by number.",
+    "firstName": "First name",
+    "lastName": "Last name",
+    "birthDate": "Date of birth",
+    "gender": "Sex",
+    "genderPick": "Choose",
+    "genderFemale": "Female",
+    "genderMale": "Male",
+    "genderOther": "Other",
+    "address": "Address",
+    "addressPlaceholder": "Street and number",
+    "city": "City",
+    "whyDetails": "Organizers only ever see these details as anonymous totals (age groups, sex, city) for their events."
   },
   "pro": {
     "eyebrow": "biletzel for organizers",
@@ -1202,5 +1238,237 @@
     },
     "canceled": "canceled",
     "payoutsNote": "Prototype: amounts come from test orders; no real payouts are made. Market resales are not included here."
+  },
+  "reports": {
+    "accounting": {
+      "title": "Accounting ticket sales",
+      "description": "Every ticket sold: what the fan paid, what was actually collected, biletzel's commission and the organizer's share. Instalment tickets count only what has been collected so far; when a fan stops paying, what they paid stays with the platform."
+    },
+    "sales": {
+      "title": "Sales report",
+      "description": "Live stock and revenue for every ticket type: capacity, sold, left, refunds, tickets on instalments and orders in the last 24 hours."
+    },
+    "demographics": {
+      "title": "Event demographics",
+      "description": "Who holds the tickets for each event: age at the event, sex and city, from the details fans give when they create an account."
+    },
+    "traffic": {
+      "title": "Expected traffic report",
+      "description": "How many people to expect at the gates, half hour by half hour from doors opening (90 minutes before the start), next to who has already been scanned in. Events in the next 60 days."
+    },
+    "daily": {
+      "title": "Daily report",
+      "description": "Each day and event: orders, tickets, booked value, cash collected by card and by instalments, refunds and net cash."
+    },
+    "bundles": {
+      "title": "Bundles tickets report",
+      "description": "Group packs (one purchase, several tickets): packs sold and left, tickets issued, revenue and what fans saved against buying separately."
+    },
+    "instalments": {
+      "title": "Instalments ticket report",
+      "description": "Tickets bought in 3 or 6 interest-free instalments, charged automatically to the card. Tickets stay held until the last instalment; after 3 failed attempts the plan defaults, the tickets go back on sale and what was paid stays with biletzel."
+    },
+    "col": {
+      "paid_at": "Paid at",
+      "order": "Order",
+      "ticket": "Ticket",
+      "event": "Event",
+      "organizer": "Organizer",
+      "ticket_type": "Ticket type",
+      "buyer": "Buyer",
+      "email": "Email",
+      "payment": "Payment",
+      "status": "Status",
+      "ticket_status": "Ticket status",
+      "currency": "Currency",
+      "list_price": "List price",
+      "discount": "Discount",
+      "paid": "Price paid",
+      "collected": "Collected",
+      "commission": "biletzel commission",
+      "organizer_net": "Organizer net",
+      "platform_retained": "Retained by platform",
+      "city": "City",
+      "starts_at": "Event date",
+      "event_status": "Event status",
+      "bundle_size": "Tickets per pack",
+      "price": "Price",
+      "capacity": "Capacity",
+      "sold": "Sold",
+      "available": "Left",
+      "sold_pct": "% sold",
+      "tickets": "Tickets",
+      "revenue": "Revenue",
+      "refunded": "Refunded",
+      "via_instalments": "On instalments",
+      "orders_24h": "Orders (24 h)",
+      "dimension": "Dimension",
+      "value": "Group",
+      "holders": "Ticket holders",
+      "share": "Share",
+      "avg_age": "Average age",
+      "venue": "Venue",
+      "doors_at": "Doors open",
+      "slot_from": "From",
+      "slot_to": "To",
+      "expected_arrivals": "Expected arrivals",
+      "expected_cumulative": "Expected inside (cumulative)",
+      "crowd_pct": "% of crowd inside",
+      "checked_in": "Scanned in",
+      "ticket_holders": "Ticket holders",
+      "slot_status": "Slot",
+      "day": "Day",
+      "orders": "Orders",
+      "booked": "Booked value",
+      "discounts": "Discounts",
+      "instalment_orders": "Instalment orders",
+      "card_cash": "Cash by card",
+      "instalments_cash": "Cash by instalments",
+      "refunds": "Refunds",
+      "cash_net": "Net cash",
+      "bundle": "Pack",
+      "separate_price": "Price if bought separately",
+      "saving_pct": "Fan saves",
+      "packs_sold": "Packs sold",
+      "packs_left": "Packs left",
+      "last_sale": "Last sale",
+      "created_at": "Bought at",
+      "phone": "Phone",
+      "plan": "Plan",
+      "total": "Total",
+      "paid_amount": "Paid so far",
+      "remaining": "Left to pay",
+      "progress": "Instalments paid",
+      "next_due": "Next due",
+      "next_amount": "Next amount",
+      "attempts": "Attempts",
+      "last_error": "Last error",
+      "tickets_state": "Tickets",
+      "schedule": "Schedule",
+      "card": "Card",
+      "action": "Action"
+    },
+    "enum": {
+      "payment": {
+        "card": "Card, in full",
+        "instalments_3": "3 instalments",
+        "instalments_6": "6 instalments"
+      },
+      "saleStatus": {
+        "paid": "Paid",
+        "instalments_open": "Instalments ongoing",
+        "defaulted": "Defaulted",
+        "refunded": "Refunded"
+      },
+      "ticketStatus": {
+        "valid": "Valid",
+        "used": "Used",
+        "void": "Cancelled",
+        "transferred": "Transferred",
+        "resold": "Resold"
+      },
+      "eventStatus": {
+        "published": "Published",
+        "on_sale": "On sale",
+        "sold_out": "Sold out",
+        "ended": "Ended",
+        "canceled": "Cancelled"
+      },
+      "dimension": {
+        "age": "Age",
+        "gender": "Sex",
+        "city": "City"
+      },
+      "demo": {
+        "u18": "Under 18",
+        "18_24": "18–24",
+        "25_34": "25–34",
+        "35_44": "35–44",
+        "45_54": "45–54",
+        "55_plus": "55+",
+        "unknown": "Not given",
+        "female": "Female",
+        "male": "Male",
+        "other": "Other"
+      },
+      "slot": {
+        "upcoming": "Upcoming",
+        "now": "Now",
+        "past": "Past"
+      },
+      "plan": {
+        "pending": "Awaiting first payment",
+        "active": "Paying",
+        "behind": "Behind (retrying)",
+        "completed": "Fully paid",
+        "defaulted": "Defaulted",
+        "canceled": "Cancelled"
+      },
+      "ticketsState": {
+        "held": "Held",
+        "available": "In the app",
+        "cancelled": "Cancelled"
+      },
+      "card": {
+        "stripe": "Stripe card",
+        "demo": "Demo data"
+      }
+    },
+    "sum": {
+      "tickets": "Tickets",
+      "collected": "Collected (RON eq.)",
+      "commission": "Commission (RON eq.)",
+      "organizerNet": "Organizers' net (RON eq.)",
+      "retained": "Retained by platform",
+      "revenue": "Revenue (RON eq.)",
+      "orders24h": "Orders in 24 h",
+      "ticketTypes": "Ticket types",
+      "holders": "Ticket holders",
+      "avgAge": "Average age",
+      "women": "Women",
+      "men": "Men",
+      "unknownAge": "Age not given",
+      "events60": "Events in 60 days",
+      "expected7": "Expected in 7 days",
+      "checkedIn": "Scanned in",
+      "peak": "Busiest slot",
+      "peakValue": "60–90 min before start",
+      "today": "Net cash today",
+      "ordersToday": "Orders today",
+      "ticketsToday": "Tickets today",
+      "days": "Days with sales",
+      "packs": "Packs sold",
+      "bundleTypes": "Pack types",
+      "activePlans": "Plans paying",
+      "behind": "Behind",
+      "completed": "Fully paid",
+      "defaulted": "Defaulted",
+      "outstanding": "Left to collect"
+    },
+    "ui": {
+      "live": "Live",
+      "paused": "Paused",
+      "pause": "Pause",
+      "resume": "Resume",
+      "updated": "Updated {time}",
+      "exportCsv": "Export CSV",
+      "exportXlsx": "Export XLSX",
+      "rows": "{shown} of {total} rows",
+      "clearFilters": "Clear filters",
+      "filter": "Search…",
+      "numberHint": ">100, 10-50",
+      "all": "All",
+      "showMore": "Show {count} more",
+      "total": "Total",
+      "chargeNow": "Charge next instalment",
+      "charging": "Charging…",
+      "charged": "Charged",
+      "chargeFailed": "Declined",
+      "sortBy": "Sort by {label}",
+      "back": "All reports",
+      "open": "Open report",
+      "reportsIntro": "Every report updates live and exports to Excel (XLSX) or CSV with the filters you set.",
+      "filterFor": "Filter {label}"
+    }
   }
 }

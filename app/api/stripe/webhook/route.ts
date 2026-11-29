@@ -29,6 +29,14 @@ export async function POST(request: Request) {
 
   const pi = event.data.object as Stripe.PaymentIntent;
   if (pi.metadata?.kind === "resale") return handleResale(event.type, pi);
+  // Instalments 2..n are charged by the server itself (lib/instalments.ts), which records the
+  // result; here a success is only re-recorded (idempotent) in case that request was cut short.
+  if (pi.metadata?.kind === "instalment" && pi.metadata.seq !== "1") {
+    if (event.type === "payment_intent.succeeded") {
+      await createServiceClient().rpc("record_instalment_paid", { p_plan_id: pi.metadata.planId, p_seq: Number(pi.metadata.seq), p_payment_intent: pi.id });
+    }
+    return NextResponse.json({ ok: true, instalment: pi.metadata.seq });
+  }
   const orderId = pi.metadata?.orderId;
   if (!orderId) return NextResponse.json({ ignored: true });
   const admin = createServiceClient();
@@ -86,6 +94,13 @@ export async function POST(request: Request) {
   if (paidOrder?.reservation_id) {
     await admin.from("waitlist_entries").update({ status: "converted" }).eq("reservation_id", paidOrder.reservation_id);
   }
+  // First instalment: mark it paid and keep the card for the next ones (charged off-session).
+  if (pi.metadata.kind === "instalment" && pi.metadata.planId) {
+    await admin.rpc("record_instalment_paid", { p_plan_id: pi.metadata.planId, p_seq: 1, p_payment_intent: pi.id });
+    const pm = typeof pi.payment_method === "string" ? pi.payment_method : pi.payment_method?.id;
+    const customer = typeof pi.customer === "string" ? pi.customer : pi.customer?.id;
+    await admin.from("instalment_plans").update({ stripe_payment_method_id: pm ?? null, ...(customer ? { stripe_customer_id: customer } : {}) }).eq("id", pi.metadata.planId);
+  }
   revalidateTag("events");
   if (!(issued as { already_paid?: boolean } | null)?.already_paid) await afterPurchase(orderId);
   return NextResponse.json({ ok: true, issued });
@@ -105,6 +120,26 @@ async function afterPurchase(orderId: string) {
   } | null;
   if (!order) return;
   const { data: tickets } = await admin.from("tickets").select("id").eq("order_id", orderId);
+  const { data: plan } = await admin.from("instalment_plans").select("instalments, instalment_payments(seq, amount_cents, due_at)").eq("order_id", orderId).maybeSingle();
+  if (plan) {
+    const sched = (plan.instalment_payments as { seq: number; amount_cents: number; due_at: string }[]).sort((a, b) => a.seq - b.seq);
+    const fmt = (c: number) => `${(c / 100).toFixed(2)} ${order.currency}`;
+    await sendEmail({
+      to: await emailOf(order.user_id),
+      kind: "instalments_started",
+      subject: `Prima rată plătită: ${order.events?.title ?? ""}`,
+      html: emailHtml({
+        title: `Ai plătit rata 1 din ${plan.instalments}`,
+        lines: [
+          `${tickets?.length ?? 0} bilet(e) la ${order.events?.title ?? ""}, total ${fmt(order.total_cents)}, în ${plan.instalments} rate fără dobândă.`,
+          `Calendar: ${sched.map((x) => `rata ${x.seq}: ${fmt(x.amount_cents)} pe ${new Date(x.due_at).toLocaleDateString("ro-RO")}`).join("; ")}.`,
+          "Biletele sunt rezervate pentru tine și apar în aplicație după ultima rată. Dacă o rată nu poate fi încasată după 3 încercări, biletele se anulează, iar sumele plătite nu se returnează.",
+        ],
+        cta: { label: "Biletele mele", href: `${siteUrl()}/tickets` },
+      }),
+    });
+    return;
+  }
   const gift = Boolean(order.gift_email || order.gift_phone);
   if (gift) {
     for (const t of tickets ?? []) {

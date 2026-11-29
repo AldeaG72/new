@@ -7,6 +7,7 @@ import { getPublicEvent } from "@/lib/events";
 import { formatEventDate } from "@/lib/format";
 import { ownedLiveReservation } from "@/lib/checkout";
 import { getViewer } from "@/lib/supabase/server";
+import { INSTALMENT_OPTIONS, instalmentsAllowed } from "@/lib/instalments";
 
 type Props = { params: Promise<{ slug: string }>; searchParams: Promise<{ type?: string; qty?: string; res?: string }> };
 
@@ -55,6 +56,7 @@ export default async function CheckoutPage({ params, searchParams }: Props) {
           currency={event.currency}
           publishableKey={process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY ?? ""}
           existingReservationId={offered?.reservationId}
+          instalmentOptions={INSTALMENT_OPTIONS.filter((n) => instalmentsAllowed(n, event.starts_at))}
         />
       )}
     </div>

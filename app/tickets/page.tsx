@@ -10,6 +10,7 @@ import { createClient, getViewer } from "@/lib/supabase/server";
 
 type Row = {
   id: string;
+  order_id: string;
   seq: number;
   status: string;
   paid_cents: number | null;
@@ -43,7 +44,7 @@ export default async function TicketsPage() {
   const supabase = await createClient();
   const { data } = await supabase
     .from("tickets")
-    .select("id, seq, status, paid_cents, ticket_types(name, price_cents, currency, events(title, slug, starts_at, cover_image_url, venues(name, city)))")
+    .select("id, order_id, seq, status, paid_cents, ticket_types(name, price_cents, currency, events(title, slug, starts_at, cover_image_url, venues(name, city)))")
     .eq("owner_id", viewer.id)
     .returns<Row[]>();
   // What's on the market or waiting for a gift's recipient (RLS: the viewer's own rows).
@@ -55,6 +56,29 @@ export default async function TicketsPage() {
   const giftOf = new Map((gifts ?? []).map((g) => [g.ticket_id, { id: g.id, to: g.to_email ?? g.to_phone ?? "", link: `${siteUrl()}/gift/${g.token}` }]));
 
   const rows = (data ?? []).filter((r) => r.ticket_types?.events);
+
+  // Tickets bought in instalments are held until the last one is paid (RLS: own plans only).
+  const { data: plans } = await supabase
+    .from("instalment_plans")
+    .select("order_id, instalments, status, currency, instalment_payments(seq, amount_cents, due_at, status)")
+    .eq("user_id", viewer.id);
+  const fmtMoney = (c: number, cur: string) => new Intl.NumberFormat(locale === "ro" ? "ro-RO" : "en-GB", { style: "currency", currency: cur }).format(c / 100);
+  const fmtDay = (d: string) => new Intl.DateTimeFormat(locale === "ro" ? "ro-RO" : "en-GB", { day: "numeric", month: "short", timeZone: "Europe/Bucharest" }).format(new Date(d));
+  const planOf = new Map(
+    (plans ?? []).map((p) => {
+      const pays = (p.instalment_payments as { seq: number; amount_cents: number; due_at: string; status: string }[]).sort((a, b) => a.seq - b.seq);
+      const next = pays.find((x) => x.status === "scheduled");
+      return [
+        p.order_id,
+        {
+          status: p.status as string,
+          paid: pays.filter((x) => x.status === "paid").length,
+          of: p.instalments as number,
+          next: next ? t("instalmentNext", { amount: fmtMoney(next.amount_cents, p.currency), date: fmtDay(next.due_at) }) : null,
+        },
+      ];
+    }),
+  );
   const now = Date.now();
   const byDate = (a: Row, b: Row) => a.ticket_types!.events!.starts_at.localeCompare(b.ticket_types!.events!.starts_at);
   const upcoming = rows.filter((r) => new Date(r.ticket_types!.events!.starts_at).getTime() >= now).sort(byDate);
@@ -87,6 +111,17 @@ export default async function TicketsPage() {
                         key={r.id}
                         defaultOpen={i === 0}
                         labels={{ showQr: t("showQr"), hideQr: t("hideQr"), no: t("stubNo") }}
+                        instalments={(() => {
+                          const p = planOf.get(r.order_id);
+                          if (!p || p.status === "completed") return undefined;
+                          return {
+                            title: p.status === "defaulted" ? t("instalmentDefaulted") : t("instalmentHeld", { paid: p.paid, of: p.of }),
+                            note: p.status === "defaulted" ? t("instalmentDefaultedNote") : p.next ?? "",
+                            paid: p.paid,
+                            of: p.of,
+                            defaulted: p.status === "defaulted",
+                          };
+                        })()}
                         ticket={{
                           id: r.id,
                           slug: e.slug,
@@ -99,7 +134,7 @@ export default async function TicketsPage() {
                           usable: isUpcoming && r.status === "valid",
                         }}
                         wallet={
-                          isUpcoming && r.status === "valid"
+                          isUpcoming && r.status === "valid" && !(planOf.get(r.order_id) && planOf.get(r.order_id)!.status !== "completed")
                             ? {
                                 ticketId: r.id,
                                 currency: r.ticket_types!.currency,

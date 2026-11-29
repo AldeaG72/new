@@ -30,7 +30,7 @@ export async function loadDashboard(eventId: string, viewer: Viewer) {
   // Live stock from Redis when the event is selling (spec rule 1).
   if (["on_sale", "published"].includes(event.status)) {
     try {
-      const live = await liveTicketTypes({ id: event.id, ticket_types: types.map((t) => ({ ...t, description: null, currency: event.currency })) });
+      const live = await liveTicketTypes({ id: event.id, ticket_types: types.map((t) => ({ ...t, description: null, currency: event.currency, bundle_size: 1 })) });
       types = types.map((t) => ({ ...t, quantity_sold: live.find((l) => l.id === t.id)?.quantity_sold ?? t.quantity_sold }));
     } catch {
       /* Redis unavailable: fall back to Postgres numbers */

@@ -22,6 +22,7 @@ type TT = {
   quantity_total: number;
   quantity_sold: number;
   wave: number | null;
+  bundle_size?: number;
 };
 
 export type PickerPhase = "before_launch" | "on_sale" | "sold_out" | "past";
@@ -86,7 +87,9 @@ export function TicketPicker({
   const [qty, setQty] = useState(1);
 
   const sel = types.find((x) => x.id === selected) ?? null;
-  const maxQty = sel ? Math.min(maxPerOrder, remaining(sel)) : maxPerOrder;
+  // A pack counts as several tickets toward the per-order limit (always at least one pack).
+  const perUnit = Math.max(1, sel?.bundle_size ?? 1);
+  const maxQty = sel ? Math.min(Math.max(1, Math.floor(maxPerOrder / perUnit)), remaining(sel)) : maxPerOrder;
   const canPick = phase === "on_sale" || phase === "before_launch";
 
   return (

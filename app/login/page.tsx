@@ -71,11 +71,49 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           <form action={signup ? signUp : signIn} className="mt-6 space-y-4">
             {next && <input type="hidden" name="next" value={next} />}
             {organizer && <input type="hidden" name="as" value="organizer" />}
-            {signup && (
+            {organizer && (
               <label className="block space-y-1.5">
                 <span className="text-sm font-medium">{t("name")}</span>
                 <input name="name" required minLength={2} maxLength={60} autoComplete="name" defaultValue={sp.name} className={field} />
               </label>
+            )}
+            {signup && !organizer && (
+              <>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="block space-y-1.5">
+                    <span className="text-sm font-medium">{t("firstName")}</span>
+                    <input name="first_name" required maxLength={60} autoComplete="given-name" className={field} />
+                  </label>
+                  <label className="block space-y-1.5">
+                    <span className="text-sm font-medium">{t("lastName")}</span>
+                    <input name="last_name" required maxLength={60} autoComplete="family-name" className={field} />
+                  </label>
+                </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <label className="block space-y-1.5">
+                    <span className="text-sm font-medium">{t("birthDate")}</span>
+                    <input name="birth_date" type="date" required autoComplete="bday" max={new Date().toISOString().slice(0, 10)} className={field} />
+                  </label>
+                  <label className="block space-y-1.5">
+                    <span className="text-sm font-medium">{t("gender")}</span>
+                    <select name="gender" required defaultValue="" autoComplete="sex" className={field}>
+                      <option value="" disabled>{t("genderPick")}</option>
+                      <option value="female">{t("genderFemale")}</option>
+                      <option value="male">{t("genderMale")}</option>
+                      <option value="other">{t("genderOther")}</option>
+                    </select>
+                  </label>
+                </div>
+                <label className="block space-y-1.5">
+                  <span className="text-sm font-medium">{t("address")}</span>
+                  <input name="address" required minLength={3} maxLength={200} autoComplete="street-address" placeholder={t("addressPlaceholder")} className={field} />
+                </label>
+                <label className="block space-y-1.5">
+                  <span className="text-sm font-medium">{t("city")}</span>
+                  <input name="city" required minLength={2} maxLength={60} autoComplete="address-level2" className={field} />
+                </label>
+                <p className="text-xs text-muted">{t("whyDetails")}</p>
+              </>
             )}
             {organizer && (
               <label className="block space-y-1.5">

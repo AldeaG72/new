@@ -21,15 +21,22 @@ export default async function OrgPayouts() {
   const terms = agreement ?? { commission_pct: 5, fee_per_ticket_cents: 200, payout_schedule: "after_event", status: "pending" };
   const ids = (events ?? []).map((e) => e.id);
   const [{ data: paid }, { data: refunded }, { data: tickets }] = await Promise.all([
-    db.from("orders").select("event_id, total_cents").eq("status", "paid").in("event_id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]),
+    db.from("orders").select("id, event_id, total_cents").eq("status", "paid").in("event_id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]),
     db.from("orders").select("event_id, total_cents").eq("status", "refunded").in("event_id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]),
     db.from("tickets").select("ticket_types!inner(event_id)").in("ticket_types.event_id", ids.length ? ids : ["00000000-0000-0000-0000-000000000000"]),
   ]);
+  // Orders still being paid in instalments are not settled to the organizer until fully paid.
+  const paidIds = (paid ?? []).map((o) => o.id);
+  const { data: open } = paidIds.length
+    ? await db.from("instalment_plans").select("order_id").in("order_id", paidIds).in("status", ["pending", "active"])
+    : { data: [] as { order_id: string }[] };
+  const openIds = new Set((open ?? []).map((o) => o.order_id));
+  const settled = (paid ?? []).filter((o) => !openIds.has(o.id));
   const sum = (rows: { event_id: string; total_cents: number }[] | null, id: string) => (rows ?? []).filter((r) => r.event_id === id).reduce((s, r) => s + r.total_cents, 0);
   const ticketCount = (id: string) => (tickets ?? []).filter((r) => (r as unknown as { ticket_types: { event_id: string } }).ticket_types.event_id === id).length;
 
   const rows = (events ?? []).map((e) => {
-    const gross = sum(paid, e.id);
+    const gross = sum(settled, e.id);
     const fee = Math.round((gross * terms.commission_pct) / 100) + ticketCount(e.id) * terms.fee_per_ticket_cents;
     return { ...e, gross, refunds: sum(refunded, e.id), fee, net: Math.max(0, gross - fee) };
   });

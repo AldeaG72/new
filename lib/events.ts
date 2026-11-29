@@ -15,6 +15,8 @@ export type TicketType = {
   quantity_sold: number;
   wave: number | null;
   sort_order: number;
+  /** Group pack: one unit = this many tickets (1 for a normal ticket). */
+  bundle_size: number;
 };
 
 export type PublicEvent = {
@@ -45,7 +47,7 @@ const SELECT = `id, slug, title, description, description_ro, genres, starts_at,
   organizers(name, slug, verified),
   venues(id, name, city, country, lat, lng, address, capacity),
   event_artists(billing_order, artists(id, name, genres, slug, real_person, image_url)),
-  ticket_types(id, name, description, price_cents, currency, quantity_total, quantity_sold, wave, sort_order),
+  ticket_types(id, name, description, price_cents, currency, quantity_total, quantity_sold, wave, sort_order, bundle_size),
   upsells(id, kind, name, name_ro, price_cents)`;
 
 /**
