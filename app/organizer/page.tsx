@@ -60,7 +60,7 @@ export default async function OrganizerHome() {
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="font-display text-3xl font-bold">{t("title")}</h1>
-            <p className="mt-1 text-muted">{t("subtitle", { name: org?.name ?? viewer.displayName })}</p>
+            <p className="mt-1 text-muted">{t(viewer.isDemo ? "subtitle" : "subtitleOwn", { name: org?.name ?? viewer.displayName })}</p>
           </div>
           <div className="flex flex-wrap gap-2">
             <Link href="/organizer/new" className="inline-flex min-h-11 items-center gap-2 rounded-full bg-accent px-5 font-semibold text-accent-fg">
@@ -75,6 +75,21 @@ export default async function OrganizerHome() {
           </div>
         </div>
 
+        {(events ?? []).length === 0 ? (
+          <section className="mt-8 rounded-card border border-dashed border-line p-8 text-center sm:p-12">
+            <Sparkles className="mx-auto size-8 text-accent" aria-hidden />
+            <h2 className="mt-4 font-display text-2xl font-bold">{t("emptyTitle")}</h2>
+            <p className="mx-auto mt-2 max-w-lg text-muted">{t("emptyText")}</p>
+            <div className="mt-6 flex flex-wrap justify-center gap-2">
+              <Link href="/organizer/new" className="inline-flex min-h-12 items-center gap-2 rounded-full bg-accent px-6 font-semibold text-accent-fg">
+                <Sparkles className="size-4" aria-hidden /> {t("emptyCta")}
+              </Link>
+              <Link href="/control-room" className="inline-flex min-h-12 items-center gap-2 rounded-full border border-line px-6 font-medium hover:bg-surface">
+                <Gauge className="size-4" aria-hidden /> {t("emptyDemo")}
+              </Link>
+            </div>
+          </section>
+        ) : (
         <div className="mt-8 overflow-x-auto rounded-card border border-line">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="bg-surface text-xs uppercase tracking-wide text-muted">
@@ -121,6 +136,7 @@ export default async function OrganizerHome() {
             </tbody>
           </table>
         </div>
+        )}
       </main>
     </div>
   );

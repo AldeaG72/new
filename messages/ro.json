@@ -53,7 +53,12 @@
     },
     "newEvent": "Creează eveniment cu AI",
     "simulate": "Simulează o lansare",
-    "scan": "Scanner la intrare"
+    "scan": "Scanner la intrare",
+    "subtitleOwn": "{name} · organizator",
+    "emptyTitle": "Încă nu ai evenimente",
+    "emptyText": "Descrie primul eveniment într-o propoziție-două: AI-ul face descrierea, valurile de preț și extra-opțiunile, iar tu verifici și publici.",
+    "emptyCta": "Creează primul eveniment",
+    "emptyDemo": "Vezi cum arată o lansare"
   },
   "landing": {
     "eyebrow": "Prototip · date fictive",

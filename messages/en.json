@@ -53,7 +53,12 @@
     },
     "newEvent": "Create event with AI",
     "simulate": "Simulate a launch",
-    "scan": "Gate scanner"
+    "scan": "Gate scanner",
+    "subtitleOwn": "{name} · organizer",
+    "emptyTitle": "No events yet",
+    "emptyText": "Describe your first event in a sentence or two: the AI drafts the description, price waves and extras, and you check and publish.",
+    "emptyCta": "Create your first event",
+    "emptyDemo": "See what a launch looks like"
   },
   "landing": {
     "eyebrow": "Prototype · fictional data",
