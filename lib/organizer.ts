@@ -1,5 +1,6 @@
 import "server-only";
 import { currentWave, remaining } from "@/lib/engine/waves";
+import { effectiveOnsale } from "@/lib/events";
 import { liveTicketTypes } from "@/lib/launch";
 import { redis } from "@/lib/redis";
 import { createClient, type Viewer } from "@/lib/supabase/server";
@@ -17,7 +18,7 @@ export async function loadDashboard(eventId: string, viewer: Viewer) {
   const supabase = await createClient();
   const { data: event } = await supabase
     .from("events")
-    .select("id, title, slug, status, starts_at, onsale_at, currency, page_views, max_per_order, queue_rate_per_min, presale_followers, organizer_id, venues(name, city, capacity), ticket_types(id, name, wave, price_cents, quantity_total, quantity_sold, sort_order)")
+    .select("id, title, slug, status, starts_at, onsale_at, is_demo_launch, currency, page_views, max_per_order, queue_rate_per_min, presale_followers, organizer_id, venues(name, city, capacity), ticket_types(id, name, wave, price_cents, quantity_total, quantity_sold, sort_order)")
     .eq("id", eventId)
     .single();
   if (!event) return null;
@@ -82,7 +83,8 @@ export async function loadDashboard(eventId: string, viewer: Viewer) {
   }
   if (lastWeek > 0 && thisWeek < lastWeek * 0.6) recs.push({ kind: "send_reminder", dropPct: Math.round((1 - thisWeek / lastWeek) * 100), followers: followers ?? 0 });
   if ((waitlist ?? 0) > total * 0.05) recs.push({ kind: "add_date", waitlist: waitlist ?? 0 });
-  const hoursToLaunch = event.onsale_at ? (Date.parse(event.onsale_at) - now) / 3_600_000 : -1;
+  const onsale = effectiveOnsale(event);
+  const hoursToLaunch = onsale ? (Date.parse(onsale) - now) / 3_600_000 : -1;
   if (hoursToLaunch > 0 && hoursToLaunch < 24) recs.push({ kind: "simulate", hours: Math.ceil(hoursToLaunch) });
 
   return {
