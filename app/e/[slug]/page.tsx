@@ -2,11 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { ArrowLeft, BadgeCheck, CalendarDays, MapPin } from "lucide-react";
+import { ArrowLeft, BadgeCheck, CalendarDays, MapPin, Info } from "lucide-react";
 import { Avatar, AvatarStack } from "@/components/avatars";
 import { BottomNav } from "@/components/bottom-nav";
 import { ShareButton } from "@/components/share-button";
 import { SiteHeader } from "@/components/site-header";
+import { EventMarket } from "@/components/market-section";
 import { ParallaxCover } from "@/components/parallax-cover";
 import { TicketPicker } from "@/components/ticket-picker";
 import { effectiveOnsale, getPublicEvent, localizedDescription, phase, queueActive, waitingRoomOpen } from "@/lib/events";
@@ -101,21 +102,34 @@ export default async function EventPage({ params }: Props) {
             <Tickets />
           </section>
 
+          {event.event_artists.some(({ artists }) => artists?.real_person) && (
+            <p role="note" className="flex items-start gap-2 rounded-card border border-warning/40 bg-warning/10 p-4 text-sm">
+              <Info className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden /> {t("demoReal")}
+            </p>
+          )}
+
           {event.event_artists.some(({ artists }) => artists) && (
           <section>
             <h2 className="mb-3 font-display text-xl font-bold">{t("lineup")}</h2>
             <ol className="flex flex-wrap gap-3">
               {event.event_artists.map(({ artists: a }, i) =>
                 a ? (
-                  <li key={a.id} className="flex items-center gap-3 rounded-full border border-line bg-surface py-1.5 pl-1.5 pr-4">
-                    <Avatar name={a.name} size={i === 0 ? 40 : 32} />
-                    <span className={i === 0 ? "font-semibold" : "text-sm"}>{a.name}</span>
+                  <li key={a.id}>
+                    <Link
+                      href={a.slug ? `/a/${a.slug}` : "#"}
+                      className="flex items-center gap-3 rounded-full border border-line bg-surface py-1.5 pl-1.5 pr-4 transition-colors hover:border-accent"
+                    >
+                      <Avatar name={a.name} size={i === 0 ? 40 : 32} />
+                      <span className={i === 0 ? "font-semibold" : "text-sm"}>{a.name}</span>
+                    </Link>
                   </li>
                 ) : null,
               )}
             </ol>
           </section>
           )}
+
+          <EventMarket eventId={event.id} />
 
           <section>
             <h2 className="mb-3 font-display text-xl font-bold">{t("about")}</h2>

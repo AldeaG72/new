@@ -76,6 +76,17 @@ export const ARTISTS = [
   ["Bright Avenue", ["pop"]],
 ];
 
+// Real artists (public names only: no photos, no bios beyond the genre). Every event they
+// appear in is fictional and the site says so on the event and on the artist profile.
+// [name, genres]
+export const REAL_ARTISTS = [
+  ["Killa Fonic", ["hip-hop"]], ["Irina Rimes", ["pop"]], ["The Motans", ["pop", "indie"]],
+  ["Carla's Dreams", ["pop"]], ["Alina Eremia", ["pop"]], ["Antonia", ["pop"]],
+  ["Alex Velea", ["pop", "hip-hop"]], ["Erika Isac", ["pop"]], ["Inna", ["pop"]],
+  ["Eva Timush", ["pop"]], ["Minelli", ["pop"]], ["Rareș", ["pop", "indie"]],
+  ["Noua Unspe", ["rock"]], ["Holy Molly", ["pop"]],
+];
+
 // Event kinds: on_sale | sold_out | published (launch coming) | ended | draft
 // { key, title, genres, venue, day, org, kind, sold, artists?, onsaleDay?, demo? }
 export const EVENTS = [
@@ -116,6 +127,14 @@ export const EVENTS = [
   { key: "vistula-rock-fest", title: "Vistula Rock Fest", genres: ["rock"], venue: 12, day: 88, org: 7, kind: "on_sale", sold: 0.21 },
   { key: "wien-waves", title: "Wien Waves", genres: ["indie"], venue: 11, day: 95, org: 7, kind: "on_sale", sold: 0.14 },
   { key: "hala-fabricii-lune-tierce", title: "Hala Fabricii: Lune Tierce", genres: ["techno"], venue: 0, day: 56, org: 1, kind: "on_sale", sold: 0.46, artists: ["Lune Tierce", "Osmo Kahn"] },
+  // ── Fictional shows with real artists (marked as demo on the site) ──
+  { key: "the-motans-cluj-winter", title: "The Motans: Concert de iarnă", genres: ["pop", "indie"], venue: 0, day: 24, org: 0, kind: "on_sale", sold: 0.71, artists: ["The Motans"] },
+  { key: "noua-unspe-subsol", title: "Noua Unspe: Unplugged", genres: ["rock"], venue: 1, day: 16, org: 0, kind: "on_sale", sold: 0.88, artists: ["Noua Unspe"] },
+  { key: "killa-fonic-depoul", title: "Killa Fonic Live", genres: ["hip-hop"], venue: 2, day: 21, org: 1, kind: "on_sale", sold: 0.62, artists: ["Killa Fonic"] },
+  { key: "irina-rimes-sala-lumina", title: "Irina Rimes: Seară acustică", genres: ["pop"], venue: 13, day: 50, org: 1, kind: "on_sale", sold: 0.43, artists: ["Irina Rimes"] },
+  { key: "carlas-dreams-show", title: "Carla's Dreams: Show", genres: ["pop"], venue: 13, day: 64, org: 1, kind: "published", onsaleInDays: 3, sold: 0, artists: ["Carla's Dreams"] },
+  { key: "pop-nights-cluj", title: "Pop Nights Cluj", genres: ["pop"], venue: 0, day: 40, org: 0, kind: "on_sale", sold: 0.37, artists: ["Erika Isac", "Eva Timush", "Rareș"] },
+  { key: "summer-lights-festival", title: "Summer Lights Festival (demo)", genres: ["pop"], venue: 13, day: 110, org: 1, kind: "on_sale", sold: 0.22, artists: ["Inna", "Alina Eremia", "Antonia", "Alex Velea", "Holy Molly", "Minelli"] },
   { key: "bucharest-beat-marathon", title: "Bucharest Beat Marathon", genres: ["hip-hop", "pop"], venue: 13, day: 102, org: 1, kind: "on_sale", sold: 0.19 },
   { key: "kilo-sud-and-friends", title: "Kilo Sud & Friends", genres: ["hip-hop"], venue: 3, day: 70, org: 1, kind: "on_sale", sold: 0.37, artists: ["Kilo Sud", "Nightshift Twins"] },
   { key: "moth-meridian-unplugged", title: "Moth & Meridian Unplugged", genres: ["indie"], venue: 1, day: 84, org: 1, kind: "on_sale", sold: 0.16, artists: ["Moth & Meridian"] },

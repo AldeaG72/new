@@ -34,7 +34,7 @@ export function createServiceClient() {
 export type Viewer = {
   id: string;
   displayName: string;
-  role: "fan" | "organizer" | "admin";
+  role: "fan" | "organizer" | "admin" | "staff";
   isDemo: boolean;
 };
 

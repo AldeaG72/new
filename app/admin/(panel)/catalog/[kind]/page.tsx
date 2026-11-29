@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { getLocale, getTranslations } from "next-intl/server";
-import { AdminPage, DataTable, Pill, Tag } from "@/components/admin/ui";
+import { AdminPage, DataTable, Pill, Tag, btn, input } from "@/components/admin/ui";
+import { createArtist, rejectArtistRequest } from "@/lib/admin/actions";
 import { requireAdmin } from "@/lib/admin/server";
 import { withSql } from "@/lib/admin/sql";
 import { formatNumber } from "@/lib/format";
@@ -46,8 +47,58 @@ export default async function AdminCatalogList({ params }: { params: Promise<{ k
             { key: "events", label: t("col.events"), align: "right" as const, render: (r: Row) => n(r.events) },
           ];
 
+  // Artists are created by the platform, on organizers' request.
+  const requests =
+    kind === "artists"
+      ? await withSql((sql) => sql<{ id: string; name: string; note: string | null; org: string | null }[]>`
+          select r.id, r.name, r.note, o.name org from public.artist_requests r left join public.organizers o on o.id = r.organizer_id
+          where r.status = 'open' order by r.created_at`)
+      : [];
+  const GENRES = ["techno", "rock", "hip-hop", "indie", "jazz", "pop"];
+  const artistForm = (requestId?: string, name?: string) => (
+    <form action={createArtist} className="flex flex-wrap items-center gap-2">
+      {requestId && <input type="hidden" name="requestId" value={requestId} />}
+      <input name="name" defaultValue={name} required minLength={2} maxLength={80} placeholder={tp("artistName")} className={input} />
+      {GENRES.map((g) => (
+        <label key={g} className="flex items-center gap-1 text-xs text-muted">
+          <input type="checkbox" name="genres" value={g} className="accent-[var(--color-accent)]" /> {g}
+        </label>
+      ))}
+      <label className="flex items-center gap-1 text-xs text-muted">
+        <input type="checkbox" name="real" className="accent-[var(--color-accent)]" /> {tp("realPerson")}
+      </label>
+      <button type="submit" className={btn}>{tp("createArtist")}</button>
+    </form>
+  );
+
   return (
     <AdminPage title={t(`items.${kind}`)} subtitle={tp("fictional")}>
+      {kind === "artists" && (
+        <div className="mb-6 space-y-4">
+          <div className="rounded-card border border-line bg-surface p-4">{artistForm()}</div>
+          {requests.length > 0 && (
+            <div className="rounded-card border border-accent/40 bg-accent/5 p-4">
+              <h2 className="mb-3 font-display text-lg font-bold">{tp("artistRequests")}</h2>
+              <ul className="space-y-3">
+                {requests.map((r) => (
+                  <li key={r.id} className="space-y-2 border-b border-line pb-3 last:border-0">
+                    <p className="text-sm">
+                      <span className="font-semibold">{r.name}</span> · {r.org ?? "—"} {r.note && <span className="text-muted">· {r.note}</span>}
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {artistForm(r.id, r.name)}
+                      <form action={rejectArtistRequest}>
+                        <input type="hidden" name="requestId" value={r.id} />
+                        <button type="submit" className={btn}>{tp("reject")}</button>
+                      </form>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </div>
+      )}
       <DataTable<Row> rows={rows} rowKey={(r) => r.id} empty={t("common.none")} columns={columns} />
     </AdminPage>
   );

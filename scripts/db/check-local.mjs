@@ -204,3 +204,31 @@ console.log("demo roles after seed:", JSON.stringify(await one(`select u.email, 
   const moved = await as("authenticated", FAN, `update public.event_reminders set notify_at = now() + interval '1 day' where user_id = '${FAN}' returning 1`).catch(() => "refused");
   console.log("reminders:", JSON.stringify({ own_insert: Array.isArray(mine) && mine.length === 1, forged_organizer_source: forged, for_other_user: forOther, organizer_reads_fan_rows: orgSees[0].n, mark_seen: seen[0]?.ok, change_notify_at: moved }));
 }
+
+// ───────── 0011: resale market and gifts ─────────
+{
+  const rpc = async (sql, params) => (await db.query(sql, params)).rows[0]?.r;
+  const tix = await one(`select k.id, k.paid_cents from public.tickets k join public.ticket_types tt on tt.id = k.ticket_type_id join public.events e on e.id = tt.event_id
+                         where k.owner_id = $1 and k.status = 'valid' and e.starts_at > now() and e.status in ('on_sale','published','sold_out') order by k.issued_at limit 3`, [FAN]);
+  const [t1] = tix;
+  const overCap = await rpc(`select public.create_listing($1, $2, $3) r`, [FAN, t1.id, Math.floor(t1.paid_cents * 0.9) + 1]).then(() => "accepted", (e) => e.message.includes("price_over_cap") ? "refused" : e.message);
+  const listing = await rpc(`select public.create_listing($1, $2, $3) r`, [FAN, t1.id, Math.floor(t1.paid_cents * 0.9)]);
+  const locked = await rpc(`select public.ticket_is_locked($1) r`, [t1.id]);
+  const ownBuy = await rpc(`select public.reserve_listing($1, $2) r`, [FAN, listing.listing_id]).then(() => "accepted", () => "refused");
+  await db.query(`select public.reserve_listing($1, $2)`, [ORG, listing.listing_id]);
+  const sale = await rpc(`select public.complete_resale($1, $2, 'pi_test_1') r`, [listing.listing_id, ORG]);
+  const again = await rpc(`select public.complete_resale($1, $2, 'pi_test_1') r`, [listing.listing_id, ORG]);
+  const after = (await one(`select owner_id = $2 as moved, paid_cents from public.tickets where id = $1`, [t1.id, ORG]))[0];
+  console.log("resale:", JSON.stringify({ paid: t1.paid_cents, overCap, lockedWhileListed: locked, sellerBuysOwn: ownBuy, fee: sale.fee, payout: sale.payout, feeIs20pct: sale.fee === Math.round(Math.floor(t1.paid_cents * 0.9) * 0.2), idempotent: again.already, ownerMoved: after.moved, newPaid: after.paid_cents }));
+
+  const giftable = await one(`select k.id, k.owner_id from public.tickets k join public.ticket_types tt on tt.id = k.ticket_type_id join public.events e on e.id = tt.event_id
+                              where k.status = 'valid' and e.starts_at > now() and e.status in ('on_sale','published','sold_out') and k.owner_id <> $1 order by k.issued_at limit 2`, [ORG]);
+  const [g2, g3] = giftable;
+  const known = await rpc(`select public.gift_ticket($1, $2, 'org@example.test', null, 'enjoy', 'tok_known_123456789') r`, [g2.owner_id, g2.id]);
+  const pending = await rpc(`select public.gift_ticket($1, $2, 'nobody@example.test', null, null, 'tok_new_1234567890') r`, [g3.owner_id, g3.id]);
+  const lockedGift = await rpc(`select public.ticket_is_locked($1) r`, [g3.id]);
+  const claimed = await rpc(`select public.claim_gift($1, 'tok_new_1234567890') r`, ['e0000000-0000-4000-8000-000000000001']);
+  const owner3 = (await one(`select owner_id from public.tickets where id = $1`, [g3.id]))[0].owner_id;
+  console.log("gifts:", JSON.stringify({ toExistingAccount: known.status, toNewPerson: pending.status, lockedUntilClaimed: lockedGift, claimed: !claimed.already, ownerIsClaimer: owner3 === 'e0000000-0000-4000-8000-000000000001' }));
+  console.log("artists:", JSON.stringify(await one(`select count(*) filter (where real_person)::int real, count(*) filter (where slug is null)::int no_slug from public.artists`)));
+}

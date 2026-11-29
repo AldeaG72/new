@@ -2,7 +2,9 @@ import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Gauge, ScanLine, Sparkles } from "lucide-react";
 import { DemoLoginButtons } from "@/components/demo-login-buttons";
+import { OrgNav } from "@/components/org-nav";
 import { SiteHeader } from "@/components/site-header";
+import { requestArtist } from "@/app/organizer/tools-actions";
 import { formatEventDate, formatMoney, formatNumber } from "@/lib/format";
 import { createClient, getViewer } from "@/lib/supabase/server";
 import { cn } from "@/lib/utils";
@@ -11,7 +13,7 @@ type EventRow = {
   id: string;
   title: string;
   slug: string;
-  status: "draft" | "published" | "on_sale" | "sold_out" | "ended";
+  status: "draft" | "published" | "on_sale" | "sold_out" | "ended" | "canceled";
   starts_at: string;
   currency: string;
   venues: { name: string; city: string } | null;
@@ -24,12 +26,13 @@ const STATUS_STYLE: Record<EventRow["status"], string> = {
   on_sale: "bg-accent/15 text-accent",
   sold_out: "bg-danger/15 text-danger",
   ended: "bg-surface-2 text-muted",
+  canceled: "bg-danger/15 text-danger",
 };
 
 // D0: the organizer's event list. Everything is read as the signed-in organizer, so RLS
 // guarantees only their own events (including drafts) come back.
-export default async function OrganizerHome() {
-  const [t, locale, viewer] = await Promise.all([getTranslations("organizer"), getLocale(), getViewer()]);
+export default async function OrganizerHome({ searchParams }: { searchParams: Promise<{ canceled?: string }> }) {
+  const [t, locale, viewer, { canceled }] = await Promise.all([getTranslations("organizer"), getLocale(), getViewer(), searchParams]);
 
   if (!viewer || viewer.role !== "organizer") {
     return (
@@ -56,7 +59,11 @@ export default async function OrganizerHome() {
   return (
     <div className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col px-5 pb-10 pt-5 sm:px-8">
       <SiteHeader viewer={viewer} />
+      <OrgNav current="events" />
       <main className="py-10">
+        {canceled && (
+          <p role="status" className="mb-6 rounded-card border border-warning/40 bg-warning/10 p-4 text-sm">{t("canceledNotice", { title: canceled })}</p>
+        )}
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h1 className="font-poster text-5xl font-black leading-none">{t("title")}</h1>
@@ -137,6 +144,16 @@ export default async function OrganizerHome() {
           </table>
         </div>
         )}
+        {/* Artists are added by biletzel: ask for one that isn't on the platform yet */}
+        <section className="mt-12 rounded-card border border-line bg-surface p-5">
+          <h2 className="font-display text-lg font-bold">{t("requestArtist")}</h2>
+          <p className="mt-1 text-sm text-muted">{t("requestArtistText")}</p>
+          <form action={requestArtist} className="mt-4 flex flex-wrap gap-2">
+            <input name="name" required minLength={2} maxLength={80} placeholder={t("artistName")} aria-label={t("artistName")} className="min-h-11 flex-1 rounded-xl border border-line bg-bg px-3" />
+            <input name="note" maxLength={300} placeholder={t("artistNote")} aria-label={t("artistNote")} className="min-h-11 flex-[2] rounded-xl border border-line bg-bg px-3" />
+            <button type="submit" className="min-h-11 rounded-full border border-line px-5 text-sm font-semibold hover:border-accent">{t("send")}</button>
+          </form>
+        </section>
       </main>
     </div>
   );

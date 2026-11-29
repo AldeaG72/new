@@ -63,7 +63,7 @@ const safePath = (next: FormDataEntryValue | null) => {
   const s = String(next ?? "");
   return s.startsWith("/") && !s.startsWith("//") ? s : null;
 };
-const homeFor = (role: string | undefined) => (role === "organizer" ? "/organizer" : role === "admin" ? "/admin" : "/");
+const homeFor = (role: string | undefined) => (role === "organizer" ? "/organizer" : role === "admin" ? "/admin" : role === "staff" ? "/scan" : "/");
 
 function loginUrl(params: Record<string, string | null | undefined>) {
   const q = new URLSearchParams();
@@ -99,6 +99,7 @@ export async function signUp(formData: FormData) {
   const orgName = String(formData.get("org") ?? "").trim().slice(0, 80);
   const email = String(formData.get("email") ?? "").trim().toLowerCase();
   const password = String(formData.get("password") ?? "");
+  const phone = String(formData.get("phone") ?? "").replace(/[^0-9+]/g, "").slice(0, 16);
   const next = safePath(formData.get("next"));
   const back = (error: string) => redirect(loginUrl({ mode: "signup", as: as === "organizer" ? "organizer" : null, error, next, email, name }));
 
@@ -118,6 +119,11 @@ export async function signUp(formData: FormData) {
   if (error || !created.user) {
     if (!/already|registered|exists/i.test(error?.message ?? "")) console.error("[sign-up] createUser failed", error?.message);
     back(/already|registered|exists/i.test(error?.message ?? "") ? "taken" : "failed");
+  }
+
+  if (phone.length >= 8) {
+    const { error: phoneError } = await admin.from("profiles").update({ phone }).eq("id", created!.user!.id);
+    if (phoneError) console.error("[sign-up] phone not saved", phoneError.message); // e.g. already used by another account
   }
 
   if (as === "organizer") {

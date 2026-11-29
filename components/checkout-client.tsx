@@ -57,6 +57,8 @@ export function CheckoutClient({ eventId, slug, event, ticket, qty, upsells, cur
   const [extras, setExtras] = useState<Record<string, boolean>>({});
   const [promo, setPromo] = useState("");
   const [promoError, setPromoError] = useState(false);
+  const [gift, setGift] = useState<{ on: boolean; email: string; phone: string; message: string }>({ on: false, email: "", phone: "", message: "" });
+  const giftReady = !gift.on || Boolean(gift.email.trim() || gift.phone.trim());
   const [now, setNow] = useState(() => Date.now());
   const started = useRef(false);
   const storageKey = `pulse:res:${eventId}:${ticket.id}:${qty}`;
@@ -122,7 +124,12 @@ export function CheckoutClient({ eventId, slug, event, ticket, qty, upsells, cur
     const r = await api<{ orderId: string; clientSecret: string; totalCents: number; discountCents: number; error?: string }>("/api/checkout", {
       method: "POST",
       headers: { "idempotency-key": crypto.randomUUID() },
-      body: JSON.stringify({ reservationId: reservation.id, upsells: chosen.map((u) => ({ upsellId: u.id, qty: 1 })), promo: code || undefined }),
+      body: JSON.stringify({
+        reservationId: reservation.id,
+        upsells: chosen.map((u) => ({ upsellId: u.id, qty: 1 })),
+        promo: code || undefined,
+        gift: gift.on ? { email: gift.email.trim(), phone: gift.phone.trim(), message: gift.message.trim() } : undefined,
+      }),
     });
     if (!r.ok) {
       if (r.data.error === "promo_invalid" || r.data.error === "invalid_body") return setPromoError(true);
@@ -271,6 +278,26 @@ export function CheckoutClient({ eventId, slug, event, ticket, qty, upsells, cur
           />
           {promoError && <p id="promo-error" role="alert" className="mt-1 text-sm text-danger">{t("promoInvalid")}</p>}
         </div>
+        <div className="mt-4 rounded-xl border border-line p-3">
+          <label className="flex min-h-11 cursor-pointer items-center gap-3 font-medium">
+            <input
+              type="checkbox"
+              className="size-5 accent-[var(--color-accent)]"
+              checked={gift.on}
+              disabled={phase.kind === "payment"}
+              onChange={(e) => setGift((g) => ({ ...g, on: e.target.checked }))}
+            />
+            {t("giftToggle")}
+          </label>
+          {gift.on && (
+            <div className="mt-2 grid gap-2 sm:grid-cols-2">
+              <input type="email" placeholder={t("giftEmail")} aria-label={t("giftEmail")} value={gift.email} disabled={phase.kind === "payment"} onChange={(e) => setGift((g) => ({ ...g, email: e.target.value }))} className="min-h-11 rounded-xl border border-line bg-bg px-3 disabled:opacity-60" />
+              <input type="tel" placeholder={t("giftPhone")} aria-label={t("giftPhone")} value={gift.phone} disabled={phase.kind === "payment"} onChange={(e) => setGift((g) => ({ ...g, phone: e.target.value }))} className="min-h-11 rounded-xl border border-line bg-bg px-3 disabled:opacity-60" />
+              <input placeholder={t("giftMessage")} aria-label={t("giftMessage")} maxLength={280} value={gift.message} disabled={phase.kind === "payment"} onChange={(e) => setGift((g) => ({ ...g, message: e.target.value }))} className="min-h-11 rounded-xl border border-line bg-bg px-3 disabled:opacity-60 sm:col-span-2" />
+              <p className="text-xs text-muted sm:col-span-2">{t("giftHint")}</p>
+            </div>
+          )}
+        </div>
         {phase.kind === "payment" && phase.discountCents > 0 && (
           <div className="mt-3 flex justify-between text-accent">
             <span>{t("discount", { code: promo })}</span>
@@ -287,6 +314,7 @@ export function CheckoutClient({ eventId, slug, event, ticket, qty, upsells, cur
         <button
           type="button"
           onClick={() => void toPayment()}
+          disabled={!giftReady}
           className="flex min-h-14 w-full items-center justify-center rounded-full bg-accent px-6 font-semibold text-accent-fg hover:brightness-95"
         >
           {t("continue")}

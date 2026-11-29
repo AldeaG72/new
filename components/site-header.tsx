@@ -91,6 +91,13 @@ async function HeaderBar({ viewer }: { viewer: Viewer | null }) {
         <Logo withSlogan />
       </Link>
       <div className="flex items-center gap-2">
+        {/* Discovery links for everyone, from tablets up (phones have the bottom bar) */}
+        <Link href="/market" className="hidden min-h-10 items-center rounded-full px-3 text-sm font-medium text-muted hover:bg-surface hover:text-fg lg:inline-flex">
+          {tn("market")}
+        </Link>
+        <Link href="/artisti" className="hidden min-h-10 items-center rounded-full px-3 text-sm font-medium text-muted hover:bg-surface hover:text-fg lg:inline-flex">
+          {tn("artists")}
+        </Link>
         <LocaleSwitcher />
         {!viewer && (
           <>

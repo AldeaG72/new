@@ -11,7 +11,9 @@
     "home": "Acasă",
     "search": "Caută",
     "tickets": "Bilete",
-    "profile": "Profil"
+    "profile": "Profil",
+    "market": "Market",
+    "artists": "Artiști"
   },
   "auth": {
     "signedInAs": "Conectat ca {name}",
@@ -50,7 +52,8 @@
       "published": "Lansare programată",
       "on_sale": "În vânzare",
       "sold_out": "Sold out",
-      "ended": "Încheiat"
+      "ended": "Încheiat",
+      "canceled": "Anulat"
     },
     "newEvent": "Creează eveniment cu AI",
     "simulate": "Simulează o lansare",
@@ -59,7 +62,13 @@
     "emptyTitle": "Încă nu ai evenimente",
     "emptyText": "Descrie primul eveniment într-o propoziție-două: AI-ul face descrierea, valurile de preț și extra-opțiunile, iar tu verifici și publici.",
     "emptyCta": "Creează primul eveniment",
-    "emptyDemo": "Vezi cum arată o lansare"
+    "emptyDemo": "Vezi cum arată o lansare",
+    "canceledNotice": "„{title}” a fost anulat. Comenzile plătite au fost rambursate și deținătorii de bilete au fost anunțați.",
+    "requestArtist": "Lipsește un artist?",
+    "requestArtistText": "Artiștii sunt adăugați de echipa biletzel. Trimite-ne numele și îl creăm.",
+    "artistName": "Numele artistului",
+    "artistNote": "Detalii (gen, link oficial)",
+    "send": "Trimite"
   },
   "landing": {
     "eyebrow": "Prototip · date fictive",
@@ -145,7 +154,8 @@
     "notifySet": "Te anunțăm",
     "back": "Înapoi",
     "enterWaitingRoom": "Intră în sala de așteptare",
-    "notifyHint": "Vezi un banner în aplicație când începe vânzarea."
+    "notifyHint": "Vezi un banner în aplicație când începe vânzarea.",
+    "demoReal": "Demo: în line-up apar artiști reali, dar evenimentul e fictiv, creat pentru prototip. Nu există bilete reale."
   },
   "pages": {
     "ticketsSoon": "Biletele tale cu QR live apar la pasul 7.",
@@ -208,7 +218,12 @@
       "tickets": "{count, plural, one {# bilet e în contul tău} few {# bilete sunt în contul tău} other {# de bilete sunt în contul tău}}",
       "qr": "La intrare arăți codul QR rotativ din aplicație.",
       "thanks": "Mulțumim! Ne vedem acolo."
-    }
+    },
+    "giftToggle": "E cadou: trimit biletele altcuiva",
+    "giftEmail": "Emailul persoanei",
+    "giftPhone": "Telefonul persoanei",
+    "giftMessage": "Mesaj (opțional)",
+    "giftHint": "Dacă persoana are cont, biletele ajung direct la ea după plată. Altfel primește un link de revendicare."
   },
   "tickets": {
     "title": "Biletele mele",
@@ -424,7 +439,8 @@
       "reminder_none": "Încă nu te urmărește nimeni, deci nu are cine primi reminderul.",
       "reminder_failed": "Reminderul nu s-a putut trimite. Încearcă din nou."
     },
-    "addDateDemo": "Demo: din acest eveniment s-ar crea o dată suplimentară."
+    "addDateDemo": "Demo: din acest eveniment s-ar crea o dată suplimentară.",
+    "editEvent": "Editează sau anulează"
   },
   "waitlist": {
     "title": "Lista de așteptare",
@@ -468,9 +484,11 @@
       "malformed": "Nu e un cod de bilet biletzel",
       "future": "RESPINS — oră invalidă",
       "unknown_ticket": "Bilet necunoscut",
-      "forbidden": "Intră ca organizator",
+      "forbidden": "Intră ca organizator sau personal de intrare",
       "transferred": "Biletul a fost transferat",
-      "resold": "Biletul a fost revândut"
+      "resold": "Biletul a fost revândut",
+      "other_organizer": "RESPINS: biletul e pentru evenimentul altui organizator",
+      "locked": "RESPINS: biletul e pus la vânzare sau trimis cadou"
     },
     "noCamera": "Camera nu e disponibilă — lipește codul.",
     "signIn": "Intră ca organizator demo ca să scanezi bilete."
@@ -795,7 +813,12 @@
     "indexesTitle": "Indexuri",
     "tableCol": "Tabel",
     "definition": "Definiție",
-    "makeOrganizer": "Fă organizator"
+    "makeOrganizer": "Fă organizator",
+    "artistName": "Numele artistului",
+    "realPerson": "Artist real (fără poze, cu notă demo)",
+    "createArtist": "Creează artist",
+    "artistRequests": "Cereri de la organizatori",
+    "reject": "Respinge"
   },
   "login": {
     "tabs": {
@@ -846,7 +869,9 @@
       "demo_unavailable": "Contul demo se resetează. Încearcă din nou peste un minut.",
       "failed": "Ceva n-a mers. Încearcă din nou."
     },
-    "switchAccount": "Ești conectat ca {name}, dar pagina cere alt cont. Intră mai jos cu un alt cont."
+    "switchAccount": "Ești conectat ca {name}, dar pagina cere alt cont. Intră mai jos cu un alt cont.",
+    "phone": "Telefon (opțional)",
+    "phoneHint": "Ca prietenii să-ți poată trimite bilete cadou după număr."
   },
   "pro": {
     "eyebrow": "biletzel pentru organizatori",
@@ -983,5 +1008,177 @@
     },
     "finalTitle": "Gata de prima lansare?",
     "finalText": "Creează-ți contul de organizator sau intră în contul demo și vezi panoul cu date fictive."
+  },
+  "market": {
+    "buy": "Cumpără",
+    "was": "Inițial",
+    "save": "−{pct}%",
+    "vip": "Bilet VIP",
+    "eventTitle": "Market: bilete de la fani",
+    "eventText": "Bilete puse în vânzare de alți fani, la cel mult 90% din cât au plătit. Biletul se mută în contul tău după plată; vechiul cod QR nu mai merge.",
+    "homeTitle": "Market",
+    "homeText": "Bilete revândute de fani, mereu sub prețul plătit.",
+    "seeAll": "Vezi tot Market-ul",
+    "empty": "Momentan nu e niciun bilet la revânzare.",
+    "pageText": "Fanii care nu mai pot ajunge își revând biletele aici, la cel mult 90% din cât au plătit. Nu vezi cine vinde, doar biletul și prețul.",
+    "buyTitle": "Bilet din Market",
+    "howItWorks": "Biletul e rezervat pentru tine 10 minute cât plătești. După plată se mută în contul tău cu un cod QR nou; vânzătorul nu-l mai poate folosi.",
+    "signIn": "Intră în cont ca să cumperi",
+    "hold": "Rezervă și plătește",
+    "held": "Plăți doar în modul de test Stripe. Cardul de test: 4242 4242 4242 4242.",
+    "errors": {
+      "own_listing": "Acesta e biletul tău pus la vânzare.",
+      "unavailable": "Biletul tocmai a fost cumpărat sau rezervat de altcineva.",
+      "not_found": "Biletul nu mai e în Market.",
+      "payments_not_configured": "Plățile nu sunt configurate.",
+      "sign_in_required": "Intră în cont ca să cumperi.",
+      "failed": "Ceva n-a mers. Încearcă din nou."
+    }
+  },
+  "wallet": {
+    "sell": "Vinde",
+    "gift": "Cadou",
+    "listed": "Pus la vânzare în Market cu {price}",
+    "unlist": "Retrage",
+    "giftPending": "Trimis cadou către {to}, așteaptă să fie primit",
+    "cancelGift": "Anulează cadoul",
+    "price": "Preț ({currency})",
+    "cap": "Ai plătit {paid}. Poți cere cel mult {max} (90%).",
+    "fee": "Comision biletzel (20%)",
+    "youGet": "Primești",
+    "putOnMarket": "Pune în Market",
+    "giftHelp": "Dacă persoana are cont pe biletzel (după email sau telefon), biletul ajunge direct la ea. Altfel primește un link prin care își face cont și își ia biletul.",
+    "email": "Email",
+    "phone": "Telefon",
+    "message": "Mesaj (opțional)",
+    "sendGift": "Trimite cadoul",
+    "giftDelivered": "Gata: biletul e deja în contul persoanei.",
+    "giftLinkReady": "Persoana nu are încă cont. Trimite-i linkul de mai jos (l-am trimis și pe email, dacă ai completat adresa).",
+    "copy": "Copiază",
+    "copied": "Copiat",
+    "share": "Trimite",
+    "errors": {
+      "not_owner": "Biletul nu mai e al tău.",
+      "not_valid": "Biletul a fost folosit sau anulat.",
+      "event_over": "Evenimentul a trecut sau a fost anulat.",
+      "locked": "Biletul e deja în Market sau trimis cadou.",
+      "price_too_low": "Prețul minim e 1.",
+      "price_over_cap": "Prețul depășește 90% din cât ai plătit.",
+      "no_recipient": "Completează emailul sau telefonul.",
+      "self_gift": "Nu-ți poți trimite cadou ție.",
+      "bad_email": "Adresa de email nu pare corectă.",
+      "not_cancellable": "Nu se mai poate anula.",
+      "sign_in": "Intră în cont.",
+      "failed": "Ceva n-a mers. Încearcă din nou."
+    }
+  },
+  "gift": {
+    "eyebrow": "{name} ți-a trimis un bilet",
+    "claim": "Primește biletul",
+    "claimAs": "Îl primești în contul {name}.",
+    "signup": "Creează cont și primește biletul",
+    "signin": "Am deja cont",
+    "yours": "Biletul e deja în contul tău, la Biletele mele.",
+    "taken": "Biletul a fost deja primit.",
+    "errors": {
+      "already_claimed": "Biletul a fost deja primit de altcineva.",
+      "cancelled": "Cadoul a fost anulat de cel care l-a trimis.",
+      "self_gift": "Nu-ți poți primi propriul cadou.",
+      "not_found": "Linkul nu mai e valid.",
+      "failed": "Ceva n-a mers. Încearcă din nou."
+    }
+  },
+  "artist": {
+    "follow": "Urmărește",
+    "following": "Urmărești",
+    "followers": "{count, plural, one {urmăritor} few {urmăritori} other {de urmăritori}}",
+    "all": "← Toți artiștii",
+    "demoNotice": "Demo: {name} e un artist real, dar evenimentele de pe biletzel sunt fictive, create pentru prototip. Nu există bilete reale.",
+    "sections": {
+      "launches": "Lansări de bilete",
+      "concerts": "Concerte",
+      "festivals": "Festivaluri",
+      "past": "Au fost"
+    },
+    "nothing": "Niciun eveniment anunțat încă. Urmărește artistul ca să afli primul.",
+    "listTitle": "Artiști",
+    "listText": "Urmărește-ți artiștii preferați și vezi unde cântă, la ce festivaluri apar și când se pun biletele în vânzare."
+  },
+  "orgTools": {
+    "nav": {
+      "label": "Secțiunile organizatorului",
+      "events": "Evenimente",
+      "venues": "Locații",
+      "promo": "Coduri promo",
+      "staff": "Personal intrare",
+      "payouts": "Decontări"
+    },
+    "backToDashboard": "Înapoi la panou",
+    "editTitle": "Editează evenimentul",
+    "isCanceled": "Evenimentul e anulat.",
+    "fTitle": "Titlu",
+    "fStarts": "Data și ora",
+    "fVenue": "Locație",
+    "ownVenue": "a ta",
+    "fDescription": "Descriere (EN)",
+    "fDescriptionRo": "Descriere (RO)",
+    "save": "Salvează",
+    "cancelTitle": "Anulează evenimentul",
+    "cancelText": "Evenimentul dispare de pe site, toate comenzile plătite sunt rambursate (în modul de test Stripe), biletele din Market sunt retrase și fiecare deținător primește email.",
+    "cancelConfirm": "Confirm că anulez „{title}” și rambursez toate biletele.",
+    "cancelNeedsConfirm": "Bifează confirmarea ca să anulezi.",
+    "cancelButton": "Anulează și rambursează",
+    "venuesTitle": "Locațiile tale",
+    "venuesText": "Adaugă sălile în care organizezi. Apar la crearea și editarea evenimentelor, doar pentru tine.",
+    "vName": "Numele locației",
+    "vCity": "Oraș",
+    "vCapacity": "Capacitate",
+    "vAddress": "Adresă",
+    "vAdd": "Adaugă locația",
+    "vNone": "Încă nu ai adăugat nicio locație.",
+    "vCap": "{count} locuri",
+    "missing": "Completează câmpurile obligatorii.",
+    "promoTitle": "Coduri promoționale",
+    "promoText": "Coduri valabile doar la evenimentele tale: procent sau sumă fixă, pe un eveniment sau pe toate.",
+    "pCode": "Cod",
+    "pKind": "Tip",
+    "pFixed": "Sumă fixă",
+    "pValue": "Valoare",
+    "pEvent": "Eveniment",
+    "pAllEvents": "Toate evenimentele mele",
+    "pMax": "Utilizări max.",
+    "pTaken": "Codul există deja. Alege altul.",
+    "pCreate": "Creează codul",
+    "pNone": "Încă nu ai coduri.",
+    "pUses": "{uses} / {max} utilizări",
+    "pDisable": "Dezactivează",
+    "pEnable": "Activează",
+    "staffTitle": "Personal la intrare",
+    "staffText": "Conturi doar pentru scanarea biletelor la evenimentele tale. Nu văd vânzări și nu pot schimba nimic.",
+    "sName": "Nume",
+    "sEmail": "Email",
+    "sPassword": "Parolă (min. 8 caractere)",
+    "sHint": "Parola o dai tu persoanei. După conectare ajunge direct în scanner.",
+    "sTaken": "Există deja un cont cu acest email.",
+    "sCreate": "Creează contul",
+    "sNone": "Încă nu ai personal adăugat.",
+    "sRemove": "Șterge contul",
+    "payoutsTitle": "Decontări",
+    "payoutsTerms": "Comision biletzel: {pct}% plus {fee} pe bilet. Plata: {schedule}.",
+    "payoutsPending": "Acordul e în așteptarea aprobării; până atunci se aplică termenii standard.",
+    "schedule": {
+      "weekly": "săptămânal",
+      "after_event": "după eveniment",
+      "monthly": "lunar"
+    },
+    "pay": {
+      "event": "Eveniment",
+      "gross": "Vânzări",
+      "fee": "Comision",
+      "refunds": "Rambursări",
+      "net": "De primit"
+    },
+    "canceled": "anulat",
+    "payoutsNote": "Prototip: sumele sunt calculate din comenzile de test; nu se fac plăți reale. Revânzările din Market nu intră aici."
   }
 }

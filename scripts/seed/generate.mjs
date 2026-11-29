@@ -47,7 +47,10 @@ export const DEMO_FAN_ID = "d0000000-0000-4000-8000-00000000fa01";
 export const DEMO_ORG_ID = "d0000000-0000-4000-8000-00000000c001";
 const orgIds = D.ORGANIZERS.map(([, slug]) => hashUuid("org", slug));
 const venueIds = D.VENUES.map(([name]) => hashUuid("venue", name));
-const artistIds = Object.fromEntries(D.ARTISTS.map(([name]) => [name, hashUuid("artist", name)]));
+const ALL_ARTISTS = [...D.ARTISTS.map(([n, g]) => [n, g, false]), ...D.REAL_ARTISTS.map(([n, g]) => [n, g, true])];
+const artistIds = Object.fromEntries(ALL_ARTISTS.map(([name]) => [name, hashUuid("artist", name)]));
+const slugOf = (name) =>
+  name.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 const eventIds = Object.fromEntries(D.EVENTS.map((e) => [e.key, hashUuid("event", e.key)]));
 
 // ── Fictional people ──
@@ -226,9 +229,9 @@ ${D.ORGANIZERS.map(([name, slug, bio, bioRo], i) =>
 
 // Artists
 push(`
-  insert into public.artists (id, name, genres, image_url) values
-${D.ARTISTS.map(([name, genres]) => `    (${q(artistIds[name])}, ${q(name)}, ${arr(genres)}, null)`).join(",\n")}
-  on conflict (id) do update set name = excluded.name, genres = excluded.genres;`);
+  insert into public.artists (id, name, genres, image_url, slug, real_person) values
+${ALL_ARTISTS.map(([name, genres, real]) => `    (${q(artistIds[name])}, ${q(name)}, ${arr(genres)}, null, ${q(slugOf(name))}, ${real})`).join(",\n")}
+  on conflict (id) do update set name = excluded.name, genres = excluded.genres, slug = excluded.slug, real_person = excluded.real_person;`);
 
 // Events
 const eventRows = [];
@@ -497,6 +500,20 @@ push(`
               case when random() < 0.05 then 'revoked' else 'active' end);
     end loop;
   end loop;
+
+  -- What each seeded ticket cost (the market's 90% cap is based on it), discount included.
+  update public.tickets t set paid_cents = x.paid
+  from (
+    select k.id,
+           round(coalesce((select avg(oi.unit_price_cents) from public.order_items oi
+                           where oi.order_id = k.order_id and oi.ticket_type_id = k.ticket_type_id), 0)
+                 * case when s.subtotal > 0 then o.total_cents::numeric / s.subtotal else 1 end)::int as paid
+    from public.tickets k
+    join public.orders o on o.id = k.order_id
+    join (select order_id, sum(quantity * unit_price_cents) subtotal from public.order_items group by order_id) s on s.order_id = k.order_id
+    where k.paid_cents is null
+  ) x
+  where x.id = t.id;
 
   return jsonb_build_object(
     'events', (select count(*) from public.events where organizer_id = any (array[${orgIds.map(q).join(",")}]::uuid[])),

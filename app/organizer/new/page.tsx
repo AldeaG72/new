@@ -6,7 +6,7 @@ import { EXAMPLES } from "@/lib/ai/examples";
 import { aiConfigured } from "@/lib/ai/generate";
 import type { GeneratedEvent, Venue } from "@/lib/ai/schema";
 import { getPublicEvents } from "@/lib/events";
-import { getViewer } from "@/lib/supabase/server";
+import { createServiceClient, getViewer } from "@/lib/supabase/server";
 
 // D1 — create an event with AI.
 export default async function NewEventPage() {
@@ -28,6 +28,13 @@ export default async function NewEventPage() {
   const venues: Venue[] = [];
   for (const e of await getPublicEvents()) {
     if (e.venues && !venues.some((v) => v.id === e.venues!.id)) venues.push({ id: e.venues.id, name: e.venues.name, city: e.venues.city, country: e.venues.country, capacity: e.venues.capacity });
+  }
+  // Plus the organizer's own venues, even before they host anything.
+  const db = createServiceClient();
+  const { data: org } = await db.from("organizers").select("id").eq("owner_id", viewer.id).maybeSingle();
+  if (org) {
+    const { data: own } = await db.from("venues").select("id, name, city, country, capacity").eq("organizer_id", org.id);
+    for (const v of own ?? []) if (!venues.some((x) => x.id === v.id)) venues.push(v);
   }
   venues.sort((a, b) => a.city.localeCompare(b.city) || a.name.localeCompare(b.name));
 

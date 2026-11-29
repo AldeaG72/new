@@ -13,6 +13,11 @@ const Body = z.object({
   reservationId: z.string().uuid(),
   upsells: z.array(z.object({ upsellId: z.string().uuid(), qty: z.number().int().min(1).max(4) })).max(5).default([]),
   promo: z.string().trim().max(20).regex(/^[A-Za-z0-9]*$/).optional(),
+  // Bought for someone else: delivered to their account (or a claim link) once paid.
+  gift: z
+    .object({ email: z.string().trim().email().max(200).optional().or(z.literal("")), phone: z.string().trim().max(30).optional(), message: z.string().trim().max(280).optional() })
+    .refine((g) => Boolean(g.email || g.phone), { message: "recipient_required" })
+    .optional(),
 });
 
 type CheckoutResponse = { orderId: string; clientSecret: string; totalCents: number; discountCents: number; currency: string };
@@ -62,6 +67,11 @@ export async function POST(request: Request) {
   if (error || !order) {
     console.error("[checkout] create_pending_order", error?.message);
     return NextResponse.json({ error: "order_failed" }, { status: 500 });
+  }
+
+  const g = parsed.data.gift;
+  if (g) {
+    await admin.from("orders").update({ gift_email: g.email || null, gift_phone: g.phone || null, gift_message: g.message || null }).eq("id", (order as { order_id: string }).order_id);
   }
 
   const o = order as { order_id: string; total_cents: number; discount_cents: number; currency: string; payment_intent: string | null };

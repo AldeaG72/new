@@ -20,7 +20,7 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const next = sp.next?.startsWith("/") && !sp.next.startsWith("//") ? sp.next : null;
   // Signed in with nowhere specific to go: home. With a `next` (a page this account can't open),
   // stay here so the visitor can switch to another account.
-  if (viewer && !next) redirect(viewer.role === "organizer" ? "/organizer" : viewer.role === "admin" ? "/admin" : "/");
+  if (viewer && !next) redirect(viewer.role === "organizer" ? "/organizer" : viewer.role === "admin" ? "/admin" : viewer.role === "staff" ? "/scan" : "/");
 
   const signup = sp.mode === "signup";
   const organizer = signup && sp.as === "organizer";
@@ -87,6 +87,13 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
               <span className="text-sm font-medium">{t("email")}</span>
               <input name="email" type="email" required autoComplete="email" defaultValue={sp.email} className={field} />
             </label>
+            {signup && (
+              <label className="block space-y-1.5">
+                <span className="text-sm font-medium">{t("phone")}</span>
+                <input name="phone" type="tel" autoComplete="tel" placeholder="+40 7xx xxx xxx" aria-describedby="phone-hint" className={field} />
+                <span id="phone-hint" className="block text-xs text-muted">{t("phoneHint")}</span>
+              </label>
+            )}
             <label className="block space-y-1.5">
               <span className="text-sm font-medium">{t("password")}</span>
               <input

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import { QrCode } from "lucide-react";
 import { TicketQr } from "@/components/ticket-qr";
+import { WalletActions, type WalletState } from "@/components/wallet-actions";
 import { cn } from "@/lib/utils";
 
 export type WalletTicketData = {
@@ -25,8 +26,11 @@ export type WalletTicketData = {
  * A ticket in "My tickets": printed card stock with a stub. The stub's button opens the
  * rotating QR right under the ticket, the way you'd pull a ticket out at the door.
  */
-export function WalletTicket({ ticket, defaultOpen = false, labels }: { ticket: WalletTicketData; defaultOpen?: boolean; labels: { showQr: string; hideQr: string; no: string } }) {
-  const [open, setOpen] = useState(defaultOpen && ticket.usable);
+export function WalletTicket({ ticket, defaultOpen = false, labels, wallet }: { ticket: WalletTicketData; defaultOpen?: boolean; labels: { showQr: string; hideQr: string; no: string }; wallet?: WalletState }) {
+  // On the market or sent as a gift: the QR stays closed (nobody walks in with it meanwhile).
+  const locked = Boolean(wallet?.listing || wallet?.gift);
+  const showQr = ticket.usable && !locked;
+  const [open, setOpen] = useState(defaultOpen && showQr);
   const panelId = `qr-${ticket.id}`;
 
   return (
@@ -51,7 +55,7 @@ export function WalletTicket({ ticket, defaultOpen = false, labels }: { ticket: 
         <div className={cn("flex w-24 flex-col items-center justify-center gap-1 px-2 py-3 sm:w-28", ticket.usable ? "bg-accent text-accent-fg" : "bg-surface-2 text-muted")}>
           <span className="text-[11px] font-semibold opacity-70">{labels.no}</span>
           <span className="font-poster text-3xl font-black tabular-nums leading-none">{ticket.seq}</span>
-          {ticket.usable && (
+          {showQr && (
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
@@ -67,7 +71,7 @@ export function WalletTicket({ ticket, defaultOpen = false, labels }: { ticket: 
         </div>
       </div>
       <AnimatePresence initial={false}>
-        {open && (
+        {open && showQr && (
           <motion.div
             id={panelId}
             key="qr"
@@ -83,6 +87,7 @@ export function WalletTicket({ ticket, defaultOpen = false, labels }: { ticket: 
           </motion.div>
         )}
       </AnimatePresence>
+      {wallet && <WalletActions s={wallet} />}
     </li>
   );
 }

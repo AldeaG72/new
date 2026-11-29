@@ -15,7 +15,7 @@ export default async function ScanPage() {
         <p className="mt-1 text-muted">{t("intro")}</p>
         <p className="mt-2 text-xs text-muted">{t("demoNote")}</p>
       </header>
-      {viewer?.role === "organizer" ? (
+      {viewer?.role === "organizer" || viewer?.role === "staff" ? (
         <GateScanner />
       ) : (
         <div className="space-y-4">

@@ -4,6 +4,8 @@ import { NextResponse } from "next/server";
 import type Stripe from "stripe";
 import { reservationStore } from "@/lib/redis";
 import { stripe } from "@/lib/stripe";
+import { emailHtml, emailOf, sendEmail, siteUrl } from "@/lib/email";
+import { deliverGift } from "@/lib/gifts";
 import { createServiceClient } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -26,6 +28,7 @@ export async function POST(request: Request) {
   }
 
   const pi = event.data.object as Stripe.PaymentIntent;
+  if (pi.metadata?.kind === "resale") return handleResale(event.type, pi);
   const orderId = pi.metadata?.orderId;
   if (!orderId) return NextResponse.json({ ignored: true });
   const admin = createServiceClient();
@@ -84,5 +87,77 @@ export async function POST(request: Request) {
     await admin.from("waitlist_entries").update({ status: "converted" }).eq("reservation_id", paidOrder.reservation_id);
   }
   revalidateTag("events");
+  if (!(issued as { already_paid?: boolean } | null)?.already_paid) await afterPurchase(orderId);
   return NextResponse.json({ ok: true, issued });
+}
+
+/** Confirmation email, and the gift hand-over when the order was bought for someone else. */
+async function afterPurchase(orderId: string) {
+  const admin = createServiceClient();
+  const { data: o } = await admin
+    .from("orders")
+    .select("user_id, total_cents, currency, gift_email, gift_phone, gift_message, events(title, slug), profiles(display_name)")
+    .eq("id", orderId)
+    .single();
+  const order = o as unknown as {
+    user_id: string; total_cents: number; currency: string; gift_email: string | null; gift_phone: string | null; gift_message: string | null;
+    events: { title: string; slug: string } | null; profiles: { display_name: string } | null;
+  } | null;
+  if (!order) return;
+  const { data: tickets } = await admin.from("tickets").select("id").eq("order_id", orderId);
+  const gift = Boolean(order.gift_email || order.gift_phone);
+  if (gift) {
+    for (const t of tickets ?? []) {
+      await deliverGift({ fromId: order.user_id, fromName: order.profiles?.display_name ?? "Un prieten", ticketId: t.id, email: order.gift_email ?? undefined, phone: order.gift_phone ?? undefined, message: order.gift_message ?? undefined });
+    }
+  }
+  await sendEmail({
+    to: await emailOf(order.user_id),
+    kind: "purchase",
+    subject: `Bilete confirmate: ${order.events?.title ?? ""}`,
+    html: emailHtml({
+      title: "Plata a fost confirmată",
+      lines: [
+        `${tickets?.length ?? 0} bilet(e) la ${order.events?.title ?? ""}, total ${(order.total_cents / 100).toFixed(2)} ${order.currency}.`,
+        gift ? "Le-ai cumpărat cadou: destinatarul primește biletele în contul lui sau un link prin care și le revendică." : "Biletele sunt în contul tău. La intrare arăți codul QR din aplicație.",
+      ],
+      cta: { label: "Biletele mele", href: `${siteUrl()}/tickets` },
+    }),
+  });
+}
+
+/** Market purchase: transfer the ticket, or refund if the listing was lost in the meantime. */
+async function handleResale(type: string, pi: Stripe.PaymentIntent) {
+  if (type !== "payment_intent.succeeded") return NextResponse.json({ ok: true, ignored: type });
+  const admin = createServiceClient();
+  const { listingId, buyerId } = pi.metadata;
+  const { data, error } = await admin.rpc("complete_resale", { p_listing: listingId, p_buyer: buyerId, p_payment_intent: pi.id });
+  if (error) {
+    // Someone else bought it after this hold expired: give the money back.
+    await stripe().refunds.create({ payment_intent: pi.id, reason: "requested_by_customer" }, { idempotencyKey: `resale-refund:${pi.id}` });
+    return NextResponse.json({ ok: true, refunded: true });
+  }
+  const res = data as { already: boolean; seller?: string; fee?: number; payout?: number };
+  revalidateTag("events");
+  if (!res.already && res.seller) {
+    const { data: l } = await admin.from("resale_listings").select("price_cents, currency, events(title)").eq("id", listingId).single();
+    const info = l as unknown as { price_cents: number; currency: string; events: { title: string } | null } | null;
+    const money = (c: number) => `${(c / 100).toFixed(2)} ${info?.currency ?? ""}`;
+    await sendEmail({
+      to: await emailOf(res.seller),
+      kind: "resale_sold",
+      subject: `Biletul tău s-a vândut: ${info?.events?.title ?? ""}`,
+      html: emailHtml({
+        title: "Ai vândut un bilet",
+        lines: [`Preț de vânzare: ${money(info?.price_cents ?? 0)}.`, `Comision biletzel (20%): ${money(res.fee ?? 0)}.`, `Primești: ${money(res.payout ?? 0)} (în prototip, decontarea e doar demonstrativă).`],
+      }),
+    });
+    await sendEmail({
+      to: await emailOf(buyerId),
+      kind: "resale_bought",
+      subject: `Bilet cumpărat din Market: ${info?.events?.title ?? ""}`,
+      html: emailHtml({ title: "Biletul e al tău", lines: [`Ai cumpărat un bilet la ${info?.events?.title ?? ""} cu ${money(info?.price_cents ?? 0)}.`, "Codul QR e acum doar în contul tău; vechiul deținător nu-l mai poate folosi."], cta: { label: "Biletele mele", href: `${siteUrl()}/tickets` } }),
+    });
+  }
+  return NextResponse.json({ ok: true, resale: res });
 }

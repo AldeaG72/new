@@ -4,6 +4,7 @@ import { BottomNav } from "@/components/bottom-nav";
 import { DemoLoginButtons } from "@/components/demo-login-buttons";
 import { SiteHeader } from "@/components/site-header";
 import { WalletTicket } from "@/components/wallet-ticket";
+import { siteUrl } from "@/lib/email";
 import { formatEventDate } from "@/lib/format";
 import { createClient, getViewer } from "@/lib/supabase/server";
 
@@ -11,8 +12,11 @@ type Row = {
   id: string;
   seq: number;
   status: string;
+  paid_cents: number | null;
   ticket_types: {
     name: string;
+    price_cents: number;
+    currency: string;
     events: { title: string; slug: string; starts_at: string; cover_image_url: string | null; venues: { name: string; city: string } | null } | null;
   } | null;
 };
@@ -39,9 +43,16 @@ export default async function TicketsPage() {
   const supabase = await createClient();
   const { data } = await supabase
     .from("tickets")
-    .select("id, seq, status, ticket_types(name, events(title, slug, starts_at, cover_image_url, venues(name, city)))")
+    .select("id, seq, status, paid_cents, ticket_types(name, price_cents, currency, events(title, slug, starts_at, cover_image_url, venues(name, city)))")
     .eq("owner_id", viewer.id)
     .returns<Row[]>();
+  // What's on the market or waiting for a gift's recipient (RLS: the viewer's own rows).
+  const [{ data: listings }, { data: gifts }] = await Promise.all([
+    supabase.from("resale_listings").select("id, ticket_id, price_cents").eq("seller_id", viewer.id).in("status", ["active", "reserved"]),
+    supabase.from("ticket_gifts").select("id, ticket_id, to_email, to_phone, token").eq("from_user", viewer.id).eq("status", "pending"),
+  ]);
+  const listingOf = new Map((listings ?? []).map((l) => [l.ticket_id, { id: l.id, priceCents: l.price_cents }]));
+  const giftOf = new Map((gifts ?? []).map((g) => [g.ticket_id, { id: g.id, to: g.to_email ?? g.to_phone ?? "", link: `${siteUrl()}/gift/${g.token}` }]));
 
   const rows = (data ?? []).filter((r) => r.ticket_types?.events);
   const now = Date.now();
@@ -87,6 +98,17 @@ export default async function TicketsPage() {
                           cover: e.cover_image_url,
                           usable: isUpcoming && r.status === "valid",
                         }}
+                        wallet={
+                          isUpcoming && r.status === "valid"
+                            ? {
+                                ticketId: r.id,
+                                currency: r.ticket_types!.currency,
+                                paidCents: r.paid_cents ?? r.ticket_types!.price_cents,
+                                listing: listingOf.get(r.id) ?? null,
+                                gift: giftOf.get(r.id) ?? null,
+                              }
+                            : undefined
+                        }
                       />
                     );
                   })}

@@ -11,7 +11,9 @@
     "home": "Home",
     "search": "Search",
     "tickets": "Tickets",
-    "profile": "Profile"
+    "profile": "Profile",
+    "market": "Market",
+    "artists": "Artists"
   },
   "auth": {
     "signedInAs": "Signed in as {name}",
@@ -50,7 +52,8 @@
       "published": "Launch scheduled",
       "on_sale": "On sale",
       "sold_out": "Sold out",
-      "ended": "Ended"
+      "ended": "Ended",
+      "canceled": "Canceled"
     },
     "newEvent": "Create event with AI",
     "simulate": "Simulate a launch",
@@ -59,7 +62,13 @@
     "emptyTitle": "No events yet",
     "emptyText": "Describe your first event in a sentence or two: the AI drafts the description, price waves and extras, and you check and publish.",
     "emptyCta": "Create your first event",
-    "emptyDemo": "See what a launch looks like"
+    "emptyDemo": "See what a launch looks like",
+    "canceledNotice": "“{title}” was canceled. Paid orders were refunded and ticket holders were told.",
+    "requestArtist": "An artist is missing?",
+    "requestArtistText": "Artists are added by the biletzel team. Send us the name and we'll create them.",
+    "artistName": "Artist name",
+    "artistNote": "Details (genre, official link)",
+    "send": "Send"
   },
   "landing": {
     "eyebrow": "Prototype · fictional data",
@@ -145,7 +154,8 @@
     "notifySet": "We will remind you",
     "back": "Back",
     "enterWaitingRoom": "Enter the waiting room",
-    "notifyHint": "You'll see a banner in the app when the sale opens."
+    "notifyHint": "You'll see a banner in the app when the sale opens.",
+    "demoReal": "Demo: real artists appear in this line-up, but the event is fictional, made for this prototype. No real tickets exist."
   },
   "pages": {
     "ticketsSoon": "Your tickets with live QR codes arrive in step 7.",
@@ -208,7 +218,12 @@
       "tickets": "{count, plural, one {# ticket is in your account} other {# tickets are in your account}}",
       "qr": "Show the rotating QR from the app at the gate.",
       "thanks": "Thank you! See you there."
-    }
+    },
+    "giftToggle": "It's a gift: send the tickets to someone else",
+    "giftEmail": "Their email",
+    "giftPhone": "Their phone",
+    "giftMessage": "Message (optional)",
+    "giftHint": "If they have an account, the tickets land in it after payment. Otherwise they get a claim link."
   },
   "tickets": {
     "title": "My tickets",
@@ -424,7 +439,8 @@
       "reminder_none": "Nobody follows this organizer yet, so there's no one to remind.",
       "reminder_failed": "The reminder could not be sent. Try again."
     },
-    "addDateDemo": "Demo: an extra date would be created from this event."
+    "addDateDemo": "Demo: an extra date would be created from this event.",
+    "editEvent": "Edit or cancel"
   },
   "waitlist": {
     "title": "Waitlist",
@@ -468,9 +484,11 @@
       "malformed": "Not a biletzel ticket code",
       "future": "REJECTED — invalid time",
       "unknown_ticket": "Unknown ticket",
-      "forbidden": "Sign in as an organizer",
+      "forbidden": "Sign in as an organizer or gate staff",
       "transferred": "Ticket was transferred",
-      "resold": "Ticket was resold"
+      "resold": "Ticket was resold",
+      "other_organizer": "REJECTED: this ticket is for another organizer's event",
+      "locked": "REJECTED: the ticket is on the market or sent as a gift"
     },
     "noCamera": "Camera not available — paste the code instead.",
     "signIn": "Sign in as the demo organizer to scan tickets."
@@ -795,7 +813,12 @@
     "indexesTitle": "Indexes",
     "tableCol": "Table",
     "definition": "Definition",
-    "makeOrganizer": "Make organizer"
+    "makeOrganizer": "Make organizer",
+    "artistName": "Artist name",
+    "realPerson": "Real artist (no photos, demo notice)",
+    "createArtist": "Create artist",
+    "artistRequests": "Requests from organizers",
+    "reject": "Reject"
   },
   "login": {
     "tabs": {
@@ -846,7 +869,9 @@
       "demo_unavailable": "The demo account is resetting. Try again in a minute.",
       "failed": "Something went wrong. Please try again."
     },
-    "switchAccount": "You are signed in as {name}, but this page needs a different account. Sign in with another account below."
+    "switchAccount": "You are signed in as {name}, but this page needs a different account. Sign in with another account below.",
+    "phone": "Phone (optional)",
+    "phoneHint": "So friends can send you tickets as gifts by number."
   },
   "pro": {
     "eyebrow": "biletzel for organizers",
@@ -983,5 +1008,177 @@
     },
     "finalTitle": "Ready for your first launch?",
     "finalText": "Create your organizer account or sign in to the demo account and see the dashboard with fictional data."
+  },
+  "market": {
+    "buy": "Buy",
+    "was": "Was",
+    "save": "−{pct}%",
+    "vip": "VIP ticket",
+    "eventTitle": "Market: tickets from fans",
+    "eventText": "Tickets other fans put up for sale, at no more than 90% of what they paid. The ticket moves to your account once paid; the old QR stops working.",
+    "homeTitle": "Market",
+    "homeText": "Tickets resold by fans, always below what they paid.",
+    "seeAll": "See the whole Market",
+    "empty": "No tickets for resale right now.",
+    "pageText": "Fans who can't make it resell their tickets here, at no more than 90% of what they paid. You never see who sells, only the ticket and the price.",
+    "buyTitle": "Ticket from the Market",
+    "howItWorks": "The ticket is held for you for 10 minutes while you pay. Once paid it moves to your account with a new QR; the seller can't use it any more.",
+    "signIn": "Sign in to buy",
+    "hold": "Hold and pay",
+    "held": "Payments in Stripe test mode only. Test card: 4242 4242 4242 4242.",
+    "errors": {
+      "own_listing": "This is your own ticket on sale.",
+      "unavailable": "Someone else just bought or reserved this ticket.",
+      "not_found": "This ticket is no longer on the Market.",
+      "payments_not_configured": "Payments are not configured.",
+      "sign_in_required": "Sign in to buy.",
+      "failed": "Something went wrong. Please try again."
+    }
+  },
+  "wallet": {
+    "sell": "Sell",
+    "gift": "Gift",
+    "listed": "On the Market for {price}",
+    "unlist": "Take down",
+    "giftPending": "Sent as a gift to {to}, waiting to be claimed",
+    "cancelGift": "Cancel the gift",
+    "price": "Price ({currency})",
+    "cap": "You paid {paid}. You can ask at most {max} (90%).",
+    "fee": "biletzel fee (20%)",
+    "youGet": "You get",
+    "putOnMarket": "Put on the Market",
+    "giftHelp": "If they have a biletzel account (by email or phone), the ticket lands in it right away. Otherwise they get a link to create an account and claim it.",
+    "email": "Email",
+    "phone": "Phone",
+    "message": "Message (optional)",
+    "sendGift": "Send the gift",
+    "giftDelivered": "Done: the ticket is already in their account.",
+    "giftLinkReady": "They don't have an account yet. Send them the link below (we also emailed it, if you gave an address).",
+    "copy": "Copy",
+    "copied": "Copied",
+    "share": "Share",
+    "errors": {
+      "not_owner": "This ticket is no longer yours.",
+      "not_valid": "The ticket was used or voided.",
+      "event_over": "The event is over or was canceled.",
+      "locked": "The ticket is already on the Market or sent as a gift.",
+      "price_too_low": "The minimum price is 1.",
+      "price_over_cap": "The price is over 90% of what you paid.",
+      "no_recipient": "Add an email or a phone number.",
+      "self_gift": "You can't send a gift to yourself.",
+      "bad_email": "That email address doesn't look right.",
+      "not_cancellable": "This can no longer be canceled.",
+      "sign_in": "Sign in first.",
+      "failed": "Something went wrong. Please try again."
+    }
+  },
+  "gift": {
+    "eyebrow": "{name} sent you a ticket",
+    "claim": "Claim the ticket",
+    "claimAs": "It goes to the account of {name}.",
+    "signup": "Create an account and claim it",
+    "signin": "I already have an account",
+    "yours": "The ticket is already in your account, under My tickets.",
+    "taken": "This ticket was already claimed.",
+    "errors": {
+      "already_claimed": "Someone else already claimed this ticket.",
+      "cancelled": "The sender canceled this gift.",
+      "self_gift": "You can't claim your own gift.",
+      "not_found": "This link is no longer valid.",
+      "failed": "Something went wrong. Please try again."
+    }
+  },
+  "artist": {
+    "follow": "Follow",
+    "following": "Following",
+    "followers": "{count, plural, one {follower} other {followers}}",
+    "all": "← All artists",
+    "demoNotice": "Demo: {name} is a real artist, but the events on biletzel are fictional, made for this prototype. No real tickets exist.",
+    "sections": {
+      "launches": "Ticket launches",
+      "concerts": "Concerts",
+      "festivals": "Festivals",
+      "past": "Past shows"
+    },
+    "nothing": "No events announced yet. Follow to be the first to know.",
+    "listTitle": "Artists",
+    "listText": "Follow your favourite artists and see where they play, which festivals they're on and when tickets go on sale."
+  },
+  "orgTools": {
+    "nav": {
+      "label": "Organizer sections",
+      "events": "Events",
+      "venues": "Venues",
+      "promo": "Promo codes",
+      "staff": "Gate staff",
+      "payouts": "Payouts"
+    },
+    "backToDashboard": "Back to the dashboard",
+    "editTitle": "Edit the event",
+    "isCanceled": "This event is canceled.",
+    "fTitle": "Title",
+    "fStarts": "Date and time",
+    "fVenue": "Venue",
+    "ownVenue": "yours",
+    "fDescription": "Description (EN)",
+    "fDescriptionRo": "Description (RO)",
+    "save": "Save",
+    "cancelTitle": "Cancel the event",
+    "cancelText": "The event leaves the site, every paid order is refunded (Stripe test mode), Market listings are taken down and every ticket holder gets an email.",
+    "cancelConfirm": "I confirm I'm canceling “{title}” and refunding every ticket.",
+    "cancelNeedsConfirm": "Tick the confirmation to cancel.",
+    "cancelButton": "Cancel and refund",
+    "venuesTitle": "Your venues",
+    "venuesText": "Add the rooms you run events in. They show up when you create or edit events, only for you.",
+    "vName": "Venue name",
+    "vCity": "City",
+    "vCapacity": "Capacity",
+    "vAddress": "Address",
+    "vAdd": "Add the venue",
+    "vNone": "You haven't added any venue yet.",
+    "vCap": "{count} places",
+    "missing": "Fill in the required fields.",
+    "promoTitle": "Promo codes",
+    "promoText": "Codes that only work on your events: a percent or a fixed amount, on one event or all of them.",
+    "pCode": "Code",
+    "pKind": "Type",
+    "pFixed": "Fixed amount",
+    "pValue": "Value",
+    "pEvent": "Event",
+    "pAllEvents": "All my events",
+    "pMax": "Max uses",
+    "pTaken": "That code already exists. Pick another.",
+    "pCreate": "Create the code",
+    "pNone": "No codes yet.",
+    "pUses": "{uses} / {max} uses",
+    "pDisable": "Disable",
+    "pEnable": "Enable",
+    "staffTitle": "Gate staff",
+    "staffText": "Accounts that can only scan tickets at your events. They see no sales and can't change anything.",
+    "sName": "Name",
+    "sEmail": "Email",
+    "sPassword": "Password (min. 8 characters)",
+    "sHint": "You give them the password. After signing in they land straight in the scanner.",
+    "sTaken": "An account with this email already exists.",
+    "sCreate": "Create the account",
+    "sNone": "No staff yet.",
+    "sRemove": "Delete the account",
+    "payoutsTitle": "Payouts",
+    "payoutsTerms": "biletzel fee: {pct}% plus {fee} per ticket. Paid out: {schedule}.",
+    "payoutsPending": "The agreement is waiting for approval; standard terms apply until then.",
+    "schedule": {
+      "weekly": "weekly",
+      "after_event": "after the event",
+      "monthly": "monthly"
+    },
+    "pay": {
+      "event": "Event",
+      "gross": "Sales",
+      "fee": "Fee",
+      "refunds": "Refunds",
+      "net": "To receive"
+    },
+    "canceled": "canceled",
+    "payoutsNote": "Prototype: amounts come from test orders; no real payouts are made. Market resales are not included here."
   }
 }

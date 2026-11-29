@@ -211,3 +211,32 @@ export async function resetDemoData() {
   revalidateTag("events");
   redirect("/admin/login"); // the admin account itself was recreated
 }
+
+// ───────── Artists (created by the platform, on organizers' request) ─────────
+
+const slugify = (s: string) =>
+  s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 60);
+const GENRES = ["techno", "rock", "hip-hop", "indie", "jazz", "pop"];
+
+export async function createArtist(formData: FormData) {
+  const { db } = await requireAdmin();
+  const name = String(formData.get("name") ?? "").trim().slice(0, 80);
+  if (name.length < 2) return;
+  const genres = formData.getAll("genres").map(String).filter((g) => GENRES.includes(g));
+  const base = slugify(name) || "artist";
+  const { data: clash } = await db.from("artists").select("id").eq("slug", base).maybeSingle();
+  const { data: created } = await db
+    .from("artists")
+    .insert({ name, genres, slug: clash ? `${base}-${Date.now().toString(36)}` : base, real_person: formData.get("real") === "on" })
+    .select("id")
+    .single();
+  const requestId = String(formData.get("requestId") ?? "");
+  if (requestId && created) await db.from("artist_requests").update({ status: "created", artist_id: created.id }).eq("id", requestId);
+  back("/admin/catalog/artists");
+}
+
+export async function rejectArtistRequest(formData: FormData) {
+  const { db } = await requireAdmin();
+  await db.from("artist_requests").update({ status: "rejected" }).eq("id", String(formData.get("requestId")));
+  back("/admin/catalog/artists");
+}

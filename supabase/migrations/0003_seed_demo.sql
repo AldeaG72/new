@@ -402,48 +402,62 @@ begin
     ('176256e7-f452-4a8b-b4e3-189ffc5a12e3', null, 'Hangár Collective', 'hangar-collective', 'Central European touring network for Budapest and Prague.', 'Rețea de turnee din Europa Centrală, pentru Budapesta și Praga.', false, null),
     ('040aaf71-6fed-48cf-a73e-b6795a41bccb', null, 'Vistula Nights', 'vistula-nights', 'Warsaw and Vienna promoter for rock, indie and jazz.', 'Promoter din Varșovia și Viena pentru rock, indie și jazz.', false, null);
 
-  insert into public.artists (id, name, genres, image_url) values
-    ('6f5963f7-9375-4261-a819-464f44b4342d', 'Kalt Echo', array['techno']::text[], null),
-    ('dc6200d2-ed30-4450-9c37-9356ac1a2390', 'Mira Voss', array['techno']::text[], null),
-    ('7bf38984-b120-484c-8fa7-da1cbfabfe7c', 'Delta Nine', array['techno']::text[], null),
-    ('99a78c7a-0880-4ed4-b805-5a36f7ef20ac', 'Osmo Kahn', array['techno']::text[], null),
-    ('42de7537-9f9c-400b-ac42-29ab05adea3f', 'Trace Unit', array['techno']::text[], null),
-    ('ffc323ec-5ef3-49f2-a768-93f48f34e8ee', 'Lune Tierce', array['techno']::text[], null),
-    ('e4558c49-15f0-4dcb-9bd3-dfdd128e43f3', 'Nadia Ferro', array['techno']::text[], null),
-    ('9c86af71-d07a-49f9-834d-98098878eb89', 'Ferrum', array['techno']::text[], null),
-    ('f04c9a7a-f1b6-42c4-9223-ed56e650f6ec', 'The Copper Wolves', array['rock']::text[], null),
-    ('5be03e82-23a4-402c-b347-995239b325c8', 'Static Harbor', array['rock']::text[], null),
-    ('628d6555-1354-42bf-9ffa-486dadc7b0c3', 'Vesna Rae', array['rock','indie']::text[], null),
-    ('e861ce99-1a71-4c3f-bfc3-32b908553373', 'Brass Teeth', array['rock']::text[], null),
-    ('e1753f08-a18c-4024-9d45-318c1aea1fc8', 'Low Orbit Club', array['rock']::text[], null),
-    ('15b52524-e320-4886-8ef4-24505bcce566', 'Carmen Dust', array['rock']::text[], null),
-    ('291d02c2-87c5-4a58-984b-5e2eeef3e8f0', 'Raze MC', array['hip-hop']::text[], null),
-    ('c58331b7-0290-470f-83df-ef536b78082b', 'Kilo Sud', array['hip-hop']::text[], null),
-    ('718d249d-80c4-4995-b7f1-6225fb87c0ed', 'Yara Blaze', array['hip-hop']::text[], null),
-    ('6148c0ba-9d01-43ec-8463-d12e04f1ac1c', 'Dacian Flow', array['hip-hop']::text[], null),
-    ('a68b9f13-c3e3-4ba3-a0a1-81b77630d4b7', 'Nightshift Twins', array['hip-hop']::text[], null),
-    ('802458a1-8213-4297-9049-7e65ccb77557', 'Pavlo K', array['hip-hop']::text[], null),
-    ('c4740c29-b707-483d-94a5-c5f93c02fccd', 'Paper Lanterns', array['indie']::text[], null),
-    ('cabb4506-ffa0-484c-927c-531ab1b9311c', 'Sorina Vale', array['indie']::text[], null),
-    ('a4175de4-66eb-44d8-8144-9de482a73d70', 'Tidepool', array['indie']::text[], null),
-    ('b5cf32b6-a39f-497c-aca5-f3f211f2a6b4', 'The Quiet Hours', array['indie']::text[], null),
-    ('1008dde7-1c28-46dd-bb2b-d583337807fd', 'Moth & Meridian', array['indie']::text[], null),
-    ('b149a9c2-3b9d-414a-80ed-8396280714f6', 'Iris Novak', array['indie','pop']::text[], null),
-    ('2e0bf49a-e79f-41a2-af9d-bce60be74886', 'Atlas Garden', array['indie']::text[], null),
-    ('6d5f1fcf-f0f3-4163-bea8-d68b153d7e67', 'Teodor Ana Quartet', array['jazz']::text[], null),
-    ('717fc709-9422-4375-a517-4841632d0bfd', 'Blue Iris Trio', array['jazz']::text[], null),
-    ('2e586e64-3787-471e-ab77-58dc7bbc2a2a', 'Saxofonia', array['jazz']::text[], null),
-    ('eede904f-e7b7-4ca1-911b-73734a439721', 'Elena Mirescu', array['jazz']::text[], null),
-    ('03f0256e-3888-41c6-8df1-de7221bd449a', 'Night Bloom Ensemble', array['jazz']::text[], null),
-    ('623daeb6-216a-4264-8776-efa2e88ef524', 'Hugo Lisi', array['jazz']::text[], null),
-    ('3d8f83fb-4613-426f-8c78-445f7708cbeb', 'Neon Mae', array['pop']::text[], null),
-    ('78dc2d36-519d-4bf6-a674-281ab69dc6ba', 'Cora Bloom', array['pop']::text[], null),
-    ('c49be79e-a89a-45f8-b0e7-dddef5f28014', 'Sunday Club', array['pop']::text[], null),
-    ('3ca9d8ef-0640-448b-966a-fed3b46dc94f', 'Luma Rey', array['pop']::text[], null),
-    ('2084e1ec-eff4-4ac2-853c-f8d013da7fe2', 'Ravi & The Glow', array['pop']::text[], null),
-    ('9dc6a17a-f5af-4a3e-b448-f22e0a456482', 'Ada June', array['pop']::text[], null),
-    ('4375a45c-f65a-49d6-bdb9-54cc6aa08db2', 'Bright Avenue', array['pop']::text[], null)
-  on conflict (id) do update set name = excluded.name, genres = excluded.genres;
+  insert into public.artists (id, name, genres, image_url, slug, real_person) values
+    ('6f5963f7-9375-4261-a819-464f44b4342d', 'Kalt Echo', array['techno']::text[], null, 'kalt-echo', false),
+    ('dc6200d2-ed30-4450-9c37-9356ac1a2390', 'Mira Voss', array['techno']::text[], null, 'mira-voss', false),
+    ('7bf38984-b120-484c-8fa7-da1cbfabfe7c', 'Delta Nine', array['techno']::text[], null, 'delta-nine', false),
+    ('99a78c7a-0880-4ed4-b805-5a36f7ef20ac', 'Osmo Kahn', array['techno']::text[], null, 'osmo-kahn', false),
+    ('42de7537-9f9c-400b-ac42-29ab05adea3f', 'Trace Unit', array['techno']::text[], null, 'trace-unit', false),
+    ('ffc323ec-5ef3-49f2-a768-93f48f34e8ee', 'Lune Tierce', array['techno']::text[], null, 'lune-tierce', false),
+    ('e4558c49-15f0-4dcb-9bd3-dfdd128e43f3', 'Nadia Ferro', array['techno']::text[], null, 'nadia-ferro', false),
+    ('9c86af71-d07a-49f9-834d-98098878eb89', 'Ferrum', array['techno']::text[], null, 'ferrum', false),
+    ('f04c9a7a-f1b6-42c4-9223-ed56e650f6ec', 'The Copper Wolves', array['rock']::text[], null, 'the-copper-wolves', false),
+    ('5be03e82-23a4-402c-b347-995239b325c8', 'Static Harbor', array['rock']::text[], null, 'static-harbor', false),
+    ('628d6555-1354-42bf-9ffa-486dadc7b0c3', 'Vesna Rae', array['rock','indie']::text[], null, 'vesna-rae', false),
+    ('e861ce99-1a71-4c3f-bfc3-32b908553373', 'Brass Teeth', array['rock']::text[], null, 'brass-teeth', false),
+    ('e1753f08-a18c-4024-9d45-318c1aea1fc8', 'Low Orbit Club', array['rock']::text[], null, 'low-orbit-club', false),
+    ('15b52524-e320-4886-8ef4-24505bcce566', 'Carmen Dust', array['rock']::text[], null, 'carmen-dust', false),
+    ('291d02c2-87c5-4a58-984b-5e2eeef3e8f0', 'Raze MC', array['hip-hop']::text[], null, 'raze-mc', false),
+    ('c58331b7-0290-470f-83df-ef536b78082b', 'Kilo Sud', array['hip-hop']::text[], null, 'kilo-sud', false),
+    ('718d249d-80c4-4995-b7f1-6225fb87c0ed', 'Yara Blaze', array['hip-hop']::text[], null, 'yara-blaze', false),
+    ('6148c0ba-9d01-43ec-8463-d12e04f1ac1c', 'Dacian Flow', array['hip-hop']::text[], null, 'dacian-flow', false),
+    ('a68b9f13-c3e3-4ba3-a0a1-81b77630d4b7', 'Nightshift Twins', array['hip-hop']::text[], null, 'nightshift-twins', false),
+    ('802458a1-8213-4297-9049-7e65ccb77557', 'Pavlo K', array['hip-hop']::text[], null, 'pavlo-k', false),
+    ('c4740c29-b707-483d-94a5-c5f93c02fccd', 'Paper Lanterns', array['indie']::text[], null, 'paper-lanterns', false),
+    ('cabb4506-ffa0-484c-927c-531ab1b9311c', 'Sorina Vale', array['indie']::text[], null, 'sorina-vale', false),
+    ('a4175de4-66eb-44d8-8144-9de482a73d70', 'Tidepool', array['indie']::text[], null, 'tidepool', false),
+    ('b5cf32b6-a39f-497c-aca5-f3f211f2a6b4', 'The Quiet Hours', array['indie']::text[], null, 'the-quiet-hours', false),
+    ('1008dde7-1c28-46dd-bb2b-d583337807fd', 'Moth & Meridian', array['indie']::text[], null, 'moth-meridian', false),
+    ('b149a9c2-3b9d-414a-80ed-8396280714f6', 'Iris Novak', array['indie','pop']::text[], null, 'iris-novak', false),
+    ('2e0bf49a-e79f-41a2-af9d-bce60be74886', 'Atlas Garden', array['indie']::text[], null, 'atlas-garden', false),
+    ('6d5f1fcf-f0f3-4163-bea8-d68b153d7e67', 'Teodor Ana Quartet', array['jazz']::text[], null, 'teodor-ana-quartet', false),
+    ('717fc709-9422-4375-a517-4841632d0bfd', 'Blue Iris Trio', array['jazz']::text[], null, 'blue-iris-trio', false),
+    ('2e586e64-3787-471e-ab77-58dc7bbc2a2a', 'Saxofonia', array['jazz']::text[], null, 'saxofonia', false),
+    ('eede904f-e7b7-4ca1-911b-73734a439721', 'Elena Mirescu', array['jazz']::text[], null, 'elena-mirescu', false),
+    ('03f0256e-3888-41c6-8df1-de7221bd449a', 'Night Bloom Ensemble', array['jazz']::text[], null, 'night-bloom-ensemble', false),
+    ('623daeb6-216a-4264-8776-efa2e88ef524', 'Hugo Lisi', array['jazz']::text[], null, 'hugo-lisi', false),
+    ('3d8f83fb-4613-426f-8c78-445f7708cbeb', 'Neon Mae', array['pop']::text[], null, 'neon-mae', false),
+    ('78dc2d36-519d-4bf6-a674-281ab69dc6ba', 'Cora Bloom', array['pop']::text[], null, 'cora-bloom', false),
+    ('c49be79e-a89a-45f8-b0e7-dddef5f28014', 'Sunday Club', array['pop']::text[], null, 'sunday-club', false),
+    ('3ca9d8ef-0640-448b-966a-fed3b46dc94f', 'Luma Rey', array['pop']::text[], null, 'luma-rey', false),
+    ('2084e1ec-eff4-4ac2-853c-f8d013da7fe2', 'Ravi & The Glow', array['pop']::text[], null, 'ravi-the-glow', false),
+    ('9dc6a17a-f5af-4a3e-b448-f22e0a456482', 'Ada June', array['pop']::text[], null, 'ada-june', false),
+    ('4375a45c-f65a-49d6-bdb9-54cc6aa08db2', 'Bright Avenue', array['pop']::text[], null, 'bright-avenue', false),
+    ('17fdb4c6-0ea9-4b08-86d3-2db2bda6a170', 'Killa Fonic', array['hip-hop']::text[], null, 'killa-fonic', true),
+    ('84828849-1073-4527-be0a-4a1961c7bd43', 'Irina Rimes', array['pop']::text[], null, 'irina-rimes', true),
+    ('64501bab-41fd-4933-bb40-2bff6edc941f', 'The Motans', array['pop','indie']::text[], null, 'the-motans', true),
+    ('53897fab-7431-489f-b3ce-5bb3c97fdaaf', 'Carla''s Dreams', array['pop']::text[], null, 'carla-s-dreams', true),
+    ('3588c7e6-0545-46f2-aa47-75a2777f1086', 'Alina Eremia', array['pop']::text[], null, 'alina-eremia', true),
+    ('0864549c-eec9-46fe-8f17-48c48736c2ca', 'Antonia', array['pop']::text[], null, 'antonia', true),
+    ('ba37c67f-bedd-4f63-8816-5b9390ea3b37', 'Alex Velea', array['pop','hip-hop']::text[], null, 'alex-velea', true),
+    ('0369430c-cca2-4b2c-8c30-afdc3be093ec', 'Erika Isac', array['pop']::text[], null, 'erika-isac', true),
+    ('d74cf808-6538-4d04-9625-547893a125ec', 'Inna', array['pop']::text[], null, 'inna', true),
+    ('dc35f1de-3504-41de-8606-d7aaedf468e2', 'Eva Timush', array['pop']::text[], null, 'eva-timush', true),
+    ('be84bec8-87c3-48a2-9d6a-08b046355006', 'Minelli', array['pop']::text[], null, 'minelli', true),
+    ('59367315-e728-4123-be02-19c52d39eff7', 'Rareș', array['pop','indie']::text[], null, 'rares', true),
+    ('f7354c54-e469-4a2c-81db-de6ce1dd10a4', 'Noua Unspe', array['rock']::text[], null, 'noua-unspe', true),
+    ('43bd12db-956c-4fbf-a1d1-6fcb006ae4b7', 'Holy Molly', array['pop']::text[], null, 'holy-molly', true)
+  on conflict (id) do update set name = excluded.name, genres = excluded.genres, slug = excluded.slug, real_person = excluded.real_person;
 
   insert into public.events (id, organizer_id, venue_id, title, slug, description, description_ro, genres,
                              starts_at, ends_at, cover_image_url, status, onsale_at, max_per_order, currency,
@@ -584,42 +598,70 @@ begin
      'Hala Fabricii: Lune Tierce brings Lune Tierce & Osmo Kahn to Hala Fabricii for a long night of hypnotic techno on a heavy sound system. Doors open at 22:00, last entry 02:00. Strictly 18+.', 'Hala Fabricii: Lune Tierce îi aduce pe Lune Tierce & Osmo Kahn la Hala Fabricii, pentru o noapte lungă de techno hipnotic, pe un sistem de sunet serios. Porțile se deschid la 22:00, ultima intrare la 02:00. Strict 18+.', array['techno']::text[], v_day0 + interval '56 days' + interval '18 hours', v_day0 + interval '56 days' + interval '18 hours' + interval '5 hours', '/covers/techno-2.jpg',
      'on_sale'::public.event_status, v_day0 + interval '-3 days' + interval '9 hours', 4, 'RON', 600, false,
      false, 12537),
+    ('d17ef960-8f58-4c0a-92a5-f4a4fdef5efa', '2b82cf3e-e36c-4c46-86b2-0cfe59a60bc6', '1b20985f-95af-4137-800b-c4f7623d5337', 'The Motans: Concert de iarnă', 'the-motans-cluj-winter',
+     'The Motans bring their full live show to Hala Fabricii for The Motans: Concert de iarnă: big production, lights and every hit. Doors 18:30.', 'The Motans aduc show-ul complet la Hala Fabricii pentru The Motans: Concert de iarnă: producție mare, lumini și toate hiturile. Acces 18:30.', array['pop','indie']::text[], v_day0 + interval '24 days' + interval '18 hours', v_day0 + interval '24 days' + interval '18 hours' + interval '5 hours', '/covers/pop-1.jpg',
+     'on_sale'::public.event_status, v_day0 + interval '-20 days' + interval '9 hours', 4, 'RON', 400, true,
+     false, 10450),
+    ('b3501221-ae41-4d51-8e72-b6853146768d', '2b82cf3e-e36c-4c46-86b2-0cfe59a60bc6', 'ed9e1683-9eb2-4633-aceb-c60b2b0f5303', 'Noua Unspe: Unplugged', 'noua-unspe-subsol',
+     'Noua Unspe play Clubul Subsol for Noua Unspe: Unplugged: loud guitars, sing-along choruses and a crowd that knows every word. Doors 19:00, show 20:30.', 'Noua Unspe cântă la Clubul Subsol pentru Noua Unspe: Unplugged: chitări tari, refrene cântate de toată sala și un public care știe fiecare vers. Acces 19:00, concert 20:30.', array['rock']::text[], v_day0 + interval '16 days' + interval '18 hours', v_day0 + interval '16 days' + interval '18 hours' + interval '5 hours', '/covers/rock-1.jpg',
+     'on_sale'::public.event_status, v_day0 + interval '-30 days' + interval '9 hours', 4, 'RON', 400, true,
+     false, 3607),
+    ('18427396-82bb-4cdc-a980-4986a1981c60', '3e191ce4-b533-4256-a544-8fd40abff812', 'dca576be-b353-47f4-93b6-41ea6b5368a4', 'Killa Fonic Live', 'killa-fonic-depoul',
+     'Killa Fonic Live with Killa Fonic at Depoul Vechi. Live band, guest verses and an after-party with local DJs. Doors 20:00.', 'Killa Fonic Live cu Killa Fonic la Depoul Vechi. Trupă live, invitați surpriză și after-party cu DJ locali. Acces 20:00.', array['hip-hop']::text[], v_day0 + interval '21 days' + interval '18 hours', v_day0 + interval '21 days' + interval '18 hours' + interval '5 hours', '/covers/hip-hop-3.jpg',
+     'on_sale'::public.event_status, v_day0 + interval '-20 days' + interval '9 hours', 4, 'RON', 600, false,
+     false, 31853),
+    ('de60a676-e945-475e-b87b-f35abd832df2', '3e191ce4-b533-4256-a544-8fd40abff812', '182fd501-915b-4aa1-8729-068d3cee8ebd', 'Irina Rimes: Seară acustică', 'irina-rimes-sala-lumina',
+     'Irina Rimes bring their full live show to Sala Lumina for Irina Rimes: Seară acustică: big production, lights and every hit. Doors 18:30.', 'Irina Rimes aduc show-ul complet la Sala Lumina pentru Irina Rimes: Seară acustică: producție mare, lumini și toate hiturile. Acces 18:30.', array['pop']::text[], v_day0 + interval '50 days' + interval '18 hours', v_day0 + interval '50 days' + interval '18 hours' + interval '5 hours', '/covers/pop-2.jpg',
+     'on_sale'::public.event_status, v_day0 + interval '-3 days' + interval '9 hours', 4, 'RON', 600, false,
+     false, 65605),
+    ('45effddc-e53b-4f2e-8d91-7338fd8fe42e', '3e191ce4-b533-4256-a544-8fd40abff812', '182fd501-915b-4aa1-8729-068d3cee8ebd', 'Carla''s Dreams: Show', 'carlas-dreams-show',
+     'Carla''s Dreams bring their full live show to Sala Lumina for Carla''s Dreams: Show: big production, lights and every hit. Doors 18:30.', 'Carla''s Dreams aduc show-ul complet la Sala Lumina pentru Carla''s Dreams: Show: producție mare, lumini și toate hiturile. Acces 18:30.', array['pop']::text[], v_day0 + interval '64 days' + interval '18 hours', v_day0 + interval '64 days' + interval '18 hours' + interval '5 hours', '/covers/pop-3.jpg',
+     'published'::public.event_status, v_day0 + interval '3 days' + interval '9 hours', 4, 'RON', 600, false,
+     false, 349),
+    ('9f8501cb-d490-4ddf-9111-6b33f552b147', '2b82cf3e-e36c-4c46-86b2-0cfe59a60bc6', '1b20985f-95af-4137-800b-c4f7623d5337', 'Pop Nights Cluj', 'pop-nights-cluj',
+     'Erika Isac, Eva Timush & Rareș bring their full live show to Hala Fabricii for Pop Nights Cluj: big production, lights and every hit. Doors 18:30.', 'Erika Isac, Eva Timush & Rareș aduc show-ul complet la Hala Fabricii pentru Pop Nights Cluj: producție mare, lumini și toate hiturile. Acces 18:30.', array['pop']::text[], v_day0 + interval '40 days' + interval '18 hours', v_day0 + interval '40 days' + interval '18 hours' + interval '5 hours', '/covers/pop-4.jpg',
+     'on_sale'::public.event_status, v_day0 + interval '-3 days' + interval '9 hours', 4, 'RON', 400, true,
+     false, 7522),
+    ('cd84bc71-0e7d-4d6f-b446-038dda82511f', '3e191ce4-b533-4256-a544-8fd40abff812', '182fd501-915b-4aa1-8729-068d3cee8ebd', 'Summer Lights Festival (demo)', 'summer-lights-festival',
+     'Inna, Alina Eremia, Antonia, Alex Velea, Holy Molly & Minelli bring their full live show to Sala Lumina for Summer Lights Festival (demo): big production, lights and every hit. Doors 18:30.', 'Inna, Alina Eremia, Antonia, Alex Velea, Holy Molly & Minelli aduc show-ul complet la Sala Lumina pentru Summer Lights Festival (demo): producție mare, lumini și toate hiturile. Acces 18:30.', array['pop']::text[], v_day0 + interval '110 days' + interval '18 hours', v_day0 + interval '110 days' + interval '18 hours' + interval '5 hours', '/covers/pop-1.jpg',
+     'on_sale'::public.event_status, v_day0 + interval '-3 days' + interval '9 hours', 4, 'RON', 600, false,
+     false, 32512),
     ('6ba2de30-c627-4cf8-80a5-afd8515b4378', '3e191ce4-b533-4256-a544-8fd40abff812', '182fd501-915b-4aa1-8729-068d3cee8ebd', 'Bucharest Beat Marathon', 'bucharest-beat-marathon',
-     'Bucharest Beat Marathon with Raze MC & Kilo Sud at Sala Lumina. Live band, guest verses and an after-party with local DJs. Doors 20:00.', 'Bucharest Beat Marathon cu Raze MC & Kilo Sud la Sala Lumina. Trupă live, invitați surpriză și after-party cu DJ locali. Acces 20:00.', array['hip-hop','pop']::text[], v_day0 + interval '102 days' + interval '18 hours', v_day0 + interval '102 days' + interval '18 hours' + interval '5 hours', '/covers/hip-hop-3.jpg',
+     'Bucharest Beat Marathon with Dacian Flow at Sala Lumina. Live band, guest verses and an after-party with local DJs. Doors 20:00.', 'Bucharest Beat Marathon cu Dacian Flow la Sala Lumina. Trupă live, invitați surpriză și after-party cu DJ locali. Acces 20:00.', array['hip-hop','pop']::text[], v_day0 + interval '102 days' + interval '18 hours', v_day0 + interval '102 days' + interval '18 hours' + interval '5 hours', '/covers/hip-hop-4.jpg',
      'on_sale'::public.event_status, v_day0 + interval '-3 days' + interval '9 hours', 4, 'RON', 600, false,
-     false, 19000),
+     false, 27558),
     ('e852e6ad-9d38-4d57-a361-da65e735220b', '3e191ce4-b533-4256-a544-8fd40abff812', '7596d7da-204c-4816-83b5-64feeb495a32', 'Kilo Sud & Friends', 'kilo-sud-and-friends',
-     'Kilo Sud & Friends with Kilo Sud & Nightshift Twins at Grădina Tei. Live band, guest verses and an after-party with local DJs. Doors 20:00.', 'Kilo Sud & Friends cu Kilo Sud & Nightshift Twins la Grădina Tei. Trupă live, invitați surpriză și after-party cu DJ locali. Acces 20:00.', array['hip-hop']::text[], v_day0 + interval '70 days' + interval '18 hours', v_day0 + interval '70 days' + interval '18 hours' + interval '5 hours', '/covers/hip-hop-4.jpg',
+     'Kilo Sud & Friends with Kilo Sud & Nightshift Twins at Grădina Tei. Live band, guest verses and an after-party with local DJs. Doors 20:00.', 'Kilo Sud & Friends cu Kilo Sud & Nightshift Twins la Grădina Tei. Trupă live, invitați surpriză și after-party cu DJ locali. Acces 20:00.', array['hip-hop']::text[], v_day0 + interval '70 days' + interval '18 hours', v_day0 + interval '70 days' + interval '18 hours' + interval '5 hours', '/covers/hip-hop-2.jpg',
      'on_sale'::public.event_status, v_day0 + interval '-3 days' + interval '9 hours', 4, 'RON', 600, false,
-     false, 5236),
+     false, 4090),
     ('4cd7e3d7-b058-4e1f-97e7-234702fcd8ff', '3e191ce4-b533-4256-a544-8fd40abff812', 'ed9e1683-9eb2-4633-aceb-c60b2b0f5303', 'Moth & Meridian Unplugged', 'moth-meridian-unplugged',
      'An intimate evening at Clubul Subsol: Moth & Meridian perform new songs and old favourites at Moth & Meridian Unplugged. Doors 19:30, seated and standing areas.', 'O seară intimă la Clubul Subsol: Moth & Meridian cântă piese noi și preferatele publicului la Moth & Meridian Unplugged. Acces 19:30, zone cu locuri și în picioare.', array['indie']::text[], v_day0 + interval '84 days' + interval '18 hours', v_day0 + interval '84 days' + interval '18 hours' + interval '5 hours', '/covers/indie-3.jpg',
      'on_sale'::public.event_status, v_day0 + interval '-3 days' + interval '9 hours', 4, 'RON', 600, false,
-     false, 2090),
+     false, 1955),
     ('1f443f27-91e9-4e47-bd4c-e5bba00c4d3b', '3e191ce4-b533-4256-a544-8fd40abff812', '182fd501-915b-4aa1-8729-068d3cee8ebd', 'Last Light Festival', 'last-light-festival',
-     'Neon Mae, Bright Avenue, Paper Lanterns & Ravi & The Glow bring their full live show to Sala Lumina for Last Light Festival: big production, lights and every hit. Doors 18:30.', 'Neon Mae, Bright Avenue, Paper Lanterns & Ravi & The Glow aduc show-ul complet la Sala Lumina pentru Last Light Festival: producție mare, lumini și toate hiturile. Acces 18:30.', array['pop','indie']::text[], v_day0 + interval '118 days' + interval '18 hours', v_day0 + interval '118 days' + interval '18 hours' + interval '5 hours', '/covers/pop-1.jpg',
+     'Neon Mae, Bright Avenue, Paper Lanterns & Ravi & The Glow bring their full live show to Sala Lumina for Last Light Festival: big production, lights and every hit. Doors 18:30.', 'Neon Mae, Bright Avenue, Paper Lanterns & Ravi & The Glow aduc show-ul complet la Sala Lumina pentru Last Light Festival: producție mare, lumini și toate hiturile. Acces 18:30.', array['pop','indie']::text[], v_day0 + interval '118 days' + interval '18 hours', v_day0 + interval '118 days' + interval '18 hours' + interval '5 hours', '/covers/pop-2.jpg',
      'on_sale'::public.event_status, v_day0 + interval '-3 days' + interval '9 hours', 4, 'RON', 600, false,
-     false, 7774),
+     false, 11236),
     ('ca598670-59f4-4674-8147-42d4e65d0b10', '4752cfbb-6b57-4dc5-a586-30171d46f645', '572e5df4-2305-4942-939a-954cea2a5486', 'Autumn Static', 'autumn-static',
-     'Carmen Dust play De Loods for Autumn Static: loud guitars, sing-along choruses and a crowd that knows every word. Doors 19:00, show 20:30.', 'Carmen Dust cântă la De Loods pentru Autumn Static: chitări tari, refrene cântate de toată sala și un public care știe fiecare vers. Acces 19:00, concert 20:30.', array['rock']::text[], v_day0 + interval '-12 days' + interval '18 hours', v_day0 + interval '-12 days' + interval '18 hours' + interval '5 hours', '/covers/rock-1.jpg',
-     'ended'::public.event_status, v_day0 + interval '-49 days' + interval '9 hours', 4, 'EUR', 600, false,
-     false, 13484),
+     'The Copper Wolves & Static Harbor play De Loods for Autumn Static: loud guitars, sing-along choruses and a crowd that knows every word. Doors 19:00, show 20:30.', 'The Copper Wolves & Static Harbor cântă la De Loods pentru Autumn Static: chitări tari, refrene cântate de toată sala și un public care știe fiecare vers. Acces 19:00, concert 20:30.', array['rock']::text[], v_day0 + interval '-12 days' + interval '18 hours', v_day0 + interval '-12 days' + interval '18 hours' + interval '5 hours', '/covers/rock-2.jpg',
+     'ended'::public.event_status, v_day0 + interval '-59 days' + interval '9 hours', 4, 'EUR', 600, false,
+     false, 14636),
     ('0e7abb2c-f3c4-47fc-b4f2-d30c3abe0ff4', 'bf00e680-b682-4b84-a749-c5e04ec4a974', '0f4e1f3b-d898-4e5d-81e7-b5d70d9fbced', 'Tiefton Closing', 'tiefton-closing',
-     'Tiefton Closing brings Lune Tierce to Halle am Kanal for a long night of hypnotic techno on a heavy sound system. Doors open at 22:00, last entry 02:00. Strictly 18+.', 'Tiefton Closing îi aduce pe Lune Tierce la Halle am Kanal, pentru o noapte lungă de techno hipnotic, pe un sistem de sunet serios. Porțile se deschid la 22:00, ultima intrare la 02:00. Strict 18+.', array['techno']::text[], v_day0 + interval '-30 days' + interval '18 hours', v_day0 + interval '-30 days' + interval '18 hours' + interval '5 hours', '/covers/techno-3.jpg',
-     'ended'::public.event_status, v_day0 + interval '-72 days' + interval '9 hours', 4, 'EUR', 600, false,
-     false, 60410),
+     'Tiefton Closing brings Osmo Kahn to Halle am Kanal for a long night of hypnotic techno on a heavy sound system. Doors open at 22:00, last entry 02:00. Strictly 18+.', 'Tiefton Closing îi aduce pe Osmo Kahn la Halle am Kanal, pentru o noapte lungă de techno hipnotic, pe un sistem de sunet serios. Porțile se deschid la 22:00, ultima intrare la 02:00. Strict 18+.', array['techno']::text[], v_day0 + interval '-30 days' + interval '18 hours', v_day0 + interval '-30 days' + interval '18 hours' + interval '5 hours', '/covers/techno-3.jpg',
+     'ended'::public.event_status, v_day0 + interval '-63 days' + interval '9 hours', 4, 'EUR', 600, false,
+     false, 72988),
     ('d71b4e31-951d-4d6d-a671-01bd93388001', '3e191ce4-b533-4256-a544-8fd40abff812', '7596d7da-204c-4816-83b5-64feeb495a32', 'Cerc Jazz Evening', 'cerc-jazz-evening',
-     'Cerc Jazz Evening: Saxofonia at Grădina Tei, two sets with a short break. Table service available. Doors 19:00, first set 20:00.', 'Cerc Jazz Evening: Saxofonia la Grădina Tei, două seturi cu o pauză scurtă. Servire la masă. Acces 19:00, primul set la 20:00.', array['jazz']::text[], v_day0 + interval '-9 days' + interval '18 hours', v_day0 + interval '-9 days' + interval '18 hours' + interval '5 hours', '/covers/jazz-1.jpg',
-     'ended'::public.event_status, v_day0 + interval '-57 days' + interval '9 hours', 4, 'RON', 600, false,
-     false, 10418),
+     'Cerc Jazz Evening: Teodor Ana Quartet at Grădina Tei, two sets with a short break. Table service available. Doors 19:00, first set 20:00.', 'Cerc Jazz Evening: Teodor Ana Quartet la Grădina Tei, două seturi cu o pauză scurtă. Servire la masă. Acces 19:00, primul set la 20:00.', array['jazz']::text[], v_day0 + interval '-9 days' + interval '18 hours', v_day0 + interval '-9 days' + interval '18 hours' + interval '5 hours', '/covers/jazz-1.jpg',
+     'ended'::public.event_status, v_day0 + interval '-55 days' + interval '9 hours', 4, 'RON', 600, false,
+     false, 9464),
     ('dbc9f51e-7002-4808-84d2-90c6f25e452c', 'f98449cf-256e-4bdb-b08d-aac7d2a98923', '46362608-1112-48fe-91f8-049cc839c676', 'Lisboa Indie Night', 'lisboa-indie-night',
-     'An intimate evening at Armazém 14: Iris Novak, Tidepool & Moth & Meridian perform new songs and old favourites at Lisboa Indie Night. Doors 19:30, seated and standing areas.', 'O seară intimă la Armazém 14: Iris Novak, Tidepool & Moth & Meridian cântă piese noi și preferatele publicului la Lisboa Indie Night. Acces 19:30, zone cu locuri și în picioare.', array['indie']::text[], v_day0 + interval '-40 days' + interval '18 hours', v_day0 + interval '-40 days' + interval '18 hours' + interval '5 hours', '/covers/indie-4.jpg',
-     'ended'::public.event_status, v_day0 + interval '-84 days' + interval '9 hours', 4, 'EUR', 600, false,
-     false, 8351),
+     'An intimate evening at Armazém 14: Sorina Vale & Atlas Garden perform new songs and old favourites at Lisboa Indie Night. Doors 19:30, seated and standing areas.', 'O seară intimă la Armazém 14: Sorina Vale & Atlas Garden cântă piese noi și preferatele publicului la Lisboa Indie Night. Acces 19:30, zone cu locuri și în picioare.', array['indie']::text[], v_day0 + interval '-40 days' + interval '18 hours', v_day0 + interval '-40 days' + interval '18 hours' + interval '5 hours', '/covers/indie-4.jpg',
+     'ended'::public.event_status, v_day0 + interval '-83 days' + interval '9 hours', 4, 'EUR', 600, false,
+     false, 13529),
     ('c50711e9-e9e6-48a7-85fa-6a69e97d0163', '3e191ce4-b533-4256-a544-8fd40abff812', 'ed9e1683-9eb2-4633-aceb-c60b2b0f5303', 'Raze MC Live', 'raze-mc-live',
-     'Raze MC Live with Raze MC at Clubul Subsol. Live band, guest verses and an after-party with local DJs. Doors 20:00.', 'Raze MC Live cu Raze MC la Clubul Subsol. Trupă live, invitați surpriză și after-party cu DJ locali. Acces 20:00.', array['hip-hop']::text[], v_day0 + interval '-25 days' + interval '18 hours', v_day0 + interval '-25 days' + interval '18 hours' + interval '5 hours', '/covers/hip-hop-2.jpg',
-     'ended'::public.event_status, v_day0 + interval '-72 days' + interval '9 hours', 4, 'RON', 600, false,
-     false, 6513);
+     'Raze MC Live with Raze MC at Clubul Subsol. Live band, guest verses and an after-party with local DJs. Doors 20:00.', 'Raze MC Live cu Raze MC la Clubul Subsol. Trupă live, invitați surpriză și after-party cu DJ locali. Acces 20:00.', array['hip-hop']::text[], v_day0 + interval '-25 days' + interval '18 hours', v_day0 + interval '-25 days' + interval '18 hours' + interval '5 hours', '/covers/hip-hop-3.jpg',
+     'ended'::public.event_status, v_day0 + interval '-77 days' + interval '9 hours', 4, 'RON', 600, false,
+     false, 4564);
 
   insert into public.event_artists (event_id, artist_id, billing_order) values
     ('fa451091-b6dd-4333-820d-8fe552f4bdb3', 'c4740c29-b707-483d-94a5-c5f93c02fccd', 0),
@@ -691,8 +733,21 @@ begin
     ('d064b479-1d74-4323-bb57-926d199fbf3b', '628d6555-1354-42bf-9ffa-486dadc7b0c3', 1),
     ('aeba9dff-1b44-46a7-9859-e59be867738b', 'ffc323ec-5ef3-49f2-a768-93f48f34e8ee', 0),
     ('aeba9dff-1b44-46a7-9859-e59be867738b', '99a78c7a-0880-4ed4-b805-5a36f7ef20ac', 1),
-    ('6ba2de30-c627-4cf8-80a5-afd8515b4378', '291d02c2-87c5-4a58-984b-5e2eeef3e8f0', 0),
-    ('6ba2de30-c627-4cf8-80a5-afd8515b4378', 'c58331b7-0290-470f-83df-ef536b78082b', 1),
+    ('d17ef960-8f58-4c0a-92a5-f4a4fdef5efa', '64501bab-41fd-4933-bb40-2bff6edc941f', 0),
+    ('b3501221-ae41-4d51-8e72-b6853146768d', 'f7354c54-e469-4a2c-81db-de6ce1dd10a4', 0),
+    ('18427396-82bb-4cdc-a980-4986a1981c60', '17fdb4c6-0ea9-4b08-86d3-2db2bda6a170', 0),
+    ('de60a676-e945-475e-b87b-f35abd832df2', '84828849-1073-4527-be0a-4a1961c7bd43', 0),
+    ('45effddc-e53b-4f2e-8d91-7338fd8fe42e', '53897fab-7431-489f-b3ce-5bb3c97fdaaf', 0),
+    ('9f8501cb-d490-4ddf-9111-6b33f552b147', '0369430c-cca2-4b2c-8c30-afdc3be093ec', 0),
+    ('9f8501cb-d490-4ddf-9111-6b33f552b147', 'dc35f1de-3504-41de-8606-d7aaedf468e2', 1),
+    ('9f8501cb-d490-4ddf-9111-6b33f552b147', '59367315-e728-4123-be02-19c52d39eff7', 2),
+    ('cd84bc71-0e7d-4d6f-b446-038dda82511f', 'd74cf808-6538-4d04-9625-547893a125ec', 0),
+    ('cd84bc71-0e7d-4d6f-b446-038dda82511f', '3588c7e6-0545-46f2-aa47-75a2777f1086', 1),
+    ('cd84bc71-0e7d-4d6f-b446-038dda82511f', '0864549c-eec9-46fe-8f17-48c48736c2ca', 2),
+    ('cd84bc71-0e7d-4d6f-b446-038dda82511f', 'ba37c67f-bedd-4f63-8816-5b9390ea3b37', 3),
+    ('cd84bc71-0e7d-4d6f-b446-038dda82511f', '43bd12db-956c-4fbf-a1d1-6fcb006ae4b7', 4),
+    ('cd84bc71-0e7d-4d6f-b446-038dda82511f', 'be84bec8-87c3-48a2-9d6a-08b046355006', 5),
+    ('6ba2de30-c627-4cf8-80a5-afd8515b4378', '6148c0ba-9d01-43ec-8463-d12e04f1ac1c', 0),
     ('e852e6ad-9d38-4d57-a361-da65e735220b', 'c58331b7-0290-470f-83df-ef536b78082b', 0),
     ('e852e6ad-9d38-4d57-a361-da65e735220b', 'a68b9f13-c3e3-4ba3-a0a1-81b77630d4b7', 1),
     ('4cd7e3d7-b058-4e1f-97e7-234702fcd8ff', '1008dde7-1c28-46dd-bb2b-d583337807fd', 0),
@@ -700,12 +755,12 @@ begin
     ('1f443f27-91e9-4e47-bd4c-e5bba00c4d3b', '4375a45c-f65a-49d6-bdb9-54cc6aa08db2', 1),
     ('1f443f27-91e9-4e47-bd4c-e5bba00c4d3b', 'c4740c29-b707-483d-94a5-c5f93c02fccd', 2),
     ('1f443f27-91e9-4e47-bd4c-e5bba00c4d3b', '2084e1ec-eff4-4ac2-853c-f8d013da7fe2', 3),
-    ('ca598670-59f4-4674-8147-42d4e65d0b10', '15b52524-e320-4886-8ef4-24505bcce566', 0),
-    ('0e7abb2c-f3c4-47fc-b4f2-d30c3abe0ff4', 'ffc323ec-5ef3-49f2-a768-93f48f34e8ee', 0),
-    ('d71b4e31-951d-4d6d-a671-01bd93388001', '2e586e64-3787-471e-ab77-58dc7bbc2a2a', 0),
-    ('dbc9f51e-7002-4808-84d2-90c6f25e452c', 'b149a9c2-3b9d-414a-80ed-8396280714f6', 0),
-    ('dbc9f51e-7002-4808-84d2-90c6f25e452c', 'a4175de4-66eb-44d8-8144-9de482a73d70', 1),
-    ('dbc9f51e-7002-4808-84d2-90c6f25e452c', '1008dde7-1c28-46dd-bb2b-d583337807fd', 2),
+    ('ca598670-59f4-4674-8147-42d4e65d0b10', 'f04c9a7a-f1b6-42c4-9223-ed56e650f6ec', 0),
+    ('ca598670-59f4-4674-8147-42d4e65d0b10', '5be03e82-23a4-402c-b347-995239b325c8', 1),
+    ('0e7abb2c-f3c4-47fc-b4f2-d30c3abe0ff4', '99a78c7a-0880-4ed4-b805-5a36f7ef20ac', 0),
+    ('d71b4e31-951d-4d6d-a671-01bd93388001', '6d5f1fcf-f0f3-4163-bea8-d68b153d7e67', 0),
+    ('dbc9f51e-7002-4808-84d2-90c6f25e452c', 'cabb4506-ffa0-484c-927c-531ab1b9311c', 0),
+    ('dbc9f51e-7002-4808-84d2-90c6f25e452c', '2e0bf49a-e79f-41a2-af9d-bce60be74886', 1),
     ('c50711e9-e9e6-48a7-85fa-6a69e97d0163', '291d02c2-87c5-4a58-984b-5e2eeef3e8f0', 0);
 
   insert into public.ticket_types (id, event_id, name, description, price_cents, currency, quantity_total, quantity_sold, wave, sort_order) values
@@ -845,6 +900,34 @@ begin
     ('2b25864f-71b1-4e43-8fc7-dc07bec82bcb', 'aeba9dff-1b44-46a7-9859-e59be867738b', 'Wave 1', 'General admission', 12900, 'RON', 700, 528, 1, 1),
     ('ee49937e-9141-4042-b374-71aefc66ed42', 'aeba9dff-1b44-46a7-9859-e59be867738b', 'Wave 2', 'General admission', 14900, 'RON', 800, 0, 2, 2),
     ('9d2cc1f4-c747-4c6a-a333-de8c69810786', 'aeba9dff-1b44-46a7-9859-e59be867738b', 'VIP', 'Fast-track entry, VIP area and bar', 31900, 'RON', 200, 83, null, 3),
+    ('be82b6de-1922-4ea4-867c-8a4eb7c2bdc8', 'd17ef960-8f58-4c0a-92a5-f4a4fdef5efa', 'Early Bird', 'Limited first release', 12900, 'RON', 300, 300, 0, 0),
+    ('beff23d6-a91e-45f8-95ad-25eab56d87f8', 'd17ef960-8f58-4c0a-92a5-f4a4fdef5efa', 'Wave 1', 'General admission', 17900, 'RON', 700, 700, 1, 1),
+    ('1bdb4907-6e43-464d-91d8-84f31a04c535', 'd17ef960-8f58-4c0a-92a5-f4a4fdef5efa', 'Wave 2', 'General admission', 20900, 'RON', 800, 278, 2, 2),
+    ('3768a9cb-9ede-440b-91bc-fcb3c2d24ccb', 'd17ef960-8f58-4c0a-92a5-f4a4fdef5efa', 'VIP', 'Fast-track entry, VIP area and bar', 44900, 'RON', 200, 128, null, 3),
+    ('f24f0d15-e1a7-49d5-ad7c-8489bf0d0be9', 'b3501221-ae41-4d51-8e72-b6853146768d', 'Early Bird', 'Limited first release', 8900, 'RON', 68, 68, 0, 0),
+    ('44dfdbc5-f2a0-400d-a93e-5f3d5ae62e95', 'b3501221-ae41-4d51-8e72-b6853146768d', 'Wave 1', 'General admission', 11900, 'RON', 158, 158, 1, 1),
+    ('a48d34a0-2d7c-4fb8-8862-33c0764e27d8', 'b3501221-ae41-4d51-8e72-b6853146768d', 'Wave 2', 'General admission', 13900, 'RON', 179, 130, 2, 2),
+    ('2ec3ec2a-7ea9-4104-8365-4862f2dd5b78', 'b3501221-ae41-4d51-8e72-b6853146768d', 'VIP', 'Fast-track entry, VIP area and bar', 29900, 'RON', 45, 36, null, 3),
+    ('813f1be0-a272-4852-884d-066cd371ea72', '18427396-82bb-4cdc-a980-4986a1981c60', 'Early Bird', 'Limited first release', 9900, 'RON', 525, 525, 0, 0),
+    ('5aad764c-1c4f-44c2-b94c-63e448d55c36', '18427396-82bb-4cdc-a980-4986a1981c60', 'Wave 1', 'General admission', 13900, 'RON', 1225, 1225, 1, 1),
+    ('fad90e01-fcbf-42c3-ba28-5d0109f9663f', '18427396-82bb-4cdc-a980-4986a1981c60', 'Wave 2', 'General admission', 16900, 'RON', 1400, 203, 2, 2),
+    ('4f78d0a1-4b0a-474d-8297-a68de85a3449', '18427396-82bb-4cdc-a980-4986a1981c60', 'VIP', 'Fast-track entry, VIP area and bar', 34900, 'RON', 350, 195, null, 3),
+    ('caff66c4-168e-4548-a092-e83c2ac05c88', 'de60a676-e945-475e-b87b-f35abd832df2', 'Early Bird', 'Limited first release', 12900, 'RON', 1800, 1800, 0, 0),
+    ('6513b1d0-f5db-48cc-9e98-4b34896fef38', 'de60a676-e945-475e-b87b-f35abd832df2', 'Wave 1', 'General admission', 17900, 'RON', 4200, 2844, 1, 1),
+    ('06a38d75-3b00-42a1-9e36-4651ee072c75', 'de60a676-e945-475e-b87b-f35abd832df2', 'Wave 2', 'General admission', 20900, 'RON', 4800, 0, 2, 2),
+    ('711fbb1d-f173-4d17-9750-481d2217d10b', 'de60a676-e945-475e-b87b-f35abd832df2', 'VIP', 'Fast-track entry, VIP area and bar', 44900, 'RON', 1200, 464, null, 3),
+    ('b3aaeb42-891c-4e78-a8c8-b95add094384', '45effddc-e53b-4f2e-8d91-7338fd8fe42e', 'Early Bird', 'Limited first release', 12900, 'RON', 1800, 0, 0, 0),
+    ('3e67417a-57a1-46bc-ae88-57a668f5bae4', '45effddc-e53b-4f2e-8d91-7338fd8fe42e', 'Wave 1', 'General admission', 17900, 'RON', 4200, 0, 1, 1),
+    ('7b43344b-1cc5-4711-8c18-f67fcd65e8b1', '45effddc-e53b-4f2e-8d91-7338fd8fe42e', 'Wave 2', 'General admission', 20900, 'RON', 4800, 0, 2, 2),
+    ('d7f3ab97-2483-4987-98cd-36e755ba570f', '45effddc-e53b-4f2e-8d91-7338fd8fe42e', 'VIP', 'Fast-track entry, VIP area and bar', 44900, 'RON', 1200, 0, null, 3),
+    ('c39fec93-f432-4cbf-9a96-335309ed5e2f', '9f8501cb-d490-4ddf-9111-6b33f552b147', 'Early Bird', 'Limited first release', 12900, 'RON', 300, 300, 0, 0),
+    ('80020387-1c68-4a7b-aa11-f3f3d6f36c67', '9f8501cb-d490-4ddf-9111-6b33f552b147', 'Wave 1', 'General admission', 17900, 'RON', 700, 366, 1, 1),
+    ('2325de56-bbf8-42fa-ade6-94ea15cf625e', '9f8501cb-d490-4ddf-9111-6b33f552b147', 'Wave 2', 'General admission', 20900, 'RON', 800, 0, 2, 2),
+    ('df84b82c-f872-4e82-82e5-13a001afe2aa', '9f8501cb-d490-4ddf-9111-6b33f552b147', 'VIP', 'Fast-track entry, VIP area and bar', 44900, 'RON', 200, 67, null, 3),
+    ('b449d0ed-9dde-482f-a578-04899332481f', 'cd84bc71-0e7d-4d6f-b446-038dda82511f', 'Early Bird', 'Limited first release', 12900, 'RON', 1800, 1800, 0, 0),
+    ('9497360d-e7b7-4ceb-9081-df3d5417fc57', 'cd84bc71-0e7d-4d6f-b446-038dda82511f', 'Wave 1', 'General admission', 17900, 'RON', 4200, 576, 1, 1),
+    ('f3075a68-060a-4a6a-afa5-b3c092f3f24e', 'cd84bc71-0e7d-4d6f-b446-038dda82511f', 'Wave 2', 'General admission', 20900, 'RON', 4800, 0, 2, 2),
+    ('3ab2db92-34c5-4972-8b7f-c8620ff59e5a', 'cd84bc71-0e7d-4d6f-b446-038dda82511f', 'VIP', 'Fast-track entry, VIP area and bar', 44900, 'RON', 1200, 238, null, 3),
     ('bdf5c862-1407-497e-bc02-c3ce9af19caa', '6ba2de30-c627-4cf8-80a5-afd8515b4378', 'Early Bird', 'Limited first release', 9900, 'RON', 1800, 1800, 0, 0),
     ('87d75b5a-4ee9-48ee-af9a-c76a84c7b0be', '6ba2de30-c627-4cf8-80a5-afd8515b4378', 'Wave 1', 'General admission', 13900, 'RON', 4200, 252, 1, 1),
     ('4375502b-b0be-445f-abc6-2673c729b8c7', '6ba2de30-c627-4cf8-80a5-afd8515b4378', 'Wave 2', 'General admission', 16900, 'RON', 4800, 0, 2, 2),
@@ -973,6 +1056,25 @@ begin
     ('14e41b85-4899-4cfb-8d71-65dd9ccb9107', 'aeba9dff-1b44-46a7-9859-e59be867738b', 'merch', 'Hala Fabricii: Lune Tierce T-shirt', 'Tricou Hala Fabricii: Lune Tierce', 8900, 200),
     ('bee14bb2-cf3d-4c94-a0fa-1d8a76db0788', 'aeba9dff-1b44-46a7-9859-e59be867738b', 'parking', 'Parking', 'Parcare', 4000, 160),
     ('f917a6e9-5cf4-4bf3-be28-b30dd7d4f43b', 'aeba9dff-1b44-46a7-9859-e59be867738b', 'vip_upgrade', 'VIP upgrade', 'Upgrade VIP', 15000, 60),
+    ('e7ccd844-bc85-45f4-bc80-3aa06f4f54a0', 'd17ef960-8f58-4c0a-92a5-f4a4fdef5efa', 'merch', 'The Motans: Concert de iarnă T-shirt', 'Tricou The Motans: Concert de iarnă', 8900, 200),
+    ('f09f50b3-95ea-44a7-8eda-40270199b5e3', 'd17ef960-8f58-4c0a-92a5-f4a4fdef5efa', 'parking', 'Parking', 'Parcare', 4000, 160),
+    ('4af60244-f92b-4c44-b6dc-f0bcae498f3c', 'd17ef960-8f58-4c0a-92a5-f4a4fdef5efa', 'vip_upgrade', 'VIP upgrade', 'Upgrade VIP', 15000, 60),
+    ('98754553-cfaf-449d-9feb-37fbc4ca9c41', 'b3501221-ae41-4d51-8e72-b6853146768d', 'merch', 'Noua Unspe: Unplugged T-shirt', 'Tricou Noua Unspe: Unplugged', 8900, 50),
+    ('2496d85a-3c6b-4296-9d54-c432f8c1db56', '18427396-82bb-4cdc-a980-4986a1981c60', 'merch', 'Killa Fonic Live T-shirt', 'Tricou Killa Fonic Live', 8900, 350),
+    ('b5d54a01-b7e1-4ff9-8e56-6351afd30369', '18427396-82bb-4cdc-a980-4986a1981c60', 'parking', 'Parking', 'Parcare', 4000, 280),
+    ('55041f8e-721c-4592-a000-b9622c1fbe4e', '18427396-82bb-4cdc-a980-4986a1981c60', 'vip_upgrade', 'VIP upgrade', 'Upgrade VIP', 15000, 105),
+    ('44f6b650-2b0e-40ea-9b7d-e448eadf9ed6', 'de60a676-e945-475e-b87b-f35abd832df2', 'merch', 'Irina Rimes: Seară acustică T-shirt', 'Tricou Irina Rimes: Seară acustică', 8900, 1200),
+    ('9bb2fd3f-2986-414d-8c6b-f83fb43332e9', 'de60a676-e945-475e-b87b-f35abd832df2', 'parking', 'Parking', 'Parcare', 4000, 960),
+    ('42394778-24db-48de-ae00-8c147593f5ce', 'de60a676-e945-475e-b87b-f35abd832df2', 'vip_upgrade', 'VIP upgrade', 'Upgrade VIP', 15000, 360),
+    ('6be50d40-95b2-47a0-a7a1-73b455bef3b4', '45effddc-e53b-4f2e-8d91-7338fd8fe42e', 'merch', 'Carla''s Dreams: Show T-shirt', 'Tricou Carla''s Dreams: Show', 8900, 1200),
+    ('7c591ecf-1774-44d3-91b9-495b2fe81c77', '45effddc-e53b-4f2e-8d91-7338fd8fe42e', 'parking', 'Parking', 'Parcare', 4000, 960),
+    ('8c46ab08-a250-42b8-ac14-f6e8a68fa548', '45effddc-e53b-4f2e-8d91-7338fd8fe42e', 'vip_upgrade', 'VIP upgrade', 'Upgrade VIP', 15000, 360),
+    ('f9ee118d-eb5d-41a3-aa8d-84b90c2f1013', '9f8501cb-d490-4ddf-9111-6b33f552b147', 'merch', 'Pop Nights Cluj T-shirt', 'Tricou Pop Nights Cluj', 8900, 200),
+    ('637d56aa-21aa-486c-9841-aa4627bf94f4', '9f8501cb-d490-4ddf-9111-6b33f552b147', 'parking', 'Parking', 'Parcare', 4000, 160),
+    ('368fa9a1-fbe7-47cb-889a-7e51b4dc592f', '9f8501cb-d490-4ddf-9111-6b33f552b147', 'vip_upgrade', 'VIP upgrade', 'Upgrade VIP', 15000, 60),
+    ('9c640ba5-31d6-41e5-bab1-bac16e78c681', 'cd84bc71-0e7d-4d6f-b446-038dda82511f', 'merch', 'Summer Lights Festival (demo) T-shirt', 'Tricou Summer Lights Festival (demo)', 8900, 1200),
+    ('b5bb2852-d80a-4796-96bf-c73e3813b21a', 'cd84bc71-0e7d-4d6f-b446-038dda82511f', 'parking', 'Parking', 'Parcare', 4000, 960),
+    ('6b7ee189-421c-4589-9079-d4a99b415ff9', 'cd84bc71-0e7d-4d6f-b446-038dda82511f', 'vip_upgrade', 'VIP upgrade', 'Upgrade VIP', 15000, 360),
     ('46486886-669b-49b0-bbf0-7c7a9f95f778', '6ba2de30-c627-4cf8-80a5-afd8515b4378', 'merch', 'Bucharest Beat Marathon T-shirt', 'Tricou Bucharest Beat Marathon', 8900, 1200),
     ('2655f60d-4e4e-4dc3-a4bd-b8090c10d34b', '6ba2de30-c627-4cf8-80a5-afd8515b4378', 'parking', 'Parking', 'Parcare', 4000, 960),
     ('9b3439a2-609c-40a8-8d54-805adb71b804', '6ba2de30-c627-4cf8-80a5-afd8515b4378', 'vip_upgrade', 'VIP upgrade', 'Upgrade VIP', 15000, 360),
@@ -1012,10 +1114,10 @@ begin
   -- ───────── Tickets for the demo fan and friends ─────────
 
   insert into public.orders (id, user_id, event_id, status, total_cents, currency, idempotency_key, created_at, paid_at)
-  values ('cfc6bd0c-0847-4680-affe-086839efdc54', 'd0000000-0000-4000-8000-00000000fa01', '7da611bf-879d-47db-ad57-236bd3525d57', 'paid', 13900, 'RON', 'seed:fan:subsol-sessions-raze-mc', v_now - interval '7 days', v_now - interval '7 days');
+  values ('cfc6bd0c-0847-4680-affe-086839efdc54', 'd0000000-0000-4000-8000-00000000fa01', '7da611bf-879d-47db-ad57-236bd3525d57', 'paid', 13900, 'RON', 'seed:fan:subsol-sessions-raze-mc', v_now - interval '10 days', v_now - interval '10 days');
   insert into public.order_items (order_id, ticket_type_id, quantity, unit_price_cents) values ('cfc6bd0c-0847-4680-affe-086839efdc54', '56c701df-35f1-4967-9c1a-4c7703f2c9ef', 1, 13900);
   insert into public.tickets (order_id, ticket_type_id, owner_id, seq, status, issued_at)
-  values ('cfc6bd0c-0847-4680-affe-086839efdc54', '56c701df-35f1-4967-9c1a-4c7703f2c9ef', 'd0000000-0000-4000-8000-00000000fa01', 1, 'valid', v_now - interval '7 days');
+  values ('cfc6bd0c-0847-4680-affe-086839efdc54', '56c701df-35f1-4967-9c1a-4c7703f2c9ef', 'd0000000-0000-4000-8000-00000000fa01', 1, 'valid', v_now - interval '10 days');
 
   insert into public.orders (id, user_id, event_id, status, total_cents, currency, idempotency_key, created_at, paid_at)
   values ('e9642360-89ab-4592-a1a7-5b8c2d76baaa', 'd0000000-0000-4000-8000-00000000fa01', 'c50711e9-e9e6-48a7-85fa-6a69e97d0163', 'paid', 13900, 'RON', 'seed:fan:raze-mc-live', v_day0 + interval '-45 days', v_day0 + interval '-45 days');
@@ -1030,82 +1132,82 @@ begin
   values ('c2b4610c-4c09-482a-87d4-489c7df9ce66', '26c39805-8dc4-469f-8232-d06dfb766a03', 'd0000000-0000-4000-8000-00000000fa01', 1, 'used', v_day0 + interval '-40 days');
 
   insert into public.orders (id, user_id, event_id, status, total_cents, currency, idempotency_key, created_at, paid_at)
-  values ('7bcf0205-0149-47f5-a264-e8f10d98b5a1', '1248363d-d1c0-427f-b2df-02014b558baf', '7da611bf-879d-47db-ad57-236bd3525d57', 'paid', 13900, 'RON', 'seed:friend0:subsol-sessions-raze-mc', v_now - interval '11 days', v_now - interval '11 days');
+  values ('7bcf0205-0149-47f5-a264-e8f10d98b5a1', '1248363d-d1c0-427f-b2df-02014b558baf', '7da611bf-879d-47db-ad57-236bd3525d57', 'paid', 13900, 'RON', 'seed:friend0:subsol-sessions-raze-mc', v_now - interval '15 days', v_now - interval '15 days');
   insert into public.order_items (order_id, ticket_type_id, quantity, unit_price_cents) values ('7bcf0205-0149-47f5-a264-e8f10d98b5a1', '56c701df-35f1-4967-9c1a-4c7703f2c9ef', 1, 13900);
   insert into public.tickets (order_id, ticket_type_id, owner_id, seq, status, issued_at)
-  values ('7bcf0205-0149-47f5-a264-e8f10d98b5a1', '56c701df-35f1-4967-9c1a-4c7703f2c9ef', '1248363d-d1c0-427f-b2df-02014b558baf', 1, 'valid', v_now - interval '11 days');
+  values ('7bcf0205-0149-47f5-a264-e8f10d98b5a1', '56c701df-35f1-4967-9c1a-4c7703f2c9ef', '1248363d-d1c0-427f-b2df-02014b558baf', 1, 'valid', v_now - interval '15 days');
 
   insert into public.orders (id, user_id, event_id, status, total_cents, currency, idempotency_key, created_at, paid_at)
-  values ('78dcd533-7733-475f-acf1-7d5300a129e7', '1248363d-d1c0-427f-b2df-02014b558baf', 'c26a65ad-01b1-4a6d-aaa9-d5d5dc32159d', 'paid', 17900, 'RON', 'seed:friend0:cerc-pop-live', v_now - interval '5 days', v_now - interval '5 days');
+  values ('78dcd533-7733-475f-acf1-7d5300a129e7', '1248363d-d1c0-427f-b2df-02014b558baf', 'c26a65ad-01b1-4a6d-aaa9-d5d5dc32159d', 'paid', 17900, 'RON', 'seed:friend0:cerc-pop-live', v_now - interval '6 days', v_now - interval '6 days');
   insert into public.order_items (order_id, ticket_type_id, quantity, unit_price_cents) values ('78dcd533-7733-475f-acf1-7d5300a129e7', 'ee803f15-b17d-4c39-bbcd-6cc901eb7c55', 1, 17900);
   insert into public.tickets (order_id, ticket_type_id, owner_id, seq, status, issued_at)
-  values ('78dcd533-7733-475f-acf1-7d5300a129e7', 'ee803f15-b17d-4c39-bbcd-6cc901eb7c55', '1248363d-d1c0-427f-b2df-02014b558baf', 1, 'valid', v_now - interval '5 days');
+  values ('78dcd533-7733-475f-acf1-7d5300a129e7', 'ee803f15-b17d-4c39-bbcd-6cc901eb7c55', '1248363d-d1c0-427f-b2df-02014b558baf', 1, 'valid', v_now - interval '6 days');
 
   insert into public.orders (id, user_id, event_id, status, total_cents, currency, idempotency_key, created_at, paid_at)
-  values ('7cb65f3e-81d9-4576-bd32-6a3e49f4055e', '0bba8756-4639-43d8-bc65-bd822fe30510', 'e14493bb-b6e6-4d9f-882c-6e0ba24e3557', 'paid', 9900, 'RON', 'seed:friend1:gradina-indie', v_now - interval '21 days', v_now - interval '21 days');
+  values ('7cb65f3e-81d9-4576-bd32-6a3e49f4055e', '0bba8756-4639-43d8-bc65-bd822fe30510', 'e14493bb-b6e6-4d9f-882c-6e0ba24e3557', 'paid', 9900, 'RON', 'seed:friend1:gradina-indie', v_now - interval '10 days', v_now - interval '10 days');
   insert into public.order_items (order_id, ticket_type_id, quantity, unit_price_cents) values ('7cb65f3e-81d9-4576-bd32-6a3e49f4055e', 'a252cabf-4108-4bfb-8442-17c34e90bf5f', 1, 9900);
   insert into public.tickets (order_id, ticket_type_id, owner_id, seq, status, issued_at)
-  values ('7cb65f3e-81d9-4576-bd32-6a3e49f4055e', 'a252cabf-4108-4bfb-8442-17c34e90bf5f', '0bba8756-4639-43d8-bc65-bd822fe30510', 1, 'valid', v_now - interval '21 days');
+  values ('7cb65f3e-81d9-4576-bd32-6a3e49f4055e', 'a252cabf-4108-4bfb-8442-17c34e90bf5f', '0bba8756-4639-43d8-bc65-bd822fe30510', 1, 'valid', v_now - interval '10 days');
 
   insert into public.orders (id, user_id, event_id, status, total_cents, currency, idempotency_key, created_at, paid_at)
-  values ('e7946269-53f0-4959-8d72-9f45227f0f4d', '6896ac87-8c9b-422d-99cd-b9ebb47a74ad', 'c48098b5-0d64-4871-b7b4-6829609d99bd', 'paid', 11900, 'RON', 'seed:friend2:rock-la-fabrica', v_now - interval '11 days', v_now - interval '11 days');
+  values ('e7946269-53f0-4959-8d72-9f45227f0f4d', '6896ac87-8c9b-422d-99cd-b9ebb47a74ad', 'c48098b5-0d64-4871-b7b4-6829609d99bd', 'paid', 11900, 'RON', 'seed:friend2:rock-la-fabrica', v_now - interval '10 days', v_now - interval '10 days');
   insert into public.order_items (order_id, ticket_type_id, quantity, unit_price_cents) values ('e7946269-53f0-4959-8d72-9f45227f0f4d', '5872f219-28a9-440d-bd8d-9961f82e3e95', 1, 11900);
   insert into public.tickets (order_id, ticket_type_id, owner_id, seq, status, issued_at)
-  values ('e7946269-53f0-4959-8d72-9f45227f0f4d', '5872f219-28a9-440d-bd8d-9961f82e3e95', '6896ac87-8c9b-422d-99cd-b9ebb47a74ad', 1, 'valid', v_now - interval '11 days');
+  values ('e7946269-53f0-4959-8d72-9f45227f0f4d', '5872f219-28a9-440d-bd8d-9961f82e3e95', '6896ac87-8c9b-422d-99cd-b9ebb47a74ad', 1, 'valid', v_now - interval '10 days');
 
   insert into public.orders (id, user_id, event_id, status, total_cents, currency, idempotency_key, created_at, paid_at)
-  values ('aaff268b-4607-411f-8fc8-d0efd075cddb', '6896ac87-8c9b-422d-99cd-b9ebb47a74ad', 'aeba9dff-1b44-46a7-9859-e59be867738b', 'paid', 12900, 'RON', 'seed:friend2:hala-fabricii-lune-tierce', v_now - interval '4 days', v_now - interval '4 days');
+  values ('aaff268b-4607-411f-8fc8-d0efd075cddb', '6896ac87-8c9b-422d-99cd-b9ebb47a74ad', 'aeba9dff-1b44-46a7-9859-e59be867738b', 'paid', 12900, 'RON', 'seed:friend2:hala-fabricii-lune-tierce', v_now - interval '12 days', v_now - interval '12 days');
   insert into public.order_items (order_id, ticket_type_id, quantity, unit_price_cents) values ('aaff268b-4607-411f-8fc8-d0efd075cddb', '2b25864f-71b1-4e43-8fc7-dc07bec82bcb', 1, 12900);
   insert into public.tickets (order_id, ticket_type_id, owner_id, seq, status, issued_at)
-  values ('aaff268b-4607-411f-8fc8-d0efd075cddb', '2b25864f-71b1-4e43-8fc7-dc07bec82bcb', '6896ac87-8c9b-422d-99cd-b9ebb47a74ad', 1, 'valid', v_now - interval '4 days');
+  values ('aaff268b-4607-411f-8fc8-d0efd075cddb', '2b25864f-71b1-4e43-8fc7-dc07bec82bcb', '6896ac87-8c9b-422d-99cd-b9ebb47a74ad', 1, 'valid', v_now - interval '12 days');
 
   insert into public.orders (id, user_id, event_id, status, total_cents, currency, idempotency_key, created_at, paid_at)
-  values ('537c024c-62f8-4cc4-9214-df00766f1dc8', 'f1f4c598-7129-4b8e-b203-08e40a30b826', '7da611bf-879d-47db-ad57-236bd3525d57', 'paid', 13900, 'RON', 'seed:friend3:subsol-sessions-raze-mc', v_now - interval '3 days', v_now - interval '3 days');
+  values ('537c024c-62f8-4cc4-9214-df00766f1dc8', 'f1f4c598-7129-4b8e-b203-08e40a30b826', '7da611bf-879d-47db-ad57-236bd3525d57', 'paid', 13900, 'RON', 'seed:friend3:subsol-sessions-raze-mc', v_now - interval '11 days', v_now - interval '11 days');
   insert into public.order_items (order_id, ticket_type_id, quantity, unit_price_cents) values ('537c024c-62f8-4cc4-9214-df00766f1dc8', '56c701df-35f1-4967-9c1a-4c7703f2c9ef', 1, 13900);
   insert into public.tickets (order_id, ticket_type_id, owner_id, seq, status, issued_at)
-  values ('537c024c-62f8-4cc4-9214-df00766f1dc8', '56c701df-35f1-4967-9c1a-4c7703f2c9ef', 'f1f4c598-7129-4b8e-b203-08e40a30b826', 1, 'valid', v_now - interval '3 days');
+  values ('537c024c-62f8-4cc4-9214-df00766f1dc8', '56c701df-35f1-4967-9c1a-4c7703f2c9ef', 'f1f4c598-7129-4b8e-b203-08e40a30b826', 1, 'valid', v_now - interval '11 days');
 
   insert into public.orders (id, user_id, event_id, status, total_cents, currency, idempotency_key, created_at, paid_at)
-  values ('f39cbe77-9edc-479b-8aab-0017ec751143', '56d4dd41-0d0b-428b-ae52-5afd86c81b2b', 'c26a65ad-01b1-4a6d-aaa9-d5d5dc32159d', 'paid', 17900, 'RON', 'seed:friend4:cerc-pop-live', v_now - interval '14 days', v_now - interval '14 days');
+  values ('f39cbe77-9edc-479b-8aab-0017ec751143', '56d4dd41-0d0b-428b-ae52-5afd86c81b2b', 'c26a65ad-01b1-4a6d-aaa9-d5d5dc32159d', 'paid', 17900, 'RON', 'seed:friend4:cerc-pop-live', v_now - interval '7 days', v_now - interval '7 days');
   insert into public.order_items (order_id, ticket_type_id, quantity, unit_price_cents) values ('f39cbe77-9edc-479b-8aab-0017ec751143', 'ee803f15-b17d-4c39-bbcd-6cc901eb7c55', 1, 17900);
   insert into public.tickets (order_id, ticket_type_id, owner_id, seq, status, issued_at)
-  values ('f39cbe77-9edc-479b-8aab-0017ec751143', 'ee803f15-b17d-4c39-bbcd-6cc901eb7c55', '56d4dd41-0d0b-428b-ae52-5afd86c81b2b', 1, 'valid', v_now - interval '14 days');
+  values ('f39cbe77-9edc-479b-8aab-0017ec751143', 'ee803f15-b17d-4c39-bbcd-6cc901eb7c55', '56d4dd41-0d0b-428b-ae52-5afd86c81b2b', 1, 'valid', v_now - interval '7 days');
 
   insert into public.orders (id, user_id, event_id, status, total_cents, currency, idempotency_key, created_at, paid_at)
-  values ('7dd0efd5-01a8-4ed9-a390-5dad6a7292d1', '56d4dd41-0d0b-428b-ae52-5afd86c81b2b', '4cd7e3d7-b058-4e1f-97e7-234702fcd8ff', 'paid', 9900, 'RON', 'seed:friend4:moth-meridian-unplugged', v_now - interval '17 days', v_now - interval '17 days');
+  values ('7dd0efd5-01a8-4ed9-a390-5dad6a7292d1', '56d4dd41-0d0b-428b-ae52-5afd86c81b2b', '4cd7e3d7-b058-4e1f-97e7-234702fcd8ff', 'paid', 9900, 'RON', 'seed:friend4:moth-meridian-unplugged', v_now - interval '21 days', v_now - interval '21 days');
   insert into public.order_items (order_id, ticket_type_id, quantity, unit_price_cents) values ('7dd0efd5-01a8-4ed9-a390-5dad6a7292d1', 'f866c27b-80ad-477b-b90b-28df8712ff97', 1, 9900);
   insert into public.tickets (order_id, ticket_type_id, owner_id, seq, status, issued_at)
-  values ('7dd0efd5-01a8-4ed9-a390-5dad6a7292d1', 'f866c27b-80ad-477b-b90b-28df8712ff97', '56d4dd41-0d0b-428b-ae52-5afd86c81b2b', 1, 'valid', v_now - interval '17 days');
+  values ('7dd0efd5-01a8-4ed9-a390-5dad6a7292d1', 'f866c27b-80ad-477b-b90b-28df8712ff97', '56d4dd41-0d0b-428b-ae52-5afd86c81b2b', 1, 'valid', v_now - interval '21 days');
 
   insert into public.orders (id, user_id, event_id, status, total_cents, currency, idempotency_key, created_at, paid_at)
-  values ('2e8b8126-6a1a-4f9a-acd6-6f3afc9bc006', '704760ba-02ea-4154-b7b1-3d8e6b55948c', 'aeba9dff-1b44-46a7-9859-e59be867738b', 'paid', 12900, 'RON', 'seed:friend5:hala-fabricii-lune-tierce', v_now - interval '16 days', v_now - interval '16 days');
+  values ('2e8b8126-6a1a-4f9a-acd6-6f3afc9bc006', '704760ba-02ea-4154-b7b1-3d8e6b55948c', 'aeba9dff-1b44-46a7-9859-e59be867738b', 'paid', 12900, 'RON', 'seed:friend5:hala-fabricii-lune-tierce', v_now - interval '17 days', v_now - interval '17 days');
   insert into public.order_items (order_id, ticket_type_id, quantity, unit_price_cents) values ('2e8b8126-6a1a-4f9a-acd6-6f3afc9bc006', '2b25864f-71b1-4e43-8fc7-dc07bec82bcb', 1, 12900);
   insert into public.tickets (order_id, ticket_type_id, owner_id, seq, status, issued_at)
-  values ('2e8b8126-6a1a-4f9a-acd6-6f3afc9bc006', '2b25864f-71b1-4e43-8fc7-dc07bec82bcb', '704760ba-02ea-4154-b7b1-3d8e6b55948c', 1, 'valid', v_now - interval '16 days');
+  values ('2e8b8126-6a1a-4f9a-acd6-6f3afc9bc006', '2b25864f-71b1-4e43-8fc7-dc07bec82bcb', '704760ba-02ea-4154-b7b1-3d8e6b55948c', 1, 'valid', v_now - interval '17 days');
 
   insert into public.orders (id, user_id, event_id, status, total_cents, currency, idempotency_key, created_at, paid_at)
-  values ('9593be93-ec7c-41f9-a221-3e73a30bb985', 'ad23538b-280e-48c9-9541-12e7d102f6d9', '7322985b-a104-4ad5-b35e-dbe3fa8cd759', 'paid', 3500, 'EUR', 'seed:friend6:sol-ritual', v_now - interval '14 days', v_now - interval '14 days');
+  values ('9593be93-ec7c-41f9-a221-3e73a30bb985', 'ad23538b-280e-48c9-9541-12e7d102f6d9', '7322985b-a104-4ad5-b35e-dbe3fa8cd759', 'paid', 3500, 'EUR', 'seed:friend6:sol-ritual', v_now - interval '5 days', v_now - interval '5 days');
   insert into public.order_items (order_id, ticket_type_id, quantity, unit_price_cents) values ('9593be93-ec7c-41f9-a221-3e73a30bb985', '1cee5557-2d53-40c1-9cd5-ec43a8950261', 1, 3500);
   insert into public.tickets (order_id, ticket_type_id, owner_id, seq, status, issued_at)
-  values ('9593be93-ec7c-41f9-a221-3e73a30bb985', '1cee5557-2d53-40c1-9cd5-ec43a8950261', 'ad23538b-280e-48c9-9541-12e7d102f6d9', 1, 'valid', v_now - interval '14 days');
+  values ('9593be93-ec7c-41f9-a221-3e73a30bb985', '1cee5557-2d53-40c1-9cd5-ec43a8950261', 'ad23538b-280e-48c9-9541-12e7d102f6d9', 1, 'valid', v_now - interval '5 days');
 
   insert into public.orders (id, user_id, event_id, status, total_cents, currency, idempotency_key, created_at, paid_at)
-  values ('a5ec7208-172e-41d0-861e-18404cfa6340', 'ad23538b-280e-48c9-9541-12e7d102f6d9', '390999a0-a7ca-47fc-af18-f070db381f34', 'paid', 3500, 'EUR', 'seed:friend6:subterra-04', v_now - interval '10 days', v_now - interval '10 days');
+  values ('a5ec7208-172e-41d0-861e-18404cfa6340', 'ad23538b-280e-48c9-9541-12e7d102f6d9', '390999a0-a7ca-47fc-af18-f070db381f34', 'paid', 3500, 'EUR', 'seed:friend6:subterra-04', v_now - interval '18 days', v_now - interval '18 days');
   insert into public.order_items (order_id, ticket_type_id, quantity, unit_price_cents) values ('a5ec7208-172e-41d0-861e-18404cfa6340', '0521b692-f085-4262-84d3-de1ab2b59ada', 1, 3500);
   insert into public.tickets (order_id, ticket_type_id, owner_id, seq, status, issued_at)
-  values ('a5ec7208-172e-41d0-861e-18404cfa6340', '0521b692-f085-4262-84d3-de1ab2b59ada', 'ad23538b-280e-48c9-9541-12e7d102f6d9', 1, 'valid', v_now - interval '10 days');
+  values ('a5ec7208-172e-41d0-861e-18404cfa6340', '0521b692-f085-4262-84d3-de1ab2b59ada', 'ad23538b-280e-48c9-9541-12e7d102f6d9', 1, 'valid', v_now - interval '18 days');
 
   insert into public.orders (id, user_id, event_id, status, total_cents, currency, idempotency_key, created_at, paid_at)
-  values ('af13bcaa-6275-4824-b14b-5ffaf28bb088', 'b6a9458c-ac9b-4b0a-8d76-2f80c5a41122', 'a5a57d33-9e33-4015-9df6-1c4f8ecc269d', 'paid', 8900, 'RON', 'seed:friend7:jazz-in-subsol', v_now - interval '22 days', v_now - interval '22 days');
+  values ('af13bcaa-6275-4824-b14b-5ffaf28bb088', 'b6a9458c-ac9b-4b0a-8d76-2f80c5a41122', 'a5a57d33-9e33-4015-9df6-1c4f8ecc269d', 'paid', 8900, 'RON', 'seed:friend7:jazz-in-subsol', v_now - interval '14 days', v_now - interval '14 days');
   insert into public.order_items (order_id, ticket_type_id, quantity, unit_price_cents) values ('af13bcaa-6275-4824-b14b-5ffaf28bb088', '97448803-f3ff-4721-9447-e69bd2c78f85', 1, 8900);
   insert into public.tickets (order_id, ticket_type_id, owner_id, seq, status, issued_at)
-  values ('af13bcaa-6275-4824-b14b-5ffaf28bb088', '97448803-f3ff-4721-9447-e69bd2c78f85', 'b6a9458c-ac9b-4b0a-8d76-2f80c5a41122', 1, 'valid', v_now - interval '22 days');
+  values ('af13bcaa-6275-4824-b14b-5ffaf28bb088', '97448803-f3ff-4721-9447-e69bd2c78f85', 'b6a9458c-ac9b-4b0a-8d76-2f80c5a41122', 1, 'valid', v_now - interval '14 days');
 
   insert into public.orders (id, user_id, event_id, status, total_cents, currency, idempotency_key, created_at, paid_at)
-  values ('8fbb1e54-b95c-4bd4-9802-566089463848', 'ea441165-c87f-4b87-8ada-dd297496e507', '07236322-c2d3-4fc6-b900-aafed3ed9fda', 'paid', 3500, 'EUR', 'seed:friend8:bassline-theory', v_now - interval '11 days', v_now - interval '11 days');
+  values ('8fbb1e54-b95c-4bd4-9802-566089463848', 'ea441165-c87f-4b87-8ada-dd297496e507', '07236322-c2d3-4fc6-b900-aafed3ed9fda', 'paid', 3500, 'EUR', 'seed:friend8:bassline-theory', v_now - interval '6 days', v_now - interval '6 days');
   insert into public.order_items (order_id, ticket_type_id, quantity, unit_price_cents) values ('8fbb1e54-b95c-4bd4-9802-566089463848', '44d6cf24-ebda-4454-8db0-0a300b5fff60', 1, 3500);
   insert into public.tickets (order_id, ticket_type_id, owner_id, seq, status, issued_at)
-  values ('8fbb1e54-b95c-4bd4-9802-566089463848', '44d6cf24-ebda-4454-8db0-0a300b5fff60', 'ea441165-c87f-4b87-8ada-dd297496e507', 1, 'valid', v_now - interval '11 days');
+  values ('8fbb1e54-b95c-4bd4-9802-566089463848', '44d6cf24-ebda-4454-8db0-0a300b5fff60', 'ea441165-c87f-4b87-8ada-dd297496e507', 1, 'valid', v_now - interval '6 days');
 
   insert into public.orders (id, user_id, event_id, status, total_cents, currency, idempotency_key, created_at, paid_at)
   values ('67c235c6-f0cd-4e3e-9d9f-07d691a26ef6', '03b694de-1e35-4f00-b323-cd0a59245e68', 'e14493bb-b6e6-4d9f-882c-6e0ba24e3557', 'paid', 9900, 'RON', 'seed:friend9:gradina-indie', v_now - interval '13 days', v_now - interval '13 days');
@@ -1114,34 +1216,34 @@ begin
   values ('67c235c6-f0cd-4e3e-9d9f-07d691a26ef6', 'a252cabf-4108-4bfb-8442-17c34e90bf5f', '03b694de-1e35-4f00-b323-cd0a59245e68', 1, 'valid', v_now - interval '13 days');
 
   insert into public.orders (id, user_id, event_id, status, total_cents, currency, idempotency_key, created_at, paid_at)
-  values ('079762e0-a007-4c10-8545-654c4f267e84', '03b694de-1e35-4f00-b323-cd0a59245e68', 'c48098b5-0d64-4871-b7b4-6829609d99bd', 'paid', 11900, 'RON', 'seed:friend9:rock-la-fabrica', v_now - interval '21 days', v_now - interval '21 days');
+  values ('079762e0-a007-4c10-8545-654c4f267e84', '03b694de-1e35-4f00-b323-cd0a59245e68', 'c48098b5-0d64-4871-b7b4-6829609d99bd', 'paid', 11900, 'RON', 'seed:friend9:rock-la-fabrica', v_now - interval '15 days', v_now - interval '15 days');
   insert into public.order_items (order_id, ticket_type_id, quantity, unit_price_cents) values ('079762e0-a007-4c10-8545-654c4f267e84', '5872f219-28a9-440d-bd8d-9961f82e3e95', 1, 11900);
   insert into public.tickets (order_id, ticket_type_id, owner_id, seq, status, issued_at)
-  values ('079762e0-a007-4c10-8545-654c4f267e84', '5872f219-28a9-440d-bd8d-9961f82e3e95', '03b694de-1e35-4f00-b323-cd0a59245e68', 1, 'valid', v_now - interval '21 days');
+  values ('079762e0-a007-4c10-8545-654c4f267e84', '5872f219-28a9-440d-bd8d-9961f82e3e95', '03b694de-1e35-4f00-b323-cd0a59245e68', 1, 'valid', v_now - interval '15 days');
 
   insert into public.orders (id, user_id, event_id, status, total_cents, currency, idempotency_key, created_at, paid_at)
-  values ('be29fe65-5a77-4a9f-9d94-8e55f628eb13', '72733c2e-7745-4a36-867b-73fec68418d6', 'ba4cda94-0c33-4c60-b7e7-cf9836c8b6f4', 'paid', 13900, 'RON', 'seed:friend10:depoul-hip-hop-summit', v_now - interval '18 days', v_now - interval '18 days');
+  values ('be29fe65-5a77-4a9f-9d94-8e55f628eb13', '72733c2e-7745-4a36-867b-73fec68418d6', 'ba4cda94-0c33-4c60-b7e7-cf9836c8b6f4', 'paid', 13900, 'RON', 'seed:friend10:depoul-hip-hop-summit', v_now - interval '22 days', v_now - interval '22 days');
   insert into public.order_items (order_id, ticket_type_id, quantity, unit_price_cents) values ('be29fe65-5a77-4a9f-9d94-8e55f628eb13', '77029d1a-fc4e-4096-b860-9ace2f5bd5ea', 1, 13900);
   insert into public.tickets (order_id, ticket_type_id, owner_id, seq, status, issued_at)
-  values ('be29fe65-5a77-4a9f-9d94-8e55f628eb13', '77029d1a-fc4e-4096-b860-9ace2f5bd5ea', '72733c2e-7745-4a36-867b-73fec68418d6', 1, 'valid', v_now - interval '18 days');
+  values ('be29fe65-5a77-4a9f-9d94-8e55f628eb13', '77029d1a-fc4e-4096-b860-9ace2f5bd5ea', '72733c2e-7745-4a36-867b-73fec68418d6', 1, 'valid', v_now - interval '22 days');
 
   insert into public.orders (id, user_id, event_id, status, total_cents, currency, idempotency_key, created_at, paid_at)
-  values ('f9175462-4298-4a24-91f2-f1ba636c7e40', '72733c2e-7745-4a36-867b-73fec68418d6', '7da611bf-879d-47db-ad57-236bd3525d57', 'paid', 13900, 'RON', 'seed:friend10:subsol-sessions-raze-mc', v_now - interval '9 days', v_now - interval '9 days');
+  values ('f9175462-4298-4a24-91f2-f1ba636c7e40', '72733c2e-7745-4a36-867b-73fec68418d6', '7da611bf-879d-47db-ad57-236bd3525d57', 'paid', 13900, 'RON', 'seed:friend10:subsol-sessions-raze-mc', v_now - interval '13 days', v_now - interval '13 days');
   insert into public.order_items (order_id, ticket_type_id, quantity, unit_price_cents) values ('f9175462-4298-4a24-91f2-f1ba636c7e40', '56c701df-35f1-4967-9c1a-4c7703f2c9ef', 1, 13900);
   insert into public.tickets (order_id, ticket_type_id, owner_id, seq, status, issued_at)
-  values ('f9175462-4298-4a24-91f2-f1ba636c7e40', '56c701df-35f1-4967-9c1a-4c7703f2c9ef', '72733c2e-7745-4a36-867b-73fec68418d6', 1, 'valid', v_now - interval '9 days');
+  values ('f9175462-4298-4a24-91f2-f1ba636c7e40', '56c701df-35f1-4967-9c1a-4c7703f2c9ef', '72733c2e-7745-4a36-867b-73fec68418d6', 1, 'valid', v_now - interval '13 days');
 
   insert into public.orders (id, user_id, event_id, status, total_cents, currency, idempotency_key, created_at, paid_at)
-  values ('ca6d3b59-980a-4c47-a05c-4769097e4003', '72733c2e-7745-4a36-867b-73fec68418d6', 'de41883c-2157-4d84-8d27-0748a62cdc08', 'paid', 12900, 'RON', 'seed:friend10:cluj-electric-weekender', v_now - interval '7 days', v_now - interval '7 days');
+  values ('ca6d3b59-980a-4c47-a05c-4769097e4003', '72733c2e-7745-4a36-867b-73fec68418d6', 'de41883c-2157-4d84-8d27-0748a62cdc08', 'paid', 12900, 'RON', 'seed:friend10:cluj-electric-weekender', v_now - interval '18 days', v_now - interval '18 days');
   insert into public.order_items (order_id, ticket_type_id, quantity, unit_price_cents) values ('ca6d3b59-980a-4c47-a05c-4769097e4003', 'a1be2d6a-5301-4dea-83d0-f316fd8e4a6e', 1, 12900);
   insert into public.tickets (order_id, ticket_type_id, owner_id, seq, status, issued_at)
-  values ('ca6d3b59-980a-4c47-a05c-4769097e4003', 'a1be2d6a-5301-4dea-83d0-f316fd8e4a6e', '72733c2e-7745-4a36-867b-73fec68418d6', 1, 'valid', v_now - interval '7 days');
+  values ('ca6d3b59-980a-4c47-a05c-4769097e4003', 'a1be2d6a-5301-4dea-83d0-f316fd8e4a6e', '72733c2e-7745-4a36-867b-73fec68418d6', 1, 'valid', v_now - interval '18 days');
 
   insert into public.orders (id, user_id, event_id, status, total_cents, currency, idempotency_key, created_at, paid_at)
-  values ('e204c4b4-0614-43a4-924c-1bf4ebb9fc0c', '5900b8b5-92b7-40d5-bd1d-5aedf0cd0bdd', '0798f636-f1c4-479c-8316-782249470b04', 'paid', 2800, 'EUR', 'seed:friend11:polder-nights-tidepool', v_now - interval '10 days', v_now - interval '10 days');
+  values ('e204c4b4-0614-43a4-924c-1bf4ebb9fc0c', '5900b8b5-92b7-40d5-bd1d-5aedf0cd0bdd', '0798f636-f1c4-479c-8316-782249470b04', 'paid', 2800, 'EUR', 'seed:friend11:polder-nights-tidepool', v_now - interval '9 days', v_now - interval '9 days');
   insert into public.order_items (order_id, ticket_type_id, quantity, unit_price_cents) values ('e204c4b4-0614-43a4-924c-1bf4ebb9fc0c', '48500418-527e-4e42-9c91-19e4508c6382', 1, 2800);
   insert into public.tickets (order_id, ticket_type_id, owner_id, seq, status, issued_at)
-  values ('e204c4b4-0614-43a4-924c-1bf4ebb9fc0c', '48500418-527e-4e42-9c91-19e4508c6382', '5900b8b5-92b7-40d5-bd1d-5aedf0cd0bdd', 1, 'valid', v_now - interval '10 days');
+  values ('e204c4b4-0614-43a4-924c-1bf4ebb9fc0c', '48500418-527e-4e42-9c91-19e4508c6382', '5900b8b5-92b7-40d5-bd1d-5aedf0cd0bdd', 1, 'valid', v_now - interval '9 days');
 
   -- ───────── Waitlists on sold-out events ─────────
   insert into public.waitlist_entries (event_id, ticket_type_id, user_id, quantity, created_at)
@@ -1296,6 +1398,20 @@ begin
               case when random() < 0.05 then 'revoked' else 'active' end);
     end loop;
   end loop;
+
+  -- What each seeded ticket cost (the market's 90% cap is based on it), discount included.
+  update public.tickets t set paid_cents = x.paid
+  from (
+    select k.id,
+           round(coalesce((select avg(oi.unit_price_cents) from public.order_items oi
+                           where oi.order_id = k.order_id and oi.ticket_type_id = k.ticket_type_id), 0)
+                 * case when s.subtotal > 0 then o.total_cents::numeric / s.subtotal else 1 end)::int as paid
+    from public.tickets k
+    join public.orders o on o.id = k.order_id
+    join (select order_id, sum(quantity * unit_price_cents) subtotal from public.order_items group by order_id) s on s.order_id = k.order_id
+    where k.paid_cents is null
+  ) x
+  where x.id = t.id;
 
   return jsonb_build_object(
     'events', (select count(*) from public.events where organizer_id = any (array['2b82cf3e-e36c-4c46-86b2-0cfe59a60bc6','3e191ce4-b533-4256-a544-8fd40abff812','bf00e680-b682-4b84-a749-c5e04ec4a974','4752cfbb-6b57-4dc5-a586-30171d46f645','e2a390af-2a82-46c7-b5c6-d113e065d15b','f98449cf-256e-4bdb-b08d-aac7d2a98923','176256e7-f452-4a8b-b4e3-189ffc5a12e3','040aaf71-6fed-48cf-a73e-b6795a41bccb']::uuid[])),

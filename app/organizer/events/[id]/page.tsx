@@ -56,7 +56,12 @@ export default async function EventDashboard({ params }: { params: Promise<{ id:
             {formatEventDate(event.starts_at, locale, venue?.city)} · {venue?.name}, {venue?.city}
           </p>
         </div>
-        <LiveOrders eventId={event.id} />
+        <div className="flex flex-wrap items-center gap-2">
+          <Link href={`/organizer/events/${event.id}/edit`} className="inline-flex min-h-10 items-center rounded-full border border-line px-4 text-sm font-semibold hover:bg-surface">
+            {t("editEvent")}
+          </Link>
+          <LiveOrders eventId={event.id} />
+        </div>
       </header>
 
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">

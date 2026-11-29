@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { CircleAlert, Search as SearchIcon } from "lucide-react";
 import { BottomNav } from "@/components/bottom-nav";
 import { HomeHero } from "@/components/home-hero";
+import { HomeMarket } from "@/components/market-section";
 import ScrollVelocity from "@/components/react-bits/scroll-velocity";
 import { EventCard } from "@/components/event-card";
 import { SiteHeader } from "@/components/site-header";
@@ -119,6 +120,9 @@ export default async function Feed({ searchParams }: { searchParams: Promise<Sea
           </p>
         </>
       )}
+
+      {/* Fans' resale market: one swipeable row */}
+      <HomeMarket />
 
       {/* Filters */}
       <nav id="filters" aria-label={t("feed.filters")} className={cn("scroll-mt-4 space-y-2", viewer ? "pt-8" : "")}>
