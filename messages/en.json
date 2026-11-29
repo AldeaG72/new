@@ -125,7 +125,9 @@
     "date": "Date",
     "romania": "Romania",
     "otherCities": "Other cities",
-    "friendsGoingCount": "{count, plural, one {# friend going} other {# friends going}}"
+    "friendsGoingCount": "{count, plural, one {# friend going} other {# friends going}}",
+    "showAll": "Show all {count}",
+    "showFewer": "Show fewer"
   },
   "badge": {
     "sold_out": "Sold out",

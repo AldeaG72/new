@@ -49,7 +49,9 @@ export function Avatar({ name, size = 32, className, src }: { name: string; size
 
 export function AvatarStack({ names, max = 3, size = 28, label }: { names: string[]; max?: number; size?: number; label?: string }) {
   return (
-    <span className="flex -space-x-2">
+    // `relative` keeps the screen-reader text (absolutely positioned) inside the card; without
+    // it the text anchors to the page and stretches it sideways past the card rows.
+    <span className="relative flex -space-x-2">
       {/* The faces are decoration; this is what screen readers hear */}
       {label && <span className="sr-only">{label}</span>}
       {names.slice(0, max).map((n) => (

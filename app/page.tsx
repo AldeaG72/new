@@ -22,6 +22,8 @@ const RO_CITIES = ["Cluj-Napoca", "București"];
 const OTHER_CITIES = ["Berlin", "Amsterdam", "Barcelona", "Lisboa", "Budapest", "Praha", "Wien", "Warszawa"];
 const CITIES = [...RO_CITIES, ...OTHER_CITIES];
 const WHEN = ["all", "week", "month", "later"] as const;
+/** Cards a desktop section shows before "Show all": two rows of three. */
+const DESKTOP_GRID = 6;
 
 type Search = { error?: string; genre?: string; city?: string; when?: string; q?: string; focus?: string };
 
@@ -48,7 +50,8 @@ export default async function Feed({ searchParams }: { searchParams: Promise<Sea
   const city = CITIES.find((c) => c === params.city);
   const when = WHEN.find((w) => w === params.when) ?? "all";
   const q = (params.q ?? "").trim().slice(0, 80);
-  const terms = fold(q).split(/s+/).filter(Boolean);
+  // Words are separated by whitespace ("rock cluj" = "rock" and "cluj").
+  const terms = fold(q).split(/\s+/).filter(Boolean);
   const filtering = Boolean(genre || city || when !== "all" || terms.length);
 
   const filtered = upcoming.filter((e) => {
@@ -168,7 +171,13 @@ export default async function Feed({ searchParams }: { searchParams: Promise<Sea
                 { title: t("feed.otherCities"), options: OTHER_CITIES.map((c) => ({ label: c, href: href({ city: c }), active: city === c })) },
               ]}
             />
-            <div role="group" aria-label={t("feed.date")} className="inline-flex rounded-full border border-line bg-surface p-0.5">
+            {/* Fits in English; in Romanian on a narrow phone it scrolls inside itself (the chosen
+                option slides into view) instead of pushing the whole page sideways. */}
+            <ActiveStrip
+              key={`when-${when}`}
+              label={t("feed.date")}
+              className="no-scrollbar inline-flex max-w-full overflow-x-auto rounded-full border border-line bg-surface p-0.5"
+            >
               {WHEN.map((w) => (
                 <Link
                   key={w}
@@ -183,7 +192,7 @@ export default async function Feed({ searchParams }: { searchParams: Promise<Sea
                   {t(`feed.when.${w}`)}
                 </Link>
               ))}
-            </div>
+            </ActiveStrip>
           </div>
         </div>
       </nav>
@@ -206,24 +215,43 @@ export default async function Feed({ searchParams }: { searchParams: Promise<Sea
           <HomeMarket />
         </section>
       ) : (
-        sections.map((s, i) => (
-          <section key={s.title} className="pt-10">
-            <h2 className="mb-4 font-display text-2xl font-bold">{s.title}</h2>
-            {s.events.length ? (
-              <ProgressRow className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 sm:-mx-8 sm:px-8">
+        <>
+          {sections.length === 0 && (
+            <section className="pt-10">
+              <p className="text-sm text-muted">{t("feed.empty")}</p>
+              <HomeMarket />
+            </section>
+          )}
+          {sections.map((s, i) => (
+            // Phones: one swipeable row per section. Desktop: a grid of six, and "Show all" opens
+            // the rest in place (a checkbox toggle, so it works without JavaScript).
+            <section key={s.title} className="group/sec pt-10">
+              <h2 className="mb-4 font-display text-2xl font-bold">{s.title}</h2>
+              <ProgressRow className="-mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 sm:-mx-8 sm:px-8 lg:mx-0 lg:grid lg:snap-none lg:grid-cols-3 lg:overflow-visible lg:px-0">
                 {s.events.map((e, j) => (
-                  <div key={e.id} className="w-[78vw] max-w-80 shrink-0 snap-start sm:w-72">
+                  <div
+                    key={e.id}
+                    className={cn(
+                      "w-[78vw] max-w-80 shrink-0 snap-start sm:w-72 lg:w-auto lg:max-w-none",
+                      j >= DESKTOP_GRID && "lg:hidden lg:group-has-[:checked]/sec:block",
+                    )}
+                  >
                     <EventCard event={e} friends={friendsOf(e)} priority={i === 0 && j < 2} />
                   </div>
                 ))}
               </ProgressRow>
-            ) : (
-              <p className="text-sm text-muted">{t("feed.empty")}</p>
-            )}
-            {/* Fans' resale market: one row, after the first row of events */}
-            {i === 0 && <HomeMarket />}
-          </section>
-        ))
+              {s.events.length > DESKTOP_GRID && (
+                <label className="mt-4 hidden w-fit cursor-pointer items-center rounded-full border border-line px-5 text-sm font-semibold text-fg hover:border-fg/60 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent lg:inline-flex lg:min-h-11">
+                  <input type="checkbox" data-more className="sr-only" />
+                  <span className="group-has-[:checked]/sec:hidden">{t("feed.showAll", { count: s.events.length })}</span>
+                  <span className="hidden group-has-[:checked]/sec:inline">{t("feed.showFewer")}</span>
+                </label>
+              )}
+              {/* Fans' resale market: one row, after the first row of events */}
+              {i === 0 && <HomeMarket />}
+            </section>
+          ))}
+        </>
       )}
 
       {!viewer && (
@@ -293,7 +321,13 @@ function buildSections(
     title: t("feed.launchingSoon"),
     events: upcoming.filter((e) => phase(e) === "before_launch"),
   });
-  return sections;
+
+  // Each event appears once, in the first (highest) section that wants it; the section title is
+  // its reason. Sections left empty by this are dropped instead of showing "nothing here".
+  const seen = new Set<string>();
+  return sections
+    .map((s) => ({ ...s, events: s.events.filter((e) => !seen.has(e.id) && seen.add(e.id)) }))
+    .filter((s) => s.events.length > 0);
 }
 
 /** The feed's heading. Same look either way; only the level changes (the hero owns the h1 when signed out). */

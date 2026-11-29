@@ -78,12 +78,13 @@ export function MarketTicket({ t, labels, compact = false }: { t: MarketTicketVi
         <span aria-hidden className="absolute -right-2.5 -top-2.5 size-5 rounded-full bg-bg" />
         <span aria-hidden className="absolute -bottom-2.5 -right-2.5 size-5 rounded-full bg-bg" />
         <p className="text-xs font-semibold text-ink/60">{t.when}</p>
-        {t.eventTitle && <p className="mt-0.5 line-clamp-1 font-poster text-2xl font-black leading-tight">{t.eventTitle}</p>}
+        {/* The event is what identifies a resale ticket, so it gets two lines before anything is cut */}
+        {t.eventTitle && <p className="mt-0.5 line-clamp-2 font-poster text-2xl font-black leading-[1.05]">{t.eventTitle}</p>}
         <p className={cn("flex items-center gap-1.5 font-semibold", t.eventTitle ? "mt-1 text-sm" : "mt-0.5 font-poster text-2xl font-black leading-tight")}>
           {t.vip && <Crown className="size-4 shrink-0 text-ink" aria-label={labels.vip} />}
           <span className="line-clamp-1">{t.typeName}</span>
         </p>
-        {t.typeDescription && <p className="mt-0.5 line-clamp-1 text-xs text-ink/65">{t.typeDescription}</p>}
+        {t.typeDescription && <p className={cn("mt-0.5 line-clamp-1 text-xs text-ink/65", compact && "max-sm:hidden")}>{t.typeDescription}</p>}
         {t.place && <p className="mt-0.5 line-clamp-1 text-xs text-ink/65">{t.place}</p>}
         {(t.count ?? 0) > 1 && t.forSaleLabel && <p className="mt-1 text-xs font-semibold text-ink">{t.forSaleLabel}</p>}
       </div>

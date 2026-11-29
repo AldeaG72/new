@@ -103,7 +103,7 @@
     "all": "Toate",
     "anyCity": "Orice oraș",
     "when": {
-      "all": "Orice dată",
+      "all": "Oricând",
       "week": "Săptămâna asta",
       "month": "Luna asta",
       "later": "Mai târziu"
@@ -125,7 +125,9 @@
     "date": "Dată",
     "romania": "România",
     "otherCities": "Alte orașe",
-    "friendsGoingCount": "{count, plural, one {# prieten merge} few {# prieteni merg} other {# de prieteni merg}}"
+    "friendsGoingCount": "{count, plural, one {# prieten merge} few {# prieteni merg} other {# de prieteni merg}}",
+    "showAll": "Arată toate ({count})",
+    "showFewer": "Arată mai puține"
   },
   "badge": {
     "sold_out": "Sold out",
