@@ -4,6 +4,8 @@ import { CircleAlert, Search as SearchIcon } from "lucide-react";
 import { BottomNav } from "@/components/bottom-nav";
 import { HomeHero } from "@/components/home-hero";
 import { HomeMarket } from "@/components/market-section";
+import { RollingNumber } from "@/components/motion/rolling-number";
+import { StampChip } from "@/components/stamp-chip";
 import ScrollVelocity from "@/components/react-bits/scroll-velocity";
 import { EventCard } from "@/components/event-card";
 import { SiteHeader } from "@/components/site-header";
@@ -125,46 +127,56 @@ export default async function Feed({ searchParams }: { searchParams: Promise<Sea
       <HomeMarket />
 
       {/* Filters */}
-      <nav id="filters" aria-label={t("feed.filters")} className={cn("scroll-mt-4 space-y-2", viewer ? "pt-8" : "")}>
-        <form role="search" action="/#filters" className="relative mb-3 max-w-xl">
-          <SearchIcon className="pointer-events-none absolute left-4 top-1/2 size-4 -translate-y-1/2 text-muted" aria-hidden />
-          <label htmlFor="feed-search" className="sr-only">{t("feed.searchLabel")}</label>
-          <input
-            id="feed-search"
-            name="q"
-            type="search"
-            defaultValue={q}
-            autoFocus={params.focus === "search"}
-            placeholder={t("feed.searchPlaceholder")}
-            className="min-h-12 w-full rounded-full border border-line bg-surface pl-11 pr-4 placeholder:text-muted/80 focus:border-accent focus:outline-none"
-          />
-          {genre && <input type="hidden" name="genre" value={genre} />}
-          {city && <input type="hidden" name="city" value={city} />}
-          {when !== "all" && <input type="hidden" name="when" value={when} />}
+      {/* Search is a paper ticket: what you type on the left, how many shows match on the stub */}
+      <nav id="filters" aria-label={t("feed.filters")} className={cn("scroll-mt-4 space-y-4", viewer ? "pt-8" : "")}>
+        <form role="search" action="/#filters" className="grid max-w-2xl grid-cols-[minmax(0,1fr)_auto] overflow-hidden rounded-[22px]">
+          <div className="relative flex items-center gap-3 bg-paper px-5 text-ink">
+            <SearchIcon className="size-5 shrink-0" aria-hidden />
+            <label htmlFor="feed-search" className="sr-only">{t("feed.searchLabel")}</label>
+            <input
+              id="feed-search"
+              name="q"
+              type="search"
+              defaultValue={q}
+              autoFocus={params.focus === "search"}
+              placeholder={t("feed.searchPlaceholder")}
+              className="min-h-14 w-full bg-transparent text-base text-ink placeholder:text-ink/50 focus:outline-none"
+            />
+            <span aria-hidden className="absolute inset-y-3 right-0 border-r-2 border-dashed border-ink/30" />
+            <span aria-hidden className="absolute -right-2.5 -top-2.5 size-5 rounded-full bg-bg" />
+            <span aria-hidden className="absolute -bottom-2.5 -right-2.5 size-5 rounded-full bg-bg" />
+            {genre && <input type="hidden" name="genre" value={genre} />}
+            {city && <input type="hidden" name="city" value={city} />}
+            {when !== "all" && <input type="hidden" name="when" value={when} />}
+          </div>
+          <p className="flex min-w-28 flex-col items-center justify-center bg-accent px-4 py-2 text-accent-fg" aria-live="polite">
+            <span className="font-poster text-3xl font-black leading-none tabular-nums">
+              <RollingNumber value={filtering ? filtered.length : upcoming.length} />
+            </span>
+            <span className="text-xs font-semibold">{t("feed.countLabel", { count: filtering ? filtered.length : upcoming.length })}</span>
+          </p>
         </form>
-        <ChipRow>
-          <Chip href={href({ genre: undefined })} active={!genre}>{t("feed.all")}</Chip>
+
+        {/* Filters as perforated stubs; tapping an active one takes it off again */}
+        <div className="-mx-5 flex items-center gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:-mx-8 sm:px-8 md:mx-0 md:flex-wrap md:overflow-visible md:px-0">
           {GENRES.map((g) => (
-            <Chip key={g} href={href({ genre: genre === g ? undefined : g })} active={genre === g}>
+            <StampChip key={`${g}-${genre === g}`} href={href({ genre: genre === g ? undefined : g })} active={genre === g}>
               {t(`genres.${g}`)}
-            </Chip>
+            </StampChip>
           ))}
-        </ChipRow>
-        <ChipRow>
-          <Chip href={href({ city: undefined })} active={!city}>{t("feed.anyCity")}</Chip>
+          <span aria-hidden className="mx-1 h-6 shrink-0 border-l border-dashed border-line" />
           {CITIES.map((c) => (
-            <Chip key={c} href={href({ city: city === c ? undefined : c })} active={city === c}>
+            <StampChip key={`${c}-${city === c}`} href={href({ city: city === c ? undefined : c })} active={city === c}>
               {c}
-            </Chip>
+            </StampChip>
           ))}
-        </ChipRow>
-        <ChipRow>
-          {WHEN.map((w) => (
-            <Chip key={w} href={href({ when: w === "all" ? undefined : w })} active={when === w}>
+          <span aria-hidden className="mx-1 h-6 shrink-0 border-l border-dashed border-line" />
+          {WHEN.filter((w) => w !== "all").map((w) => (
+            <StampChip key={`${w}-${when === w}`} href={href({ when: when === w ? undefined : w })} active={when === w}>
               {t(`feed.when.${w}`)}
-            </Chip>
+            </StampChip>
           ))}
-        </ChipRow>
+        </div>
       </nav>
 
       {filtering ? (
@@ -245,24 +257,4 @@ function buildSections(
   return sections;
 }
 
-function ChipRow({ children }: { children: React.ReactNode }) {
-  return (
-    <div className="-mx-5 flex gap-2 overflow-x-auto px-5 pb-1 sm:-mx-8 sm:px-8 [scrollbar-width:none]">{children}</div>
-  );
-}
 
-function Chip({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
-  return (
-    <Link
-      href={href}
-      scroll={false}
-      aria-current={active ? "true" : undefined}
-      className={cn(
-        "inline-flex min-h-10 shrink-0 items-center rounded-full border px-4 text-sm font-medium whitespace-nowrap transition",
-        active ? "border-fg bg-fg text-bg" : "border-line text-muted hover:border-fg/40 hover:text-fg",
-      )}
-    >
-      {children}
-    </Link>
-  );
-}

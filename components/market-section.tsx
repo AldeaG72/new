@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Repeat2 } from "lucide-react";
+import { MarketMarquee } from "@/components/market-marquee";
 import { MarketTicket, type MarketTicketView } from "@/components/market-ticket";
 import { formatEventDate, formatMoney } from "@/lib/format";
 import { getMarketListings, type MarketListing } from "@/lib/market";
@@ -65,13 +66,11 @@ export async function HomeMarket() {
           {t("seeAll")}
         </Link>
       </div>
-      <ul className="-mx-5 flex gap-4 overflow-x-auto px-5 pb-3 [scrollbar-width:thin] sm:-mx-8 sm:px-8" data-lenis-prevent-wheel>
+      <MarketMarquee count={items.length}>
         {items.map((v) => (
-          <li key={v.id}>
-            <MarketTicket t={v} labels={l} compact />
-          </li>
+          <MarketTicket key={v.id} t={v} labels={l} compact />
         ))}
-      </ul>
+      </MarketMarquee>
     </section>
   );
 }

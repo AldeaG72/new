@@ -111,7 +111,8 @@
     "seeAll": "Vezi tot",
     "empty": "Încă nu sunt evenimente aici.",
     "searchLabel": "Caută evenimente",
-    "searchPlaceholder": "Caută un eveniment, artist, local sau oraș"
+    "searchPlaceholder": "Caută un eveniment, artist, local sau oraș",
+    "countLabel": "{count, plural, one {eveniment} few {evenimente} other {de evenimente}}"
   },
   "badge": {
     "sold_out": "Sold out",

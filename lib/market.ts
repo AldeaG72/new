@@ -30,7 +30,17 @@ type Row = {
 };
 
 /** Open listings (reservations that ran out count as open again), cheapest first. */
-export async function getMarketListings({ eventId, limit = 60 }: { eventId?: string; limit?: number } = {}): Promise<MarketListing[]> {
+export async function getMarketListings(opts: { eventId?: string; limit?: number } = {}): Promise<MarketListing[]> {
+  // The Market is a bonus on the pages that show it: if it can't load, those pages still work.
+  try {
+    return await loadListings(opts);
+  } catch (e) {
+    console.error("[market]", (e as Error).message);
+    return [];
+  }
+}
+
+async function loadListings({ eventId, limit = 60 }: { eventId?: string; limit?: number }): Promise<MarketListing[]> {
   const admin = createServiceClient();
   let q = admin
     .from("resale_listings")

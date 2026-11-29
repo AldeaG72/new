@@ -111,7 +111,8 @@
     "seeAll": "See all",
     "empty": "No events here yet.",
     "searchLabel": "Search events",
-    "searchPlaceholder": "Search an event, artist, venue or city"
+    "searchPlaceholder": "Search an event, artist, venue or city",
+    "countLabel": "{count, plural, one {event} other {events}}"
   },
   "badge": {
     "sold_out": "Sold out",
