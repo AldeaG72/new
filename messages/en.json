@@ -118,7 +118,11 @@
     "whatsOn": "What's on",
     "clearSearch": "Clear search",
     "clearAll": "Clear search and filters",
-    "noResultsHelp": "Try another word or fewer filters."
+    "noResultsHelp": "Try another word or fewer filters.",
+    "genre": "Genre",
+    "date": "Date",
+    "romania": "Romania",
+    "otherCities": "Other cities"
   },
   "badge": {
     "sold_out": "Sold out",

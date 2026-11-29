@@ -7,6 +7,8 @@ import { HomeMarket } from "@/components/market-section";
 import { RollingNumber } from "@/components/motion/rolling-number";
 import { ProgressRow } from "@/components/progress-row";
 import { StampChip } from "@/components/stamp-chip";
+import { CityPicker } from "@/components/city-picker";
+import { ActiveStrip } from "@/components/active-strip";
 import ScrollVelocity from "@/components/react-bits/scroll-velocity";
 import { EventCard } from "@/components/event-card";
 import { SiteHeader } from "@/components/site-header";
@@ -16,7 +18,9 @@ import { getViewerContext, recommendationScore, type ViewerContext } from "@/lib
 import { cn } from "@/lib/utils";
 
 const GENRES = ["techno", "rock", "hip-hop", "indie", "jazz", "pop"] as const;
-const CITIES = ["Cluj-Napoca", "București", "Berlin", "Amsterdam", "Barcelona", "Lisboa", "Budapest", "Praha", "Wien", "Warszawa"];
+const RO_CITIES = ["Cluj-Napoca", "București"];
+const OTHER_CITIES = ["Berlin", "Amsterdam", "Barcelona", "Lisboa", "Budapest", "Praha", "Wien", "Warszawa"];
+const CITIES = [...RO_CITIES, ...OTHER_CITIES];
 const WHEN = ["all", "week", "month", "later"] as const;
 
 type Search = { error?: string; genre?: string; city?: string; when?: string; q?: string; focus?: string };
@@ -105,7 +109,7 @@ export default async function Feed({ searchParams }: { searchParams: Promise<Sea
       )}
 
       {/* What's on: the page leads with finding an event. Signed in, this is the page's h1. */}
-      <WhatsOn as={viewer ? "h1" : "h2"} className={viewer ? "mt-10" : "mt-4"}>
+      <WhatsOn as={viewer ? "h1" : "h2"} className={viewer ? "mt-10" : "mt-20 md:mt-6"}>
         {t("feed.whatsOn")}
       </WhatsOn>
 
@@ -139,25 +143,44 @@ export default async function Feed({ searchParams }: { searchParams: Promise<Sea
           </p>
         </form>
 
-        {/* Filters as perforated stubs; tapping an active one takes it off again */}
-        <div className="flex flex-wrap items-center gap-2">
-          {GENRES.map((g) => (
-            <StampChip key={`${g}-${genre === g}`} href={href({ genre: genre === g ? undefined : g })} active={genre === g}>
-              {t(`genres.${g}`)}
-            </StampChip>
-          ))}
-          <span aria-hidden className="mx-1 h-6 shrink-0 border-l border-dashed border-line" />
-          {CITIES.map((c) => (
-            <StampChip key={`${c}-${city === c}`} href={href({ city: city === c ? undefined : c })} active={city === c}>
-              {c}
-            </StampChip>
-          ))}
-          <span aria-hidden className="mx-1 h-6 shrink-0 border-l border-dashed border-line" />
-          {WHEN.filter((w) => w !== "all").map((w) => (
-            <StampChip key={`${w}-${when === w}`} href={href({ when: when === w ? undefined : w })} active={when === w}>
-              {t(`feed.when.${w}`)}
-            </StampChip>
-          ))}
+        {/* Three controls instead of a wall of chips: genres as stamps (one swipeable line on phones),
+            one city picker with Romania first, and a When switch. */}
+        <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center lg:gap-x-3">
+          <ActiveStrip key={genre ?? "all"} label={t("feed.genre")} className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 py-1 sm:-mx-8 sm:px-8 lg:mx-0 lg:overflow-visible lg:px-0">
+            {GENRES.map((g) => (
+              <StampChip key={`${g}-${genre === g}`} href={href({ genre: genre === g ? undefined : g })} active={genre === g}>
+                {t(`genres.${g}`)}
+              </StampChip>
+            ))}
+          </ActiveStrip>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-3">
+            <CityPicker
+              key={city ?? "any"}
+              label={city ?? t("feed.anyCity")}
+              active={Boolean(city)}
+              any={{ label: t("feed.anyCity"), href: href({ city: undefined }), active: !city }}
+              groups={[
+                { title: t("feed.romania"), options: RO_CITIES.map((c) => ({ label: c, href: href({ city: c }), active: city === c })) },
+                { title: t("feed.otherCities"), options: OTHER_CITIES.map((c) => ({ label: c, href: href({ city: c }), active: city === c })) },
+              ]}
+            />
+            <div role="group" aria-label={t("feed.date")} className="inline-flex rounded-full border border-line bg-surface p-0.5">
+              {WHEN.map((w) => (
+                <Link
+                  key={w}
+                  href={href({ when: w === "all" ? undefined : w })}
+                  scroll={false}
+                  aria-current={when === w ? "true" : undefined}
+                  className={cn(
+                    "inline-flex min-h-10 items-center whitespace-nowrap rounded-full px-3.5 text-sm font-medium transition-colors",
+                    when === w ? "bg-fg text-bg" : "text-muted hover:text-fg",
+                  )}
+                >
+                  {t(`feed.when.${w}`)}
+                </Link>
+              ))}
+            </div>
+          </div>
         </div>
       </nav>
 

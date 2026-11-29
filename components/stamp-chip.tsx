@@ -7,8 +7,9 @@ import { cn } from "@/lib/utils";
 
 /**
  * A filter as a perforated ticket stub. Choosing it "stamps" it: the chip lands slightly crooked
- * with a check, the way a ticket is stamped at the door. The parent keys it by its state, so the
- * stamp plays each time it turns on.
+ * and a check mark is stamped on its corner, the way a ticket is stamped at the door. The mark
+ * sits outside the text, so turning a chip on never shifts the chips after it. The parent keys
+ * it by its state, so the stamp plays each time it turns on.
  */
 export function StampChip({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
   return (
@@ -16,20 +17,24 @@ export function StampChip({ href, active, children }: { href: string; active: bo
       initial={active ? { scale: 1.18, rotate: -5 } : false}
       animate={{ scale: 1, rotate: 0 }}
       transition={{ type: "spring", stiffness: 640, damping: 18 }}
-      className="inline-flex shrink-0"
+      className="relative inline-flex shrink-0"
     >
       <Link
         href={href}
         scroll={false}
         aria-current={active ? "true" : undefined}
         className={cn(
-          "inline-flex min-h-10 items-center gap-1.5 whitespace-nowrap rounded-full border border-dashed px-4 text-sm font-medium transition-colors",
+          "inline-flex min-h-11 items-center whitespace-nowrap rounded-full border border-dashed px-4 text-sm font-medium transition-colors",
           active ? "border-accent bg-accent text-accent-fg" : "border-fg/25 text-muted hover:border-fg/60 hover:text-fg",
         )}
       >
         {children}
-        {active && <Check className="size-3.5" strokeWidth={3} aria-hidden />}
       </Link>
+      {active && (
+        <span aria-hidden className="pointer-events-none absolute -right-1 -top-1 grid size-5 place-items-center rounded-full bg-fg text-bg ring-2 ring-bg">
+          <Check className="size-3" strokeWidth={3.5} />
+        </span>
+      )}
     </motion.span>
   );
 }

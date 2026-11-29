@@ -118,7 +118,11 @@
     "whatsOn": "Ce se întâmplă",
     "clearSearch": "Șterge căutarea",
     "clearAll": "Șterge căutarea și filtrele",
-    "noResultsHelp": "Încearcă alt cuvânt sau mai puține filtre."
+    "noResultsHelp": "Încearcă alt cuvânt sau mai puține filtre.",
+    "genre": "Gen",
+    "date": "Dată",
+    "romania": "România",
+    "otherCities": "Alte orașe"
   },
   "badge": {
     "sold_out": "Sold out",
