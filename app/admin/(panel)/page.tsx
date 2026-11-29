@@ -27,8 +27,8 @@ export default async function AdminDashboard() {
             (select count(*)::int from public.orders where status = 'refunded') refunds,
             (select count(*)::int from public.waitlist_entries where status in ('waiting','offered')) waitlist`,
       sql`select d::date::text as day,
-            coalesce((select sum(case when o.currency = 'EUR' then o.total_cents * ${EUR_TO_RON} else o.total_cents end) from public.orders o where o.status = 'paid' and o.paid_at::date = d::date), 0)::bigint as online,
-            coalesce((select sum(case when p.currency = 'EUR' then p.amount_cents * ${EUR_TO_RON} else p.amount_cents end) from public.pos_sales p where p.sold_at::date = d::date), 0)::bigint as pos
+            coalesce((select sum(case when o.currency = 'EUR' then o.total_cents * ${EUR_TO_RON}::numeric else o.total_cents end) from public.orders o where o.status = 'paid' and o.paid_at::date = d::date), 0)::bigint as online,
+            coalesce((select sum(case when p.currency = 'EUR' then p.amount_cents * ${EUR_TO_RON}::numeric else p.amount_cents end) from public.pos_sales p where p.sold_at::date = d::date), 0)::bigint as pos
           from generate_series(now() - interval '13 days', now(), interval '1 day') d order by 1`,
       sql`select o.id, o.paid_at, o.total_cents, o.currency, o.status, e.title, p.display_name
           from public.orders o join public.events e on e.id = o.event_id join public.profiles p on p.id = o.user_id
