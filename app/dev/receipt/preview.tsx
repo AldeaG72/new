@@ -1,12 +1,15 @@
 "use client";
 
 import { useState } from "react";
+import { MotionConfig } from "framer-motion";
 import { PurchaseReceipt } from "@/components/purchase-receipt";
 
 export function ReceiptPreview() {
   const [paid, setPaid] = useState(false);
   const [run, setRun] = useState(0);
   return (
+    // Preview only: play the animation even when the OS asks for reduced motion.
+    <MotionConfig reducedMotion="never">
     <div className="mx-auto max-w-3xl px-5 py-8">
       <div className="flex gap-2">
         <button type="button" id="pay" onClick={() => setPaid(true)} className="rounded-full bg-accent px-4 py-2 font-semibold text-accent-fg">
@@ -32,5 +35,6 @@ export function ReceiptPreview() {
         }}
       />
     </div>
+    </MotionConfig>
   );
 }
