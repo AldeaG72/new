@@ -79,6 +79,9 @@ export default async function Feed({ searchParams }: { searchParams: Promise<Sea
           <div className="mt-7">
             <DemoLoginButtons />
             <p className="mt-3 max-w-xl text-sm text-muted">{t("auth.demoFanNote")}</p>
+            <Link href="/control-room" className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent hover:underline">
+              {t("landing.controlRoom")} →
+            </Link>
           </div>
         </section>
       )}

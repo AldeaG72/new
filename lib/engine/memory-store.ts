@@ -18,6 +18,10 @@ export class MemoryReservationStore implements ReservationStore {
     return this.getStock(eventId, Object.keys(stock));
   }
 
+  initStockSync(eventId: string, stock: Record<string, number>) {
+    for (const [t, n] of Object.entries(stock)) if (!this.stock.has(this.sk(eventId, t))) this.stock.set(this.sk(eventId, t), n);
+  }
+
   async getStock(eventId: string, ids: string[]) {
     return Object.fromEntries(ids.map((t) => [t, this.stock.get(this.sk(eventId, t)) ?? 0]));
   }
@@ -122,6 +126,9 @@ export class MemoryReservationStore implements ReservationStore {
   }
 
   /** Simulator helpers. */
+  peekHeld(reservationId: string) {
+    return this.reservations.get(reservationId)?.status === "held";
+  }
   activeCount(eventId: string) {
     return this.expiryOf(eventId).size;
   }
