@@ -80,11 +80,11 @@ export function MarketTicket({ t, labels, compact = false }: { t: MarketTicketVi
         {t.typeDescription && <p className="mt-0.5 line-clamp-1 text-xs text-ink/65">{t.typeDescription}</p>}
         {t.place && <p className="mt-0.5 line-clamp-1 text-xs text-ink/65">{t.place}</p>}
       </div>
-      <div className="flex w-28 flex-col items-center justify-center gap-1 bg-accent px-2 py-3 text-center text-accent-fg sm:w-32">
+      <div className="flex w-32 flex-col items-center justify-center gap-1 bg-accent px-2 py-3 text-center text-accent-fg sm:w-36">
         <span className="text-[11px] font-semibold opacity-70 line-through decoration-1">
           {labels.was} {t.original}
         </span>
-        <span className="font-poster text-3xl font-black leading-none tabular-nums">{t.price}</span>
+        <span className="whitespace-nowrap font-poster text-2xl font-black leading-none tabular-nums sm:text-[1.7rem]">{t.price}</span>
         {t.savePct > 0 && <span className="rounded-full bg-accent-fg px-2 py-0.5 text-[11px] font-bold text-accent">{labels.save.replace("{pct}", String(t.savePct))}</span>}
         <span className="mt-1 text-xs font-bold underline-offset-4 group-hover:underline">{labels.buy}</span>
       </div>
