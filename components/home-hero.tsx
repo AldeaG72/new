@@ -53,6 +53,13 @@ export function HomeHero({
           ease: "none",
           scrollTrigger: { trigger: root.current, start: "top top+=40", end: "bottom top", scrub: 0.6 },
         });
+        // The die-cut notches belong to the whole ticket: once the stub starts to come away they
+        // fade within the first few pixels, so no dark half-circles are left on either piece.
+        gsap.to("[data-notch]", {
+          opacity: 0,
+          ease: "none",
+          scrollTrigger: { trigger: root.current, start: "top top+=40", end: "top top-=20", scrub: 0.3 },
+        });
       });
       return () => mm.revert();
     },
@@ -65,11 +72,11 @@ export function HomeHero({
         {/* Main part of the ticket */}
         <div className="relative rounded-t-[28px] bg-paper px-6 pb-9 pt-8 text-ink sm:px-10 sm:pt-10 md:rounded-l-[28px] md:rounded-tr-none md:pb-12">
           {/* Perforation and the two die-cut notches, on the edge the stub tears from. Each notch is
-              cut in half along the perforation: this half stays with the ticket, the other half
-              travels with the stub, so nothing is left floating when the stub tears off. */}
+              cut in half along the perforation (this half on the ticket, the other on the stub), and
+              both halves fade out as soon as the stub starts to tear. */}
           <div aria-hidden className="pointer-events-none absolute inset-x-6 bottom-0 border-b-2 border-dashed border-ink/35 md:inset-x-auto md:inset-y-7 md:right-0 md:border-b-0 md:border-r-2" />
-          <span aria-hidden className={`${NOTCH} ${NOTCH_TICKET} -bottom-3 -left-3 md:-right-3.5 md:-top-3.5 md:bottom-auto md:left-auto`} />
-          <span aria-hidden className={`${NOTCH} ${NOTCH_TICKET} -bottom-3 -right-3 md:-bottom-3.5 md:-right-3.5`} />
+          <span data-notch aria-hidden className={`${NOTCH} ${NOTCH_TICKET} -bottom-3 -left-3 md:-right-3.5 md:-top-3.5 md:bottom-auto md:left-auto`} />
+          <span data-notch aria-hidden className={`${NOTCH} ${NOTCH_TICKET} -bottom-3 -right-3 md:-bottom-3.5 md:-right-3.5`} />
 
           {/* Split-flap style reveal, like a departures board turning over */}
           <SplitText
@@ -98,8 +105,8 @@ export function HomeHero({
         {/* Stub: the next real launch */}
         <div data-stub className="relative will-change-transform">
           {/* The stub's halves of the two notches */}
-          <span aria-hidden className={`${NOTCH} ${NOTCH_STUB} -left-3 -top-3 md:-left-3.5 md:-top-3.5`} />
-          <span aria-hidden className={`${NOTCH} ${NOTCH_STUB} -right-3 -top-3 md:-bottom-3.5 md:-left-3.5 md:right-auto md:top-auto`} />
+          <span data-notch aria-hidden className={`${NOTCH} ${NOTCH_STUB} -left-3 -top-3 md:-left-3.5 md:-top-3.5`} />
+          <span data-notch aria-hidden className={`${NOTCH} ${NOTCH_STUB} -right-3 -top-3 md:-bottom-3.5 md:-left-3.5 md:right-auto md:top-auto`} />
           <div
             data-stub-inner
             className="flex h-full flex-col justify-between gap-6 rounded-b-[28px] bg-accent px-6 py-8 text-accent-fg sm:px-8 md:rounded-r-[28px] md:rounded-bl-none md:py-10"
