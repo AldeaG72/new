@@ -18,12 +18,17 @@ export function AdminPage({ title, subtitle, actions, children }: { title: strin
   );
 }
 
-export function Stat({ label, value, hint, accent }: { label: string; value: string; hint?: string; accent?: boolean }) {
+/** A comparison next to a figure; the tone says good or bad (a drop in refunds is good). */
+export type Compare = { text: string; tone: "good" | "bad" | "neutral" };
+const TONE: Record<Compare["tone"], string> = { good: "text-accent", bad: "text-danger", neutral: "text-muted" };
+
+export function Stat({ label, value, hint, accent, big, compare }: { label: string; value: string; hint?: string; accent?: boolean; big?: boolean; compare?: Compare }) {
   return (
-    <div className="rounded-card border border-line bg-surface p-4">
-      <p className="text-xs text-muted">{label}</p>
-      <p className={cn("font-display text-2xl font-bold tabular-nums", accent && "text-accent")}>{value}</p>
-      {hint && <p className="mt-0.5 text-xs text-muted">{hint}</p>}
+    <div className={cn("rounded-card border border-line bg-surface", big ? "p-5 sm:p-6" : "p-4")}>
+      <p className={cn("text-muted", big ? "text-sm font-medium" : "text-xs")}>{label}</p>
+      <p className={cn("font-display font-bold tabular-nums", big ? "mt-1 text-5xl sm:text-6xl" : "text-2xl", accent && "text-accent")}>{value}</p>
+      {compare && <p className={cn("mt-1 font-medium tabular-nums", big ? "text-base" : "text-xs", TONE[compare.tone])}>{compare.text}</p>}
+      {hint && <p className={cn("text-muted", big ? "mt-2 text-sm" : "mt-0.5 text-xs")}>{hint}</p>}
     </div>
   );
 }
@@ -125,8 +130,8 @@ const PILL: Record<string, string> = {
   suspended: "bg-danger/15 text-danger",
 };
 
-export function Pill({ value }: { value: string }) {
-  return <span className={cn("whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold", PILL[value] ?? "bg-surface-2 text-muted")}>{value.replace(/_/g, " ")}</span>;
+export function Pill({ value, label }: { value: string; label?: string }) {
+  return <span className={cn("whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold", PILL[value] ?? "bg-surface-2 text-muted")}>{label ?? value.replace(/_/g, " ")}</span>;
 }
 
 export function Tag({ children }: { children: React.ReactNode }) {
