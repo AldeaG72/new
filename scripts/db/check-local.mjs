@@ -305,11 +305,16 @@ console.log("demo roles after seed:", JSON.stringify(await one(`select u.email, 
 // ───────── Admin reports: every query in lib/reports/load.ts runs against the seeded data ─────────
 {
   const src = readFileSync(path.join(root, "lib/reports/load.ts"), "utf8");
-  const queries = [...src.matchAll(/sql`([\s\S]*?)`/g)].map((m) => m[1].replaceAll("${EUR_TO_RON}", "5.4"));
+  // Bind the rate as a parameter, the way postgres.js sends it in production (a literal would hide type errors).
+  const queries = [...src.matchAll(/sql`([\s\S]*?)`/g)].map((m) => {
+    const params = [];
+    const text = m[1].replaceAll("${EUR_TO_RON}", () => (params.push(5.4), `$${params.length}`));
+    return { text, params };
+  });
   let i = 0;
-  for (const q of queries) {
+  for (const { text: q, params } of queries) {
     i += 1;
-    await db.query(q).then((r) => console.log(`report query ${i}: ok (${r.rows.length} rows)`), (e) => console.log(`report query ${i}: FAIL ${e.message}`));
+    await db.query(q, params).then((r) => console.log(`report query ${i}: ok (${r.rows.length} rows)`), (e) => console.log(`report query ${i}: FAIL ${e.message}`));
   }
 }
 

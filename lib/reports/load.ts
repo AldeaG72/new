@@ -406,7 +406,7 @@ const LOADERS: Record<ReportId, (sql: Sql, t: T, locale: string) => Promise<Body
              (select count(*)::int from shows where shows.artist_id = a.id) events_total,
              (select count(*)::int from public.tickets k join public.ticket_types tt on tt.id = k.ticket_type_id
                where tt.event_id in (select event_id from shows where shows.artist_id = a.id) and k.status in ('valid', 'used')) tickets,
-             (select coalesce(sum(case when o.currency = 'EUR' then k.paid_cents * ${EUR_TO_RON} else k.paid_cents end), 0)::bigint
+             (select coalesce(sum(case when o.currency = 'EUR' then k.paid_cents * ${EUR_TO_RON}::numeric else k.paid_cents::numeric end), 0)::bigint
                 from public.tickets k join public.ticket_types tt on tt.id = k.ticket_type_id join public.orders o on o.id = k.order_id
                where tt.event_id in (select event_id from shows where shows.artist_id = a.id) and o.status = 'paid') revenue_ron,
              (select city from fans where fans.artist_id = a.id group by city order by count(*) desc, city limit 1) top_city,
