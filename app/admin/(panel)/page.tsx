@@ -32,7 +32,8 @@ export default async function AdminDashboard() {
   await requireAdmin();
   const [t, tr, locale] = await Promise.all([getTranslations("adminDash"), getTranslations("reports"), getLocale()]);
   const n = (x: number) => formatNumber(x, locale);
-  const ron = (cents: number) => formatMoney(Math.round(cents), "RON", locale);
+  // Whole lei: a dashboard figure is read at a glance (the reports keep the bani).
+  const ron = (cents: number) => formatMoney(Math.round(cents / 100) * 100, "RON", locale);
 
   const data = await withSql(async (sql) => {
     const [money, perDay, counts, recent, top] = await Promise.all([
@@ -110,7 +111,7 @@ export default async function AdminDashboard() {
       />
 
       {/* 2 · Supporting figures, each against last week (or yesterday) */}
-      <div className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-5">
+      <div className="mt-3 grid grid-cols-2 gap-3 md:grid-cols-3 2xl:grid-cols-5">
         <Stat label={t("online7")} value={ron(m.online7)} compare={vs(m.online7, m.online_prev, week)} />
         <Stat label={t("pos7")} value={ron(m.pos7)} compare={vs(m.pos7, m.pos_prev, week)} />
         <Stat label={t("ordersToday")} value={n(c.orders_today)} compare={vs(c.orders_today, c.orders_yesterday, t("yesterday"))} />
