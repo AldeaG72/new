@@ -671,7 +671,7 @@ push(`
     where u.email like '%@seed.pulse.test' and k.status = 'valid' and k.paid_cents >= 200 and not public.ticket_is_locked(k.id)
       and e.starts_at > now() and e.status in ('on_sale', 'sold_out')
       and e.organizer_id = any (array[${orgIds.map(q).join(",")}]::uuid[])
-    order by tt.event_id, k.owner_id, random()
+    order by tt.event_id, k.owner_id, (tt.bundle_size > 1), random()
   ) x
   order by (x.ev_status = 'sold_out') desc, random()
   limit 18;

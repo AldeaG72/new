@@ -1566,7 +1566,7 @@ begin
     where u.email like '%@seed.pulse.test' and k.status = 'valid' and k.paid_cents >= 200 and not public.ticket_is_locked(k.id)
       and e.starts_at > now() and e.status in ('on_sale', 'sold_out')
       and e.organizer_id = any (array['2b82cf3e-e36c-4c46-86b2-0cfe59a60bc6','3e191ce4-b533-4256-a544-8fd40abff812','bf00e680-b682-4b84-a749-c5e04ec4a974','4752cfbb-6b57-4dc5-a586-30171d46f645','e2a390af-2a82-46c7-b5c6-d113e065d15b','f98449cf-256e-4bdb-b08d-aac7d2a98923','176256e7-f452-4a8b-b4e3-189ffc5a12e3','040aaf71-6fed-48cf-a73e-b6795a41bccb']::uuid[])
-    order by tt.event_id, k.owner_id, random()
+    order by tt.event_id, k.owner_id, (tt.bundle_size > 1), random()
   ) x
   order by (x.ev_status = 'sold_out') desc, random()
   limit 18;

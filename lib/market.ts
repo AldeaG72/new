@@ -15,6 +15,8 @@ export type MarketListing = {
   typeName: string;
   typeDescription: string | null;
   vip: boolean;
+  /** Resold from a group pack: how many tickets the pack had (the listing is one of them). */
+  packOf: number;
   event: { title: string; slug: string; startsAt: string; cover: string | null; venue: string | null; city: string | null; genres: string[] };
 };
 
@@ -25,7 +27,7 @@ type Row = {
   currency: string;
   status: string;
   reserved_until: string | null;
-  tickets: { ticket_types: { name: string; description: string | null; wave: number | null } | null } | null;
+  tickets: { ticket_types: { name: string; description: string | null; wave: number | null; bundle_size: number | null } | null } | null;
   events: { title: string; slug: string; starts_at: string; cover_image_url: string | null; status: string; is_sandbox: boolean; genres: string[] | null; venues: { name: string; city: string } | null } | null;
 };
 
@@ -44,7 +46,7 @@ async function loadListings({ eventId, limit = 60 }: { eventId?: string; limit?:
   const admin = createServiceClient();
   let q = admin
     .from("resale_listings")
-    .select("id, price_cents, paid_cents, currency, status, reserved_until, tickets(ticket_types(name, description, wave)), events(title, slug, starts_at, cover_image_url, status, is_sandbox, genres, venues(name, city))")
+    .select("id, price_cents, paid_cents, currency, status, reserved_until, tickets(ticket_types(name, description, wave, bundle_size)), events(title, slug, starts_at, cover_image_url, status, is_sandbox, genres, venues(name, city))")
     .in("status", ["active", "reserved"])
     .order("price_cents", { ascending: true })
     .limit(limit);
@@ -63,7 +65,8 @@ async function loadListings({ eventId, limit = 60 }: { eventId?: string; limit?:
         currency: r.currency,
         typeName: tt?.name ?? "",
         typeDescription: tt?.description ?? null,
-        vip: tt?.wave === null || /vip|table|backstage/i.test(tt?.name ?? ""),
+        vip: (tt?.wave === null && (tt?.bundle_size ?? 1) <= 1) || /vip|table|backstage/i.test(tt?.name ?? ""),
+        packOf: tt?.bundle_size ?? 1,
         event: {
           title: r.events!.title,
           slug: r.events!.slug,

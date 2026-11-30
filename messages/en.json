@@ -1130,7 +1130,8 @@
     "from": "from",
     "forSale": "{count, plural, one {# ticket for sale} other {# tickets for sale}}",
     "ticketLabel": "{event}, {type}, {when}. {price}, was {original}. Buy",
-    "ticketLabelMany": "{event}, {type}, {when}. {forSale}, from {price}, was {original}. Buy"
+    "ticketLabelMany": "{event}, {type}, {when}. {forSale}, from {price}, was {original}. Buy",
+    "fromPack": "1 ticket from a pack of {size}"
   },
   "wallet": {
     "sell": "Sell",

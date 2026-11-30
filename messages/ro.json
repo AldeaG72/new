@@ -1130,7 +1130,8 @@
     "from": "de la",
     "forSale": "{count, plural, one {# bilet de vânzare} few {# bilete de vânzare} other {# de bilete de vânzare}}",
     "ticketLabel": "{event}, {type}, {when}. {price}, inițial {original}. Cumpără",
-    "ticketLabelMany": "{event}, {type}, {when}. {forSale}, de la {price}, inițial {original}. Cumpără"
+    "ticketLabelMany": "{event}, {type}, {when}. {forSale}, de la {price}, inițial {original}. Cumpără",
+    "fromPack": "1 bilet dintr-un pachet de {size}"
   },
   "wallet": {
     "sell": "Vinde",

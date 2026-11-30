@@ -9,7 +9,7 @@ import { getMarketListings, type MarketListing } from "@/lib/market";
 import { EUR_TO_RON } from "@/lib/reports/shared";
 
 async function views(listings: MarketListing[], withEvent: boolean): Promise<MarketTicketView[]> {
-  const locale = await getLocale();
+  const [locale, t] = await Promise.all([getLocale(), getTranslations("market")]);
   return listings.map((l) => ({
     id: l.id,
     href: `/e/${l.event.slug}/market/${l.id}`,
@@ -17,7 +17,8 @@ async function views(listings: MarketListing[], withEvent: boolean): Promise<Mar
     original: formatMoney(l.originalCents, l.currency, locale),
     savePct: Math.max(0, Math.round((1 - l.priceCents / l.originalCents) * 100)),
     typeName: l.typeName,
-    typeDescription: l.typeDescription,
+    // A ticket resold from a pack is one ticket, not the whole pack.
+    typeDescription: l.packOf > 1 ? t("fromPack", { size: l.packOf }) : l.typeDescription,
     vip: l.vip,
     eventTitle: withEvent ? l.event.title : undefined,
     when: formatEventDate(l.event.startsAt, locale, l.event.city),
