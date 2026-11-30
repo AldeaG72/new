@@ -2,6 +2,7 @@
 
 import { revalidatePath, revalidateTag } from "next/cache";
 import { redirect } from "next/navigation";
+import { alertArtistFollowers } from "@/lib/artist-alerts";
 import { emailHtml, emailOf, sendEmail, siteUrl } from "@/lib/email";
 import { CITY_COORDS, ownEventFor, requireOrganizer } from "@/lib/organizer-tools";
 import { redis } from "@/lib/redis";
@@ -34,8 +35,22 @@ export async function updateEvent(formData: FormData) {
       venue_id: venueOk ? venueId : ev.venue_id,
     })
     .eq("id", eventId);
+
+  // Line-up: keep the order picked; artists new to the event trigger an alert to their followers.
+  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+  const wanted = [...new Set(formData.getAll("artists").map(String).filter((x) => UUID.test(x)))].slice(0, 30);
+  const { data: before } = await db.from("event_artists").select("artist_id").eq("event_id", eventId);
+  const had = new Set((before ?? []).map((r) => r.artist_id as string));
+  const { data: known } = wanted.length ? await db.from("artists").select("id").in("id", wanted) : { data: [] as { id: string }[] };
+  const valid = wanted.filter((id) => (known ?? []).some((k) => k.id === id));
+  const removed = [...had].filter((id) => !valid.includes(id));
+  if (removed.length) await db.from("event_artists").delete().eq("event_id", eventId).in("artist_id", removed);
+  if (valid.length) await db.from("event_artists").upsert(valid.map((artist_id, i) => ({ event_id: eventId, artist_id, billing_order: i })), { onConflict: "event_id,artist_id" });
+  const added = valid.filter((id) => !had.has(id));
+  const told = await alertArtistFollowers({ id: ev.id, slug: ev.slug, title: str(formData, "title", 120) || ev.title, status: ev.status }, added);
+
   revalidateTag("events");
-  redirect(`/organizer/events/${eventId}?saved=1`);
+  redirect(`/organizer/events/${eventId}?saved=1${told ? `&told=${told}` : ""}`);
 }
 
 /**

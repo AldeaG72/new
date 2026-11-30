@@ -19,7 +19,7 @@ export async function dueReminder(userId: string) {
     .lte("notify_at", new Date().toISOString())
     .order("notify_at", { ascending: true })
     .limit(5);
-  const rows = (data ?? []) as unknown as { event_id: string; source: "fan" | "organizer"; events: { title: string; slug: string; status: string } | null }[];
+  const rows = (data ?? []) as unknown as { event_id: string; source: "fan" | "organizer" | "artist"; events: { title: string; slug: string; status: string } | null }[];
   return rows.find((r) => r.events && (r.events.status === "on_sale" || r.events.status === "published")) ?? null;
 }
 

@@ -473,7 +473,8 @@
       "reminder_failed": "The reminder could not be sent. Try again."
     },
     "addDateDemo": "Demo: an extra date would be created from this event.",
-    "editEvent": "Edit or cancel"
+    "editEvent": "Edit or cancel",
+    "artistFansTold": "Saved. {count, plural, one {# fan} other {# fans}} following the new artists {count, plural, one {was} other {were}} told about this event."
   },
   "waitlist": {
     "title": "Waitlist",
@@ -499,7 +500,8 @@
     "reminderSale": "Tickets for {title} are on sale now.",
     "reminderOrganizer": "{title}: the organizer you follow sent a reminder.",
     "reminderOpen": "See tickets",
-    "reminderDismiss": "Dismiss"
+    "reminderDismiss": "Dismiss",
+    "reminderArtist": "{title}: an artist you follow has a new show."
   },
   "scan": {
     "title": "Gate scanner",
@@ -613,7 +615,8 @@
       "repTraffic": "Expected traffic",
       "repDaily": "Daily report",
       "repBundles": "Bundles",
-      "repInstalments": "Instalments"
+      "repInstalments": "Instalments",
+      "repArtists": "Artists"
     },
     "col": {
       "id": "ID",
@@ -1201,7 +1204,25 @@
     "nothing": "No events announced yet. Follow to be the first to know.",
     "listTitle": "Artists",
     "listText": "Follow your favourite artists and see where they play, which festivals they're on and when tickets go on sale.",
-    "photoCredit": "Photo: {credit}"
+    "photoCredit": "Photo: {credit}",
+    "followPromise": "Follow {name} and we'll tell you as soon as a new concert or festival with them is announced, and when its tickets go on sale.",
+    "about": "About",
+    "noBio": "{name} hasn't added a biography yet.",
+    "listen": "Listen",
+    "listenOn": {
+      "spotify": "Spotify",
+      "youtube": "YouTube",
+      "apple": "Apple Music"
+    },
+    "listenNote": "Opens a search on that platform (biletzel only links, it doesn't host music).",
+    "resaleTitle": "{count, plural, one {# fan ticket for sale} other {# fan tickets for sale}}",
+    "resaleText": "For the coming shows, below what fans paid.",
+    "from": "from",
+    "seeTickets": "See tickets",
+    "similarTitle": "Fans also follow",
+    "similarText": "Artists followed by the same fans, or in the same genre.",
+    "sharedFans": "{count, plural, one {# shared fan} other {# shared fans}}",
+    "showsShort": "{count, plural, one {# show} other {# shows}}"
   },
   "orgTools": {
     "nav": {
@@ -1278,7 +1299,12 @@
       "net": "To receive"
     },
     "canceled": "canceled",
-    "payoutsNote": "Prototype: amounts come from test orders; no real payouts are made. Market resales are not included here."
+    "payoutsNote": "Prototype: amounts come from test orders; no real payouts are made. Market resales are not included here.",
+    "fArtists": "Line-up",
+    "fArtistsHint": "Pick the artists playing. Fans who follow an artist you add get told right away (in the app and by email).",
+    "fArtistsSearch": "Search an artist",
+    "fArtistsChosen": "{count} selected",
+    "fArtistsNone": "No artist matches. Ask the platform to add one from your organizer page."
   },
   "reports": {
     "accounting": {
@@ -1388,7 +1414,16 @@
       "schedule": "Schedule",
       "card": "Card",
       "action": "Action",
-      "slot": "Relative to start"
+      "slot": "Relative to start",
+      "artist": "Artist",
+      "kind": "Profile",
+      "genres": "Genres",
+      "followers": "Followers",
+      "new_followers": "New followers (30 days)",
+      "upcoming": "Shows coming",
+      "events_total": "Events (all)",
+      "top_city": "Most fans in",
+      "next_show": "Next show"
     },
     "enum": {
       "payment": {
@@ -1454,6 +1489,10 @@
       "card": {
         "stripe": "Stripe card",
         "demo": "Demo data"
+      },
+      "artistKind": {
+        "real": "Real artist (demo events)",
+        "fictional": "Fictional"
       }
     },
     "sum": {
@@ -1485,7 +1524,11 @@
       "behind": "Behind",
       "completed": "Fully paid",
       "defaulted": "Defaulted",
-      "outstanding": "Left to collect"
+      "outstanding": "Left to collect",
+      "artists": "Artists",
+      "follows": "Follows",
+      "newFollows": "New follows (30 days)",
+      "withShows": "With shows coming"
     },
     "ui": {
       "live": "Live",
@@ -1511,6 +1554,10 @@
       "open": "Open report",
       "reportsIntro": "Every report updates live and exports to Excel (XLSX) or CSV with the filters you set.",
       "filterFor": "Filter {label}"
+    },
+    "artists": {
+      "title": "Artists report",
+      "description": "Every artist: followers (and how many joined in the last 30 days), shows coming, tickets and revenue of their events, and the city most of their fans live in."
     }
   },
   "charts": {
@@ -1549,7 +1596,7 @@
   },
   "marketSearch": {
     "searchLabel": "Search the Market",
-    "placeholder": "Search an event, venue, city or ticket type",
+    "placeholder": "Search an event, artist, venue, city or ticket type",
     "count": "{count, plural, one {ticket} other {tickets}}",
     "city": "City",
     "when": "When",
@@ -1570,5 +1617,21 @@
       "soon": "Soonest"
     },
     "kindLabel": "Ticket type"
+  },
+  "artistList": {
+    "searchLabel": "Search artists",
+    "placeholder": "Search an artist, genre or city",
+    "count": "{count, plural, one {artist} other {artists}}",
+    "shows": "{count, plural, one {# show coming} other {# shows coming}}",
+    "next": "next: {date}, {city}",
+    "noShows": "No show announced yet",
+    "city": "City they play in",
+    "anyCity": "Any city",
+    "withShows": "Only with shows announced",
+    "results": "{count, plural, =0 {No artist matches} one {# artist matches} other {# artists match}}",
+    "clear": "Clear search and filters",
+    "following": "Artists you follow",
+    "everyone": "All artists",
+    "none": "No artist matches. Try another name or fewer filters."
   }
 }

@@ -13,6 +13,8 @@ export type MarketItem = {
   venue: string | null;
   city: string | null;
   genres: string[];
+  /** Who plays: searching an artist finds their shows. */
+  artists: string[];
   startsAt: string;
   vip: boolean;
   /** Price in RON (EUR converted) for sorting across currencies. */
@@ -30,11 +32,11 @@ const fold = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCa
  * The whole Market, searchable and filterable on the spot: search (event, venue, city, ticket
  * type), city, genre, date, general / VIP, and the order (cheapest, biggest saving, soonest).
  */
-export function MarketBrowser({ items, labels }: { items: MarketItem[]; labels: { buy: string; was: string; save: string; vip: string; from?: string } }) {
+export function MarketBrowser({ items, labels, initialQuery = "" }: { items: MarketItem[]; labels: { buy: string; was: string; save: string; vip: string; from?: string }; initialQuery?: string }) {
   const t = useTranslations("marketSearch");
   const tf = useTranslations("feed");
   const tg = useTranslations("genres");
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(initialQuery);
   const [city, setCity] = useState("");
   const [genre, setGenre] = useState("");
   const [when, setWhen] = useState<(typeof WHEN)[number]>("all");
@@ -52,7 +54,7 @@ export function MarketBrowser({ items, labels }: { items: MarketItem[]; labels: 
     const now = Date.now();
     const out = items.filter((i) => {
       if (words.length) {
-        const hay = fold([i.title, i.venue, i.city, i.view.typeName, i.view.typeDescription, ...i.genres.map((g) => `${g} ${tg.has(g) ? tg(g) : ""}`)].filter(Boolean).join(" "));
+        const hay = fold([i.title, i.venue, i.city, i.view.typeName, i.view.typeDescription, ...i.artists, ...i.genres.map((g) => `${g} ${tg.has(g) ? tg(g) : ""}`)].filter(Boolean).join(" "));
         if (!words.every((w) => hay.includes(w))) return false;
       }
       if (city && i.city !== city) return false;

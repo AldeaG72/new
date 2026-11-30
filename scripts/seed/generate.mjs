@@ -249,13 +249,36 @@ ${D.ORGANIZERS.map(([name, slug, bio, bioRo], i) =>
 
 // Artists
 push(`
-  insert into public.artists (id, name, genres, image_url, image_credit, image_source, slug, real_person) values
+  insert into public.artists (id, name, genres, image_url, image_credit, image_source, slug, real_person, bio, bio_ro) values
 ${ALL_ARTISTS.map(([name, genres, real]) => {
   const p = D.ARTIST_PHOTOS[name];
-  return `    (${q(artistIds[name])}, ${q(name)}, ${arr(genres)}, ${p ? q(p.url) : "null"}, ${p ? q(p.credit) : "null"}, ${p ? q(p.page) : "null"}, ${q(slugOf(name))}, ${real})`;
+  const [bio, bioRo] = artistBio(name, genres, real);
+  return `    (${q(artistIds[name])}, ${q(name)}, ${arr(genres)}, ${p ? q(p.url) : "null"}, ${p ? q(p.credit) : "null"}, ${p ? q(p.page) : "null"}, ${q(slugOf(name))}, ${real}, ${q(bio)}, ${q(bioRo)})`;
 }).join(",\n")}
   on conflict (id) do update set name = excluded.name, genres = excluded.genres, slug = excluded.slug, real_person = excluded.real_person,
-    image_url = excluded.image_url, image_credit = excluded.image_credit, image_source = excluded.image_source;`);
+    image_url = excluded.image_url, image_credit = excluded.image_credit, image_source = excluded.image_source, bio = excluded.bio, bio_ro = excluded.bio_ro;`);
+
+// Biographies. Real artists: a neutral demo note, nothing invented about them. Fictional artists:
+// a short sketch by genre, marked as fictional.
+function artistBio(name, genres, real) {
+  const g = genres.join(", ");
+  if (real) {
+    return [
+      `${name} has a demo profile on biletzel (${g}). The concerts and festivals listed here are fictional, made for the prototype; follow to see how fans get told about new shows.`,
+      `${name} are un profil demo pe biletzel (${g}). Concertele și festivalurile de aici sunt fictive, create pentru prototip; urmărește ca să vezi cum află fanii de concertele noi.`,
+    ];
+  }
+  const SKETCH = {
+    techno: ["Long, hypnotic sets built for warehouses and the hours after midnight.", "Seturi lungi, hipnotice, făcute pentru hale și orele de după miezul nopții."],
+    rock: ["Loud guitars, big choruses and a live show that ends in a sing-along.", "Chitare tari, refrene mari și un concert care se termină cu tot publicul cântând."],
+    "hip-hop": ["Sharp verses over heavy beats, with a crowd that knows every line.", "Versuri tăioase pe beat-uri grele, cu un public care știe fiecare vers."],
+    indie: ["Warm, small-room songs that grow bigger on every tour.", "Piese calde, de sală mică, care cresc la fiecare turneu."],
+    jazz: ["Late-night sets that move between standards and improvisation.", "Seturi de noapte târzie, între standarde și improvizație."],
+    pop: ["Bright hooks and a show made for singing along.", "Refrene luminoase și un show făcut ca să cânți cu toții."],
+  };
+  const [en, ro] = SKETCH[genres[0]] ?? SKETCH.pop;
+  return [`${name} (${g}): ${en} A fictional act created for the biletzel demo.`, `${name} (${g}): ${ro} Un artist fictiv, creat pentru demo-ul biletzel.`];
+}
 
 // Events
 const eventRows = [];

@@ -15,8 +15,9 @@ import { cn } from "@/lib/utils";
 
 // D2 — the event dashboard: KPIs, live sales chart, waves with actions, explainable
 // recommendations and launch settings. Everything is read as the organizer through RLS.
-export default async function EventDashboard({ params }: { params: Promise<{ id: string }> }) {
-  const [{ id }, t, locale, viewer] = await Promise.all([params, getTranslations("dashboard"), getLocale(), getViewer()]);
+export default async function EventDashboard({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ told?: string }> }) {
+  const [{ id }, t, locale, viewer, sp] = await Promise.all([params, getTranslations("dashboard"), getLocale(), getViewer(), searchParams]);
+  const told = Math.max(0, Number(sp.told) || 0);
   if (!viewer || viewer.role !== "organizer") {
     return (
       <div className="mx-auto min-h-dvh w-full max-w-5xl px-5 pt-5 sm:px-8">
@@ -51,6 +52,9 @@ export default async function EventDashboard({ params }: { params: Promise<{ id:
           <Link href="/organizer" className="mb-2 inline-flex items-center gap-1 text-sm text-muted hover:text-fg">
             <ArrowLeft className="size-4" aria-hidden /> {t("back")}
           </Link>
+          {told > 0 && (
+            <p role="status" className="mb-3 rounded-card border border-accent/40 bg-accent/10 px-4 py-2 text-sm font-medium">{t("artistFansTold", { count: told })}</p>
+          )}
           <h1 className="font-poster text-5xl font-black leading-none">{event.title}</h1>
           <p className="text-muted">
             {formatEventDate(event.starts_at, locale, venue?.city)} · {venue?.name}, {venue?.city}

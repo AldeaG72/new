@@ -94,7 +94,7 @@ export async function HomeMarket() {
 }
 
 /** /market: everything for sale, searchable and filterable (search, city, genre, date, VIP, order). */
-export async function FullMarket() {
+export async function FullMarket({ query = "" }: { query?: string } = {}) {
   const listings = await getMarketListings({ limit: 200 });
   const [t, base, l] = await Promise.all([getTranslations("market"), views(listings, true), labels()]);
   if (base.length === 0) return <p className="mt-8 text-muted">{t("empty")}</p>;
@@ -106,11 +106,12 @@ export async function FullMarket() {
       venue: x.event.venue,
       city: x.event.city,
       genres: x.event.genres,
+      artists: x.event.artists,
       startsAt: x.event.startsAt,
       vip: x.vip,
       priceRon: x.currency === "EUR" ? Math.round(x.priceCents * EUR_TO_RON) : x.priceCents,
       savePct: v.savePct,
     };
   });
-  return <MarketBrowser items={items} labels={l} />;
+  return <MarketBrowser items={items} labels={l} initialQuery={query} />;
 }

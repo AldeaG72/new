@@ -305,10 +305,19 @@ console.log("demo roles after seed:", JSON.stringify(await one(`select u.email, 
 // ───────── Admin reports: every query in lib/reports/load.ts runs against the seeded data ─────────
 {
   const src = readFileSync(path.join(root, "lib/reports/load.ts"), "utf8");
-  const queries = [...src.matchAll(/sql`([\s\S]*?)`/g)].map((m) => m[1]);
+  const queries = [...src.matchAll(/sql`([\s\S]*?)`/g)].map((m) => m[1].replaceAll("${EUR_TO_RON}", "5.4"));
   let i = 0;
   for (const q of queries) {
     i += 1;
     await db.query(q).then((r) => console.log(`report query ${i}: ok (${r.rows.length} rows)`), (e) => console.log(`report query ${i}: FAIL ${e.message}`));
   }
+}
+
+// ───────── 0014: artist alerts can be stored as reminders ─────────
+{
+  const ev = (await one(`select id from public.events where status = 'on_sale' limit 1`))[0].id;
+  const ok = await db.query(`insert into public.event_reminders (user_id, event_id, notify_at, source) values ($1, $2, now(), 'artist') on conflict do nothing`, [FAN, ev]).then(() => "stored", (e) => e.message);
+  const bad = await db.query(`insert into public.event_reminders (user_id, event_id, notify_at, source) values ($1, $2, now(), 'spam')`, [ORG, ev]).then(() => "accepted", () => "refused");
+  const forged = await as("authenticated", FAN, `insert into public.event_reminders (user_id, event_id, notify_at, source) values ('${FAN}', '${ev}', now(), 'artist') on conflict do nothing returning 1`).then(() => "accepted", () => "refused");
+  console.log("artist alerts:", JSON.stringify({ artistSource: ok, unknownSource: bad, fanForgesArtistAlert: forged, bios: (await one(`select count(*) filter (where bio is not null and bio_ro is not null)::int n, count(*)::int total from public.artists where slug is not null`))[0] }));
 }

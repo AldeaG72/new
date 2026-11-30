@@ -54,7 +54,7 @@ async function ReminderBanner({ viewer }: { viewer: Viewer }) {
     <div role="status" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-card border border-accent bg-accent/10 p-3 text-sm font-medium">
       <span className="flex items-center gap-2">
         <BellRing className="size-4 text-accent" aria-hidden />
-        {t(due.source === "organizer" ? "reminderOrganizer" : "reminderSale", { title: due.events.title })}
+        {t(due.source === "organizer" ? "reminderOrganizer" : due.source === "artist" ? "reminderArtist" : "reminderSale", { title: due.events.title })}
       </span>
       <span className="flex items-center gap-2">
         <Link href={`/e/${due.events.slug}`} className="min-h-10 rounded-full bg-accent px-4 py-2 font-semibold text-accent-fg">

@@ -46,6 +46,7 @@ export const ADMIN_NAV: NavSection[] = [
           { key: "repDaily", href: "/admin/reports/daily" },
           { key: "repBundles", href: "/admin/reports/bundles" },
           { key: "repInstalments", href: "/admin/reports/instalments" },
+          { key: "repArtists", href: "/admin/reports/artists" },
         ],
       },
     ],

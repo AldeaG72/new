@@ -17,7 +17,7 @@ export type MarketListing = {
   vip: boolean;
   /** Resold from a group pack: how many tickets the pack had (the listing is one of them). */
   packOf: number;
-  event: { title: string; slug: string; startsAt: string; cover: string | null; venue: string | null; city: string | null; genres: string[] };
+  event: { title: string; slug: string; startsAt: string; cover: string | null; venue: string | null; city: string | null; genres: string[]; artists: string[] };
 };
 
 type Row = {
@@ -28,7 +28,7 @@ type Row = {
   status: string;
   reserved_until: string | null;
   tickets: { ticket_types: { name: string; description: string | null; wave: number | null; bundle_size: number | null } | null } | null;
-  events: { title: string; slug: string; starts_at: string; cover_image_url: string | null; status: string; is_sandbox: boolean; genres: string[] | null; venues: { name: string; city: string } | null } | null;
+  events: { title: string; slug: string; starts_at: string; cover_image_url: string | null; status: string; is_sandbox: boolean; genres: string[] | null; venues: { name: string; city: string } | null; event_artists: { artists: { name: string } | null }[] | null } | null;
 };
 
 /** Open listings (reservations that ran out count as open again), cheapest first. */
@@ -46,7 +46,7 @@ async function loadListings({ eventId, limit = 60 }: { eventId?: string; limit?:
   const admin = createServiceClient();
   let q = admin
     .from("resale_listings")
-    .select("id, price_cents, paid_cents, currency, status, reserved_until, tickets(ticket_types(name, description, wave, bundle_size)), events(title, slug, starts_at, cover_image_url, status, is_sandbox, genres, venues(name, city))")
+    .select("id, price_cents, paid_cents, currency, status, reserved_until, tickets(ticket_types(name, description, wave, bundle_size)), events(title, slug, starts_at, cover_image_url, status, is_sandbox, genres, venues(name, city), event_artists(artists(name)))")
     .in("status", ["active", "reserved"])
     .order("price_cents", { ascending: true })
     .limit(limit);
@@ -75,6 +75,7 @@ async function loadListings({ eventId, limit = 60 }: { eventId?: string; limit?:
           venue: r.events!.venues?.name ?? null,
           city: r.events!.venues?.city ?? null,
           genres: r.events!.genres ?? [],
+          artists: (r.events!.event_artists ?? []).map((ea) => ea.artists?.name).filter(Boolean) as string[],
         },
       };
     });

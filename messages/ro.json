@@ -473,7 +473,8 @@
       "reminder_failed": "Reminderul nu s-a putut trimite. Încearcă din nou."
     },
     "addDateDemo": "Demo: din acest eveniment s-ar crea o dată suplimentară.",
-    "editEvent": "Editează sau anulează"
+    "editEvent": "Editează sau anulează",
+    "artistFansTold": "Salvat. {count, plural, one {# fan care urmărește} few {# fani care urmăresc} other {# de fani care urmăresc}} artiștii adăugați {count, plural, one {a fost anunțat} other {au fost anunțați}} despre eveniment."
   },
   "waitlist": {
     "title": "Lista de așteptare",
@@ -499,7 +500,8 @@
     "reminderSale": "Biletele pentru {title} sunt în vânzare acum.",
     "reminderOrganizer": "{title}: organizatorul pe care îl urmărești ți-a trimis un reminder.",
     "reminderOpen": "Vezi biletele",
-    "reminderDismiss": "Închide"
+    "reminderDismiss": "Închide",
+    "reminderArtist": "{title}: un artist pe care îl urmărești are un eveniment nou."
   },
   "scan": {
     "title": "Scanner la intrare",
@@ -613,7 +615,8 @@
       "repTraffic": "Trafic așteptat",
       "repDaily": "Raport zilnic",
       "repBundles": "Pachete de bilete",
-      "repInstalments": "Bilete în rate"
+      "repInstalments": "Bilete în rate",
+      "repArtists": "Artiști"
     },
     "col": {
       "id": "ID",
@@ -1201,7 +1204,25 @@
     "nothing": "Niciun eveniment anunțat încă. Urmărește artistul ca să afli primul.",
     "listTitle": "Artiști",
     "listText": "Urmărește-ți artiștii preferați și vezi unde cântă, la ce festivaluri apar și când se pun biletele în vânzare.",
-    "photoCredit": "Foto: {credit}"
+    "photoCredit": "Foto: {credit}",
+    "followPromise": "Dacă urmărești {name}, îți spunem imediat ce se anunță un concert sau festival nou și când se pun biletele în vânzare.",
+    "about": "Despre",
+    "noBio": "{name} nu și-a adăugat încă o biografie.",
+    "listen": "Ascultă",
+    "listenOn": {
+      "spotify": "Spotify",
+      "youtube": "YouTube",
+      "apple": "Apple Music"
+    },
+    "listenNote": "Deschide o căutare pe platforma respectivă (biletzel doar trimite acolo, nu găzduiește muzică).",
+    "resaleTitle": "{count, plural, one {# bilet de la fani de vânzare} few {# bilete de la fani de vânzare} other {# de bilete de la fani de vânzare}}",
+    "resaleText": "Pentru concertele care urmează, sub prețul plătit de fani.",
+    "from": "de la",
+    "seeTickets": "Vezi biletele",
+    "similarTitle": "Fanii urmăresc și",
+    "similarText": "Artiști urmăriți de aceiași fani sau din același gen.",
+    "sharedFans": "{count, plural, one {# fan comun} few {# fani comuni} other {# de fani comuni}}",
+    "showsShort": "{count, plural, one {# eveniment} few {# evenimente} other {# de evenimente}}"
   },
   "orgTools": {
     "nav": {
@@ -1278,7 +1299,12 @@
       "net": "De primit"
     },
     "canceled": "anulat",
-    "payoutsNote": "Prototip: sumele sunt calculate din comenzile de test; nu se fac plăți reale. Revânzările din Market nu intră aici."
+    "payoutsNote": "Prototip: sumele sunt calculate din comenzile de test; nu se fac plăți reale. Revânzările din Market nu intră aici.",
+    "fArtists": "Artiștii evenimentului",
+    "fArtistsHint": "Alege artiștii care cântă. Fanii care urmăresc un artist adăugat sunt anunțați imediat (în aplicație și pe email).",
+    "fArtistsSearch": "Caută un artist",
+    "fArtistsChosen": "{count} selectați",
+    "fArtistsNone": "Niciun artist găsit. Cere platformei să-l adauge, din pagina ta de organizator."
   },
   "reports": {
     "accounting": {
@@ -1388,7 +1414,16 @@
       "schedule": "Calendar rate",
       "card": "Card",
       "action": "Acțiune",
-      "slot": "Față de start"
+      "slot": "Față de start",
+      "artist": "Artist",
+      "kind": "Profil",
+      "genres": "Genuri",
+      "followers": "Urmăritori",
+      "new_followers": "Urmăritori noi (30 de zile)",
+      "upcoming": "Evenimente anunțate",
+      "events_total": "Evenimente (total)",
+      "top_city": "Cei mai mulți fani în",
+      "next_show": "Următorul eveniment"
     },
     "enum": {
       "payment": {
@@ -1454,6 +1489,10 @@
       "card": {
         "stripe": "Card Stripe",
         "demo": "Date demo"
+      },
+      "artistKind": {
+        "real": "Artist real (evenimente demo)",
+        "fictional": "Fictiv"
       }
     },
     "sum": {
@@ -1485,7 +1524,11 @@
       "behind": "Întârziate",
       "completed": "Plătite integral",
       "defaulted": "Reziliate",
-      "outstanding": "Rămas de încasat"
+      "outstanding": "Rămas de încasat",
+      "artists": "Artiști",
+      "follows": "Urmăriri",
+      "newFollows": "Urmăriri noi (30 de zile)",
+      "withShows": "Cu evenimente anunțate"
     },
     "ui": {
       "live": "Live",
@@ -1511,6 +1554,10 @@
       "open": "Deschide raportul",
       "reportsIntro": "Fiecare raport se actualizează live și se exportă în Excel (XLSX) sau CSV, cu filtrele pe care le-ai setat.",
       "filterFor": "Filtrează {label}"
+    },
+    "artists": {
+      "title": "Raport artiști",
+      "description": "Fiecare artist: urmăritori (și câți s-au adăugat în ultimele 30 de zile), evenimente anunțate, bilete și încasări la evenimentele lui și orașul în care stau cei mai mulți fani."
     }
   },
   "charts": {
@@ -1549,7 +1596,7 @@
   },
   "marketSearch": {
     "searchLabel": "Caută în Market",
-    "placeholder": "Caută un eveniment, locație, oraș sau tip de bilet",
+    "placeholder": "Caută un eveniment, artist, locație, oraș sau tip de bilet",
     "count": "{count, plural, one {bilet} few {bilete} other {de bilete}}",
     "city": "Oraș",
     "when": "Când",
@@ -1570,5 +1617,21 @@
       "soon": "Cel mai curând"
     },
     "kindLabel": "Tip bilet"
+  },
+  "artistList": {
+    "searchLabel": "Caută artiști",
+    "placeholder": "Caută un artist, un gen sau un oraș",
+    "count": "{count, plural, one {artist} few {artiști} other {de artiști}}",
+    "shows": "{count, plural, one {# eveniment anunțat} few {# evenimente anunțate} other {# de evenimente anunțate}}",
+    "next": "următorul: {date}, {city}",
+    "noShows": "Niciun eveniment anunțat încă",
+    "city": "Orașul în care cântă",
+    "anyCity": "Orice oraș",
+    "withShows": "Doar cu evenimente anunțate",
+    "results": "{count, plural, =0 {Niciun artist găsit} one {# artist găsit} few {# artiști găsiți} other {# de artiști găsiți}}",
+    "clear": "Șterge căutarea și filtrele",
+    "following": "Artiștii pe care îi urmărești",
+    "everyone": "Toți artiștii",
+    "none": "Niciun artist găsit. Încearcă alt nume sau mai puține filtre."
   }
 }

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import { ArrowLeft, TriangleAlert } from "lucide-react";
+import { ArtistChecklist } from "@/components/artist-checklist";
 import { SiteHeader } from "@/components/site-header";
 import { cancelEvent, updateEvent } from "@/app/organizer/tools-actions";
 import { ownEventFor, requireOrganizer } from "@/lib/organizer-tools";
@@ -20,7 +21,11 @@ export default async function EditEventPage({ params, searchParams }: { params: 
   const t = await getTranslations("orgTools");
   const ev = await ownEventFor(org.id, id);
   if (!ev) notFound();
-  const { data: venues } = await db.from("venues").select("id, name, city, organizer_id").or(`organizer_id.is.null,organizer_id.eq.${org.id}`).order("city").order("name");
+  const [{ data: venues }, { data: artists }, { data: lineup }] = await Promise.all([
+    db.from("venues").select("id, name, city, organizer_id").or(`organizer_id.is.null,organizer_id.eq.${org.id}`).order("city").order("name"),
+    db.from("artists").select("id, name, image_url, genres").not("slug", "is", null).order("name"),
+    db.from("event_artists").select("artist_id").eq("event_id", id).order("billing_order"),
+  ]);
 
   return (
     <div className="mx-auto w-full max-w-3xl px-5 pb-16 pt-5 sm:px-8">
@@ -57,6 +62,16 @@ export default async function EditEventPage({ params, searchParams }: { params: 
                 </select>
               </label>
             </div>
+            {/* The line-up: artists added here appear on the event and their followers are told */}
+            <fieldset className="space-y-1.5">
+              <legend className="text-sm font-medium">{t("fArtists")}</legend>
+              <p className="text-xs text-muted">{t("fArtistsHint")}</p>
+              <ArtistChecklist
+                artists={(artists ?? []).map((a) => ({ id: a.id, name: a.name, image: a.image_url, genres: a.genres ?? [] }))}
+                selected={(lineup ?? []).map((l) => l.artist_id)}
+                labels={{ search: t("fArtistsSearch"), chosen: t("fArtistsChosen"), none: t("fArtistsNone") }}
+              />
+            </fieldset>
             <label className="block space-y-1.5">
               <span className="text-sm font-medium">{t("fDescription")}</span>
               <textarea name="description" rows={5} maxLength={2000} defaultValue={ev.description ?? ""} className={`${field} py-3`} />

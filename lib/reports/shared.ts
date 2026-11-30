@@ -1,7 +1,7 @@
 // Report model shared by the server (loaders, exports) and the browser (table, filters).
 // No server-only imports here: the same filtering runs on screen and in the CSV/XLSX export.
 
-export const REPORT_IDS = ["accounting", "sales", "demographics", "traffic", "daily", "bundles", "instalments"] as const;
+export const REPORT_IDS = ["accounting", "sales", "demographics", "traffic", "daily", "bundles", "instalments", "artists"] as const;
 export type ReportId = (typeof REPORT_IDS)[number];
 export const isReportId = (v: string): v is ReportId => (REPORT_IDS as readonly string[]).includes(v);
 

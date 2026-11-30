@@ -31,6 +31,7 @@ const EXTRAS: Record<ReportId, (t: T) => Partial<ReportData>> = {
   traffic: (t) => ({ eventKey: "event", periodKey: "starts_at", chart: { category: "slot", total: s(t, "expected_arrivals"), series: [s(t, "expected_arrivals"), s(t, "checked_in")], money: false, keepOrder: true } }),
   daily: (t) => ({ eventKey: "event", periodKey: "day", chart: { category: "day", total: s(t, "cash_net"), series: [s(t, "card_cash"), s(t, "instalments_cash")], money: true, chronological: true } }),
   bundles: (t) => ({ eventKey: "event", chart: { category: "event", total: s(t, "revenue"), series: [s(t, "revenue")], money: true } }),
+  artists: (t) => ({ chart: { category: "artist", total: s(t, "followers"), series: [s(t, "followers"), s(t, "new_followers")], money: false } }),
   instalments: (t) => ({ eventKey: "event", periodKey: "created_at", chart: { category: "status", total: s(t, "paid_amount"), series: [s(t, "paid_amount"), s(t, "remaining"), s(t, "platform_retained")], money: true } }),
 };
 
@@ -383,6 +384,53 @@ const LOADERS: Record<ReportId, (sql: Sql, t: T, locale: string) => Promise<Body
         { label: t("sum.tickets"), value: int(out.reduce((s, r) => s + Number(r.tickets), 0), locale) },
         { label: t("sum.revenue"), value: money(out.reduce((s, r) => s + ron(Number(r.revenue), String(r.currency)), 0), locale) },
         { label: t("sum.bundleTypes"), value: int(out.length, locale) },
+      ],
+    };
+  },
+
+  // ───────── Artists: who follows whom, what their shows sell, where their fans live ─────────
+  async artists(sql, t, locale) {
+    const rows = await sql`
+      with fans as (
+        select f.target_id artist_id, f.user_id, f.created_at, coalesce(nullif(p.city, ''), '—') city
+        from public.follows f join public.profiles p on p.id = f.user_id where f.target_type = 'artist'
+      ), shows as (
+        select ea.artist_id, e.id event_id, e.starts_at, e.title, e.status
+        from public.event_artists ea join public.events e on e.id = ea.event_id
+        where e.status <> 'draft' and not e.is_sandbox
+      )
+      select a.id, a.name, a.real_person, a.genres,
+             (select count(*)::int from fans where fans.artist_id = a.id) followers,
+             (select count(*)::int from fans where fans.artist_id = a.id and fans.created_at > now() - interval '30 days') new_followers,
+             (select count(*)::int from shows where shows.artist_id = a.id and shows.starts_at > now() and shows.status <> 'canceled') upcoming,
+             (select count(*)::int from shows where shows.artist_id = a.id) events_total,
+             (select count(*)::int from public.tickets k join public.ticket_types tt on tt.id = k.ticket_type_id
+               where tt.event_id in (select event_id from shows where shows.artist_id = a.id) and k.status in ('valid', 'used')) tickets,
+             (select coalesce(sum(case when o.currency = 'EUR' then k.paid_cents * ${EUR_TO_RON} else k.paid_cents end), 0)::bigint
+                from public.tickets k join public.ticket_types tt on tt.id = k.ticket_type_id join public.orders o on o.id = k.order_id
+               where tt.event_id in (select event_id from shows where shows.artist_id = a.id) and o.status = 'paid') revenue_ron,
+             (select city from fans where fans.artist_id = a.id group by city order by count(*) desc, city limit 1) top_city,
+             (select min(starts_at) from shows where shows.artist_id = a.id and shows.starts_at > now() and shows.status <> 'canceled') next_show
+      from public.artists a
+      where a.slug is not null
+      order by followers desc, a.name`;
+    const out: Row[] = rows.map((r) => ({
+      artist: r.name, kind: r.real_person ? "real" : "fictional", genres: (r.genres as string[]).join(", "),
+      followers: r.followers, new_followers: r.new_followers, upcoming: r.upcoming, events_total: r.events_total,
+      tickets: r.tickets, revenue: Number(r.revenue_ron), currency: "RON", top_city: r.top_city ?? "—", next_show: iso(r.next_show),
+    }));
+    return {
+      columns: [
+        col(t, "artist", "text"), col(t, "kind", "enum", { enumLabels: enumOf(t, "artistKind", ["real", "fictional"]) }), col(t, "genres", "text"),
+        col(t, "followers", "number"), col(t, "new_followers", "number"), col(t, "upcoming", "number"), col(t, "events_total", "number"),
+        col(t, "tickets", "number"), col(t, "revenue", "money", { currencyKey: "currency" }), col(t, "top_city", "enum"), col(t, "next_show", "date"),
+      ],
+      rows: out,
+      summary: [
+        { label: t("sum.artists"), value: int(out.length, locale) },
+        { label: t("sum.follows"), value: int(out.reduce((a, r) => a + Number(r.followers), 0), locale), accent: true },
+        { label: t("sum.newFollows"), value: int(out.reduce((a, r) => a + Number(r.new_followers), 0), locale) },
+        { label: t("sum.withShows"), value: int(out.filter((r) => Number(r.upcoming) > 0).length, locale) },
       ],
     };
   },
