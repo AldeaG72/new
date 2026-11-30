@@ -56,7 +56,9 @@ export default async function AdminDashboard({ searchParams }: { searchParams: P
     if (!prev) return undefined;
     if (before <= 0) return { text: cur > 0 ? t("vsNew", { label: what }) : t("vsFlat", { label: what }), tone: "neutral" };
     const pct = Math.round(((cur - before) / before) * 100);
-    return { text: t("vsPct", { pct: `${pct > 0 ? "+" : ""}${pct}%`, label: what }), tone: pct === 0 ? "neutral" : pct > 0 ? "good" : "bad" };
+    // A near-empty period before (e.g. a new event) gives absurd percentages: cap the display.
+    const shown = pct > 999 ? "> +999%" : `${pct > 0 ? "+" : ""}${pct}%`;
+    return { text: t("vsPct", { pct: shown, label: what }), tone: pct === 0 ? "neutral" : pct > 0 ? "good" : "bad" };
   };
   const collected = m.online + m.pos;
 
