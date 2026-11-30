@@ -737,12 +737,32 @@
     "instalmentsBehind": "{count, plural, =0 {no plan behind} one {# plan behind on payments} other {# plans behind on payments}}",
     "context": "{onSale} events on sale · {organizers} organizers · {fans} fans · {waitlist} on waitlists · {refunds} refunds",
     "peakTitle": "Best day: {day}, {amount}",
-    "chartSub": "Money collected per day over the last 14 days (online and points of sale). Hover a day for the split.",
+    "chartSub": "Money collected per day, {period} (online and points of sale). Pick the chart type above the chart.",
     "collectedShort": "Collected",
     "total": "Total",
     "status": "Status",
     "inInstalments": "{n} instalments",
-    "reports": "Detailed reports"
+    "reports": "Detailed reports",
+    "prevPeriod": "the previous {days} days",
+    "collectedIn": "Collected · {period} (RON eq.)",
+    "collectedTotalSel": "{total} collected in total for the {count, plural, one {selected event} other {# selected events}} · instalments count as they are paid",
+    "onlineP": "Online",
+    "posP": "Points of sale",
+    "ordersP": "Paid orders",
+    "ticketsP": "Tickets issued",
+    "periodAll": "all time",
+    "periodCustom": "{from} – {to}",
+    "periodLast": "last {days} days",
+    "chartSubEvents": "Money collected per day for each selected event, {period}.",
+    "perfSelected": "Selected events: performance",
+    "perfTop": "Events that collected most in the period",
+    "perfEmpty": "Nothing collected in this period.",
+    "date": "Date",
+    "city": "City",
+    "collectedCol": "Collected in period",
+    "ordersCol": "Orders in period",
+    "ticketsCol": "Tickets (total)",
+    "fill": "Venue filled"
   },
   "adminPages": {
     "orders": "Every order on the platform, across all organizers. Refunds go back to the card through Stripe (test mode) and void the tickets.",
@@ -1366,7 +1386,8 @@
       "tickets_state": "Tickets",
       "schedule": "Schedule",
       "card": "Card",
-      "action": "Action"
+      "action": "Action",
+      "slot": "Relative to start"
     },
     "enum": {
       "payment": {
@@ -1490,5 +1511,39 @@
       "reportsIntro": "Every report updates live and exports to Excel (XLSX) or CSV with the filters you set.",
       "filterFor": "Filter {label}"
     }
+  },
+  "charts": {
+    "type": "Chart type",
+    "bar": "Bar",
+    "stacked": "Stacked bar",
+    "line": "Line",
+    "pie": "Pie",
+    "others": "Others",
+    "empty": "No data for this selection.",
+    "collected": "Collected",
+    "converted": "Amounts in RON (EUR converted at 5.4, demo rate).",
+    "followsFilters": "The chart follows the event, period and column filters below.",
+    "followsFiltersMoney": "The chart follows the event, period and column filters below. Amounts in RON (EUR converted at 5.4, demo rate)."
+  },
+  "picker": {
+    "allEvents": "All events",
+    "oneEvent": "1 event",
+    "nEvents": "{count} events",
+    "pickEvents": "Pick concerts and festivals",
+    "search": "Search an event or city",
+    "selected": "{count, plural, =0 {No event selected: all events count} one {# event selected} other {# events selected}}",
+    "clear": "Clear",
+    "noMatch": "No event matches.",
+    "remove": "Remove {name}",
+    "period": "Period",
+    "preset": {
+      "7": "7 days",
+      "30": "30 days",
+      "90": "90 days",
+      "all": "All time",
+      "custom": "Custom"
+    },
+    "from": "From",
+    "to": "To"
   }
 }

@@ -155,7 +155,7 @@ const pageQueries = {
     (select count(distinct user_id)::int from public.waitlist_entries where status in ('waiting','offered')) waitlisted,
     (select count(distinct user_id)::int from public.follows) followers, (select count(*)::int from public.profiles where not share_attendance) private_profiles`,
   marketing: `select p.code, coalesce((select sum(o.discount_cents)::int from public.orders o where o.promo_code_id = p.id and o.status = 'paid'), 0) d from public.promo_codes p left join public.events e on e.id = p.event_id`,
-  reportsPerDay: `select o.paid_at::date::text as day, sum(case when o.currency = 'EUR' then o.total_cents * 4.97 else o.total_cents end)::bigint revenue, count(*)::int orders from public.orders o where o.status = 'paid' group by 1 order by 1`,
+  reportsPerDay: `select o.paid_at::date::text as day, sum(case when o.currency = 'EUR' then o.total_cents * 5.4 else o.total_cents end)::bigint revenue, count(*)::int orders from public.orders o where o.status = 'paid' group by 1 order by 1`,
   reportsBy: `select coalesce(v.city, '—') as label, count(*)::int orders, sum((select coalesce(sum(i.quantity),0) from public.order_items i where i.order_id = o.id and i.ticket_type_id is not null))::int tickets
     from public.orders o join public.events e on e.id = o.event_id join public.organizers g on g.id = e.organizer_id left join public.venues v on v.id = e.venue_id where o.status = 'paid' group by 1 limit 2`,
   posByCashier: `select c.id::text as key, c.name as label, p.name as sub, sum(s.quantity)::int tickets,

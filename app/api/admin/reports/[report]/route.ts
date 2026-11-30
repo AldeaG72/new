@@ -2,7 +2,7 @@ import ExcelJS from "exceljs";
 import { NextResponse } from "next/server";
 import { getLocale } from "next-intl/server";
 import { loadReport } from "@/lib/reports/load";
-import { applyFilters, formatCell, isReportId, type Column, type Filters, type Row, type Sort } from "@/lib/reports/shared";
+import { applyFilters, formatCell, isReportId, selectRows, type Column, type Filters, type Row, type Sort } from "@/lib/reports/shared";
 import { getViewer } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
@@ -33,7 +33,17 @@ export async function GET(request: Request, { params }: { params: Promise<{ repo
   const locale = await getLocale();
   const data = await loadReport(report, locale);
   const columns = data.columns.filter((c) => c.type !== "action");
-  const rows = applyFilters(data.rows, columns, filters, sort, locale);
+  // The event / period selection first, then the column filters (as on screen).
+  let events: string[] = [];
+  try {
+    const raw = JSON.parse(url.searchParams.get("ev") ?? "[]");
+    if (Array.isArray(raw)) events = raw.filter((x) => typeof x === "string").slice(0, 100);
+  } catch {
+    events = [];
+  }
+  const day = (k: string) => (/^\d{4}-\d{2}-\d{2}$/.test(url.searchParams.get(k) ?? "") ? url.searchParams.get(k) : null);
+  const picked = selectRows(data.rows, { eventKey: data.eventKey, periodKey: data.periodKey, events, from: day("from"), to: day("to") });
+  const rows = applyFilters(picked, columns, filters, sort, locale);
   const stamp = new Date().toISOString().slice(0, 16).replace(/[:T]/g, "-");
   const name = `biletzel-${report}-${stamp}.${format}`;
 

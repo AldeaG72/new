@@ -737,12 +737,32 @@
     "instalmentsBehind": "{count, plural, =0 {niciun plan întârziat} one {# plan întârziat la plată} few {# planuri întârziate la plată} other {# de planuri întârziate la plată}}",
     "context": "{onSale} evenimente în vânzare · {organizers} organizatori · {fans} fani · {waitlist} pe liste de așteptare · {refunds} rambursări",
     "peakTitle": "Cea mai bună zi: {day}, {amount}",
-    "chartSub": "Bani încasați pe zi în ultimele 14 zile (online și puncte de vânzare). Treci cu mouse-ul peste o zi ca să vezi împărțirea.",
+    "chartSub": "Bani încasați pe zi, {period} (online și puncte de vânzare). Alege tipul de grafic deasupra lui.",
     "collectedShort": "Încasat",
     "total": "Total",
     "status": "Stare",
     "inInstalments": "{n} rate",
-    "reports": "Rapoarte detaliate"
+    "reports": "Rapoarte detaliate",
+    "prevPeriod": "cele {days} zile anterioare",
+    "collectedIn": "Încasat · {period} (echiv. RON)",
+    "collectedTotalSel": "{total} încasați în total pentru {count, plural, one {evenimentul selectat} few {cele # evenimente selectate} other {cele # de evenimente selectate}} · ratele se socotesc pe măsură ce se plătesc",
+    "onlineP": "Online",
+    "posP": "Puncte de vânzare",
+    "ordersP": "Comenzi plătite",
+    "ticketsP": "Bilete emise",
+    "periodAll": "de la început",
+    "periodCustom": "{from} – {to}",
+    "periodLast": "ultimele {days} zile",
+    "chartSubEvents": "Bani încasați pe zi pentru fiecare eveniment selectat, {period}.",
+    "perfSelected": "Evenimentele selectate: performanță",
+    "perfTop": "Evenimentele care au încasat cel mai mult în perioadă",
+    "perfEmpty": "Nimic încasat în această perioadă.",
+    "date": "Data",
+    "city": "Oraș",
+    "collectedCol": "Încasat în perioadă",
+    "ordersCol": "Comenzi în perioadă",
+    "ticketsCol": "Bilete (total)",
+    "fill": "Grad de ocupare"
   },
   "adminPages": {
     "orders": "Toate comenzile de pe platformă, de la toți organizatorii. Rambursarea întoarce banii pe card prin Stripe (mod test) și anulează biletele.",
@@ -1366,7 +1386,8 @@
       "tickets_state": "Bilete",
       "schedule": "Calendar rate",
       "card": "Card",
-      "action": "Acțiune"
+      "action": "Acțiune",
+      "slot": "Față de start"
     },
     "enum": {
       "payment": {
@@ -1490,5 +1511,39 @@
       "reportsIntro": "Fiecare raport se actualizează live și se exportă în Excel (XLSX) sau CSV, cu filtrele pe care le-ai setat.",
       "filterFor": "Filtrează {label}"
     }
+  },
+  "charts": {
+    "type": "Tip de grafic",
+    "bar": "Bare",
+    "stacked": "Bare suprapuse",
+    "line": "Linie",
+    "pie": "Plăcintă",
+    "others": "Altele",
+    "empty": "Nu sunt date pentru această selecție.",
+    "collected": "Încasat",
+    "converted": "Sume în RON (EUR convertit la 5,4, curs demo).",
+    "followsFilters": "Graficul urmează filtrele de eveniment, perioadă și coloane de mai jos.",
+    "followsFiltersMoney": "Graficul urmează filtrele de eveniment, perioadă și coloane de mai jos. Sume în RON (EUR convertit la 5,4, curs demo)."
+  },
+  "picker": {
+    "allEvents": "Toate evenimentele",
+    "oneEvent": "1 eveniment",
+    "nEvents": "{count} evenimente",
+    "pickEvents": "Alege concerte și festivaluri",
+    "search": "Caută un eveniment sau un oraș",
+    "selected": "{count, plural, =0 {Niciun eveniment selectat: contează toate} one {# eveniment selectat} few {# evenimente selectate} other {# de evenimente selectate}}",
+    "clear": "Golește",
+    "noMatch": "Niciun eveniment găsit.",
+    "remove": "Scoate {name}",
+    "period": "Perioadă",
+    "preset": {
+      "7": "7 zile",
+      "30": "30 de zile",
+      "90": "90 de zile",
+      "all": "De la început",
+      "custom": "Personalizat"
+    },
+    "from": "De la",
+    "to": "Până la"
   }
 }

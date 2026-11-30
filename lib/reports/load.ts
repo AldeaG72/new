@@ -1,7 +1,7 @@
 import "server-only";
 import { getTranslations } from "next-intl/server";
 import { withSql } from "@/lib/admin/sql";
-import type { Column, ReportData, ReportId, Row } from "@/lib/reports/shared";
+import { EUR_TO_RON, type Column, type ReportData, type ReportId, type Row } from "@/lib/reports/shared";
 
 type T = Awaited<ReturnType<typeof getTranslations<"reports">>>;
 type Sql = Parameters<Parameters<typeof withSql>[0]>[0];
@@ -9,7 +9,6 @@ type Sql = Parameters<Parameters<typeof withSql>[0]>[0];
 const iso = (d: unknown) => (d instanceof Date ? d.toISOString() : d == null ? null : String(d));
 const num = (v: unknown) => (v == null ? null : Number(v));
 const short = (id: unknown) => String(id ?? "").slice(0, 8);
-const EUR_TO_RON = 4.97;
 const ron = (cents: number, currency: string) => (currency === "EUR" ? Math.round(cents * EUR_TO_RON) : cents);
 const money = (cents: number, locale: string) =>
   new Intl.NumberFormat(locale === "ro" ? "ro-RO" : "en-GB", { style: "currency", currency: "RON", maximumFractionDigits: 0 }).format(cents / 100);
@@ -20,8 +19,20 @@ export async function loadReport(id: ReportId, locale: string): Promise<ReportDa
   const t = await getTranslations("reports");
   const base = { id, title: t(`${id}.title`), description: t(`${id}.description`), generatedAt: new Date().toISOString() };
   const body = await withSql((sql) => LOADERS[id](sql, t, locale));
-  return { ...base, ...body };
+  return { ...base, ...body, ...EXTRAS[id](t) };
 }
+
+const s = (t: T, key: string) => ({ key, label: t(`col.${key}`) });
+/** Per report: which column is the event, which date the period uses, and what the chart shows. */
+const EXTRAS: Record<ReportId, (t: T) => Partial<ReportData>> = {
+  accounting: (t) => ({ eventKey: "event", periodKey: "paid_at", chart: { category: "event", total: s(t, "collected"), series: [s(t, "commission"), s(t, "organizer_net"), s(t, "platform_retained")], money: true } }),
+  sales: (t) => ({ eventKey: "event", chart: { category: "event", total: s(t, "revenue"), series: [s(t, "revenue")], money: true } }),
+  demographics: (t) => ({ eventKey: "event", chart: { category: "value", series: [s(t, "holders")], money: false }, initialFilters: { dimension: "age" } }),
+  traffic: (t) => ({ eventKey: "event", periodKey: "starts_at", chart: { category: "slot", total: s(t, "expected_arrivals"), series: [s(t, "expected_arrivals"), s(t, "checked_in")], money: false, keepOrder: true } }),
+  daily: (t) => ({ eventKey: "event", periodKey: "day", chart: { category: "day", total: s(t, "cash_net"), series: [s(t, "card_cash"), s(t, "instalments_cash")], money: true, chronological: true } }),
+  bundles: (t) => ({ eventKey: "event", chart: { category: "event", total: s(t, "revenue"), series: [s(t, "revenue")], money: true } }),
+  instalments: (t) => ({ eventKey: "event", periodKey: "created_at", chart: { category: "status", total: s(t, "paid_amount"), series: [s(t, "paid_amount"), s(t, "remaining"), s(t, "platform_retained")], money: true } }),
+};
 
 type Body = Pick<ReportData, "columns" | "rows" | "summary">;
 const col = (t: T, key: string, type: Column["type"], extra: Partial<Column> = {}): Column => ({ key, label: t(`col.${key}`), type, ...extra });
@@ -244,6 +255,7 @@ const LOADERS: Record<ReportId, (sql: Sql, t: T, locale: string) => Promise<Body
           checked_in: scans.filter((s) => s >= from && s < to).length,
           ticket_holders: e.expected, capacity: e.capacity,
           slot_status: now >= to ? "past" : now >= from ? "now" : "upcoming",
+          slot: `${-90 + i * 30 >= 0 ? "+" : "−"}${Math.abs(-90 + i * 30)}…${-60 + i * 30 >= 0 ? "+" : "−"}${Math.abs(-60 + i * 30)} min`,
         });
       });
     }
@@ -251,7 +263,7 @@ const LOADERS: Record<ReportId, (sql: Sql, t: T, locale: string) => Promise<Body
     return {
       columns: [
         col(t, "event", "text"), col(t, "city", "enum"), col(t, "venue", "text"), col(t, "starts_at", "datetime"), col(t, "doors_at", "datetime"),
-        col(t, "slot_from", "datetime"), col(t, "slot_to", "datetime"),
+        col(t, "slot", "text"), col(t, "slot_from", "datetime"), col(t, "slot_to", "datetime"),
         col(t, "expected_arrivals", "number"), col(t, "expected_cumulative", "number", { noTotal: true }), col(t, "crowd_pct", "percent"),
         col(t, "checked_in", "number"), col(t, "ticket_holders", "number", { noTotal: true }), col(t, "capacity", "number", { noTotal: true }),
         col(t, "slot_status", "enum", { enumLabels: enumOf(t, "slot", ["upcoming", "now", "past"]) }),

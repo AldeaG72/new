@@ -27,7 +27,16 @@ export default async function ReportPage({ params }: { params: Promise<{ report:
           <Stat key={s.label} label={s.label} value={s.value} accent={s.accent} />
         ))}
       </div>
-      <ReportTable key={`${report}-${locale}`} reportId={report} columns={data.columns} rows={data.rows} />
+      <ReportTable
+        key={`${report}-${locale}`}
+        reportId={report}
+        columns={data.columns}
+        rows={data.rows}
+        eventKey={data.eventKey}
+        periodKey={data.periodKey}
+        chart={data.chart}
+        initialFilters={data.initialFilters}
+      />
     </AdminPage>
   );
 }

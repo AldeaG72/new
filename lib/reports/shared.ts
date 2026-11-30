@@ -36,6 +36,13 @@ export type ReportData = {
   rows: Row[];
   summary: { label: string; value: string; accent?: boolean }[];
   generatedAt: string;
+  /** The column holding the event name (for the event picker). */
+  eventKey?: string;
+  /** The date column the period applies to; none = the report is a snapshot (no period). */
+  periodKey?: string;
+  chart?: ChartSpec;
+  /** Filters set when the report opens (e.g. demographics starts on age). */
+  initialFilters?: Filters;
 };
 
 const intl = (locale: string) => (locale === "ro" ? "ro-RO" : "en-GB");
@@ -132,6 +139,75 @@ export function totals(rows: Row[], columns: Column[]) {
     } else {
       out[c.key] = { sum: rows.reduce((s, r) => s + (r[c.key] === null ? 0 : Number(r[c.key])), 0) };
     }
+  }
+  return out;
+}
+
+// ───────── Event / period selection and the chart above each report ─────────
+
+/** Which column names the event, which date the period applies to, and what the chart shows. */
+export type ChartSpec = {
+  /** Rows are grouped by this column (event, day, status…). */
+  category: string;
+  /** The breakdown (stacked / line / pie); money is shown in RON (EUR converted). */
+  series: { key: string; label: string }[];
+  /** The plain bar shows this total per category (defaults to the first series). */
+  total?: { key: string; label: string };
+  /** Money series: summed in RON major units; otherwise plain numbers. */
+  money: boolean;
+  /** Category labels are dates: sort them in time order instead of by size. */
+  chronological?: boolean;
+  /** Keep categories in the order the rows bring them (e.g. arrival slots). */
+  keepOrder?: boolean;
+};
+
+/** Demo exchange rate for totals across currencies (shown on screen wherever it is used). */
+export const EUR_TO_RON = 5.4;
+/** Bucharest calendar date of an ISO timestamp (or the date itself). */
+export const localDate = (v: string) => (v.length === 10 ? v : new Date(v).toLocaleDateString("sv-SE", { timeZone: "Europe/Bucharest" }));
+
+/** Keep the rows of the chosen events (by name) and whose date falls in the period. */
+export function selectRows(rows: Row[], opts: { eventKey?: string; periodKey?: string; events: string[]; from: string | null; to: string | null }) {
+  const events = new Set(opts.events);
+  return rows.filter((r) => {
+    if (opts.eventKey && events.size && !events.has(String(r[opts.eventKey] ?? ""))) return false;
+    if (opts.periodKey && (opts.from || opts.to)) {
+      const v = r[opts.periodKey];
+      if (!v) return false;
+      const d = localDate(String(v));
+      if (opts.from && d < opts.from) return false;
+      if (opts.to && d > opts.to) return false;
+    }
+    return true;
+  });
+}
+
+/** Rows grouped by the chart's category, series summed (money in RON), biggest first (or by date). */
+export function chartData(rows: Row[], spec: ChartSpec, columns: Column[], locale: string, limit = 24) {
+  const catCol = columns.find((c) => c.key === spec.category);
+  const keys = [...new Set([...(spec.total ? [spec.total.key] : []), ...spec.series.map((s) => s.key)])];
+  const groups = new Map<string, Record<string, number>>();
+  for (const r of rows) {
+    const label = catCol ? formatCell(catCol, r, locale) || "—" : String(r[spec.category] ?? "—");
+    const g = groups.get(label) ?? Object.fromEntries(keys.map((k) => [k, 0]));
+    for (const k of keys) {
+      const v = Number(r[k] ?? 0);
+      if (!Number.isFinite(v)) continue;
+      const col = columns.find((c) => c.key === k);
+      const cur = col?.currencyKey ? String(r[col.currencyKey] ?? "RON") : "RON";
+      g[k] += spec.money && col?.type === "money" ? (cur === "EUR" ? v * EUR_TO_RON : v) / 100 : v;
+    }
+    groups.set(label, g);
+  }
+  const totalKey = spec.total?.key ?? spec.series[0]?.key;
+  let out = [...groups.entries()].map(([label, g]) => ({ label, ...Object.fromEntries(Object.entries(g).map(([k, v]) => [k, Math.round(v * 100) / 100])) }));
+  if (spec.keepOrder) {
+    out = out.slice(0, limit);
+  } else if (spec.chronological) {
+    const order = new Map(rows.map((r, i) => [catCol ? formatCell(catCol, r, locale) : String(r[spec.category]), localDate(String(r[spec.category] ?? "")) + String(i).padStart(6, "0")]));
+    out = out.sort((a, b) => String(order.get(a.label)).localeCompare(String(order.get(b.label)))).slice(-limit);
+  } else {
+    out = out.sort((a, b) => Number((b as Record<string, unknown>)[totalKey]) - Number((a as Record<string, unknown>)[totalKey])).slice(0, limit);
   }
   return out;
 }

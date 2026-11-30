@@ -1,5 +1,6 @@
 import "server-only";
 import { connect } from "@/lib/db/ops.mjs";
+import { EUR_TO_RON } from "@/lib/reports/shared";
 
 /** Direct SQL for admin aggregates (no PostgREST row caps). Call only after requireAdmin(). */
 export async function withSql<T>(fn: (sql: ReturnType<typeof connect>) => Promise<T>): Promise<T> {
@@ -12,5 +13,5 @@ export async function withSql<T>(fn: (sql: ReturnType<typeof connect>) => Promis
 }
 
 /** Demo FX for platform-wide totals (shown on screen as an assumption). */
-export const EUR_TO_RON = 4.97;
+export { EUR_TO_RON };
 export const toRon = (cents: number, currency: string) => (currency === "EUR" ? Math.round(cents * EUR_TO_RON) : cents);

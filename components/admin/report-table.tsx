@@ -4,8 +4,11 @@ import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { ArrowDown, ArrowUp, ChevronsUpDown, Download, FilterX, Loader2 } from "lucide-react";
+import { ChartSwitch } from "@/components/admin/chart-switch";
+import { EventPeriodPicker, type PickerEvent } from "@/components/admin/event-period-picker";
+import { periodRange, type Selection } from "@/lib/admin/period";
 import { chargeInstalmentNow } from "@/lib/admin/report-actions";
-import { applyFilters, formatCell, totals, type Column, type Filters, type Row, type Sort } from "@/lib/reports/shared";
+import { applyFilters, chartData, formatCell, selectRows, totals, type ChartSpec, type Column, type Filters, type Row, type Sort } from "@/lib/reports/shared";
 import { cn } from "@/lib/utils";
 
 const PAGE = 200;
@@ -16,14 +19,48 @@ const NUMERIC = new Set(["number", "money", "percent"]);
  * a text box for the rest; numbers also take ">100" or "10-50"), headers sort, totals follow the
  * rows shown, and the export downloads exactly what is filtered (CSV or XLSX).
  */
-export function ReportTable({ reportId, columns, rows }: { reportId: string; columns: Column[]; rows: Row[] }) {
+export function ReportTable({
+  reportId,
+  columns,
+  rows,
+  eventKey,
+  periodKey,
+  chart,
+  initialFilters,
+}: {
+  reportId: string;
+  columns: Column[];
+  rows: Row[];
+  eventKey?: string;
+  periodKey?: string;
+  chart?: ChartSpec;
+  initialFilters?: Filters;
+}) {
   const t = useTranslations("reports.ui");
+  const tc = useTranslations("charts");
   const locale = useLocale();
-  const [filters, setFilters] = useState<Filters>({});
+  const [filters, setFilters] = useState<Filters>(initialFilters ?? {});
   const [sort, setSort] = useState<Sort>(null);
   const [limit, setLimit] = useState(PAGE);
+  // One or several events and a period, on top of the column filters (the export follows both).
+  const [sel, setSel] = useState<Selection>({ events: [], period: { preset: "all", from: null, to: null } });
 
-  const shown = useMemo(() => applyFilters(rows, columns, filters, sort, locale), [rows, columns, filters, sort, locale]);
+  const events = useMemo<PickerEvent[]>(() => {
+    if (!eventKey) return [];
+    const seen = new Map<string, PickerEvent>();
+    for (const r of rows) {
+      const name = String(r[eventKey] ?? "");
+      if (name && !seen.has(name)) seen.set(name, { id: name, title: name, startsAt: String(r.starts_at ?? r[periodKey ?? ""] ?? new Date().toISOString()), city: (r.city as string) ?? null });
+    }
+    return [...seen.values()].sort((a, b) => b.startsAt.localeCompare(a.startsAt));
+  }, [rows, eventKey, periodKey]);
+  const range = periodRange(sel.period);
+  const selected = useMemo(
+    () => selectRows(rows, { eventKey, periodKey, events: sel.events, from: range.from, to: range.to }),
+    [rows, eventKey, periodKey, sel.events, range.from, range.to],
+  );
+  const shown = useMemo(() => applyFilters(selected, columns, filters, sort, locale), [selected, columns, filters, sort, locale]);
+  const points = useMemo(() => (chart ? chartData(shown, chart, columns, locale) : []), [shown, chart, columns, locale]);
   const sums = useMemo(() => totals(shown, columns), [shown, columns]);
   const options = useMemo(() => {
     const o: Record<string, string[]> = {};
@@ -36,6 +73,9 @@ export function ReportTable({ reportId, columns, rows }: { reportId: string; col
     const q = new URLSearchParams({ format });
     if (active) q.set("f", JSON.stringify(Object.fromEntries(Object.entries(filters).filter(([, v]) => v.trim()))));
     if (sort) q.set("s", `${sort.key}:${sort.dir}`);
+    if (sel.events.length) q.set("ev", JSON.stringify(sel.events));
+    if (range.from) q.set("from", range.from);
+    if (range.to) q.set("to", range.to);
     return `/api/admin/reports/${reportId}?${q}`;
   };
   const cycleSort = (key: string) =>
@@ -52,11 +92,36 @@ export function ReportTable({ reportId, columns, rows }: { reportId: string; col
 
   return (
     <section>
+      {eventKey && (
+        <div className="mb-4">
+          <EventPeriodPicker events={events} value={sel} onChange={setSel} hidePeriod={!periodKey} />
+        </div>
+      )}
+      {chart && (
+        <div className="mb-5 rounded-card border border-line bg-surface p-5">
+          <ChartSwitch
+            id={`report:${reportId}`}
+            data={points}
+            series={chart.series.map((x) => ({ key: x.key, name: x.label }))}
+            total={chart.total ? { key: chart.total.key, name: chart.total.label } : undefined}
+            unit={chart.money ? "RON" : undefined}
+            highlightMax={!chart.chronological && !chart.keepOrder}
+          />
+          <p className="mt-2 text-xs text-muted">{chart.money ? tc("followsFiltersMoney") : tc("followsFilters")}</p>
+        </div>
+      )}
       <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
         <p className="text-sm text-muted" aria-live="polite">
           {t("rows", { shown: shown.length.toLocaleString(locale), total: rows.length.toLocaleString(locale) })}
-          {active && (
-            <button type="button" onClick={() => setFilters({})} className="ml-3 inline-flex items-center gap-1 font-semibold text-accent hover:underline">
+          {(active || sel.events.length > 0 || sel.period.preset !== "all") && (
+            <button
+              type="button"
+              onClick={() => {
+                setFilters({});
+                setSel({ events: [], period: { preset: "all", from: null, to: null } });
+              }}
+              className="ml-3 inline-flex items-center gap-1 font-semibold text-accent hover:underline"
+            >
               <FilterX className="size-4" aria-hidden /> {t("clearFilters")}
             </button>
           )}
