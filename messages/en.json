@@ -1545,5 +1545,29 @@
     },
     "from": "From",
     "to": "To"
+  },
+  "marketSearch": {
+    "searchLabel": "Search the Market",
+    "placeholder": "Search an event, venue, city or ticket type",
+    "count": "{count, plural, one {ticket} other {tickets}}",
+    "city": "City",
+    "when": "When",
+    "kind": {
+      "all": "All",
+      "general": "General",
+      "vip": "VIP"
+    },
+    "results": "{count, plural, =0 {No ticket matches} one {# ticket matches} other {# tickets match}}",
+    "all": "{count, plural, one {# ticket for sale} other {# tickets for sale}}",
+    "clear": "Clear search and filters",
+    "sortBy": "Sort by",
+    "none": "No ticket matches",
+    "noneHelp": "Try another word or fewer filters. New tickets appear here as soon as fans put them up for sale.",
+    "sort": {
+      "price": "Cheapest",
+      "saving": "Biggest saving",
+      "soon": "Soonest"
+    },
+    "kindLabel": "Ticket type"
   }
 }

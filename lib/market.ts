@@ -15,7 +15,7 @@ export type MarketListing = {
   typeName: string;
   typeDescription: string | null;
   vip: boolean;
-  event: { title: string; slug: string; startsAt: string; cover: string | null; venue: string | null; city: string | null };
+  event: { title: string; slug: string; startsAt: string; cover: string | null; venue: string | null; city: string | null; genres: string[] };
 };
 
 type Row = {
@@ -26,7 +26,7 @@ type Row = {
   status: string;
   reserved_until: string | null;
   tickets: { ticket_types: { name: string; description: string | null; wave: number | null } | null } | null;
-  events: { title: string; slug: string; starts_at: string; cover_image_url: string | null; status: string; is_sandbox: boolean; venues: { name: string; city: string } | null } | null;
+  events: { title: string; slug: string; starts_at: string; cover_image_url: string | null; status: string; is_sandbox: boolean; genres: string[] | null; venues: { name: string; city: string } | null } | null;
 };
 
 /** Open listings (reservations that ran out count as open again), cheapest first. */
@@ -44,7 +44,7 @@ async function loadListings({ eventId, limit = 60 }: { eventId?: string; limit?:
   const admin = createServiceClient();
   let q = admin
     .from("resale_listings")
-    .select("id, price_cents, paid_cents, currency, status, reserved_until, tickets(ticket_types(name, description, wave)), events(title, slug, starts_at, cover_image_url, status, is_sandbox, venues(name, city))")
+    .select("id, price_cents, paid_cents, currency, status, reserved_until, tickets(ticket_types(name, description, wave)), events(title, slug, starts_at, cover_image_url, status, is_sandbox, genres, venues(name, city))")
     .in("status", ["active", "reserved"])
     .order("price_cents", { ascending: true })
     .limit(limit);
@@ -71,6 +71,7 @@ async function loadListings({ eventId, limit = 60 }: { eventId?: string; limit?:
           cover: r.events!.cover_image_url,
           venue: r.events!.venues?.name ?? null,
           city: r.events!.venues?.city ?? null,
+          genres: r.events!.genres ?? [],
         },
       };
     });

@@ -1545,5 +1545,29 @@
     },
     "from": "De la",
     "to": "Până la"
+  },
+  "marketSearch": {
+    "searchLabel": "Caută în Market",
+    "placeholder": "Caută un eveniment, locație, oraș sau tip de bilet",
+    "count": "{count, plural, one {bilet} few {bilete} other {de bilete}}",
+    "city": "Oraș",
+    "when": "Când",
+    "results": "{count, plural, =0 {Niciun bilet găsit} one {# bilet găsit} few {# bilete găsite} other {# de bilete găsite}}",
+    "all": "{count, plural, one {# bilet de vânzare} few {# bilete de vânzare} other {# de bilete de vânzare}}",
+    "clear": "Șterge căutarea și filtrele",
+    "sortBy": "Ordonează după",
+    "none": "Niciun bilet găsit",
+    "noneHelp": "Încearcă alt cuvânt sau mai puține filtre. Biletele noi apar aici imediat ce fanii le pun la vânzare.",
+    "kind": {
+      "all": "Toate",
+      "general": "Acces general",
+      "vip": "VIP"
+    },
+    "sort": {
+      "price": "Cel mai ieftin",
+      "saving": "Cea mai mare reducere",
+      "soon": "Cel mai curând"
+    },
+    "kindLabel": "Tip bilet"
   }
 }

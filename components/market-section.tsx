@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Repeat2 } from "lucide-react";
+import { MarketBrowser, type MarketItem } from "@/components/market-browser";
 import { MarketMarquee } from "@/components/market-marquee";
 import { MarketTicket, type MarketTicketView } from "@/components/market-ticket";
 import { formatEventDate, formatMoney } from "@/lib/format";
 import { getMarketListings, type MarketListing } from "@/lib/market";
+import { EUR_TO_RON } from "@/lib/reports/shared";
 
 async function views(listings: MarketListing[], withEvent: boolean): Promise<MarketTicketView[]> {
   const locale = await getLocale();
@@ -90,19 +92,24 @@ export async function HomeMarket() {
   );
 }
 
-/** /market: everything for sale, grouped by event. */
+/** /market: everything for sale, searchable and filterable (search, city, genre, date, VIP, order). */
 export async function FullMarket() {
   const listings = await getMarketListings({ limit: 200 });
   const [t, base, l] = await Promise.all([getTranslations("market"), views(listings, true), labels()]);
-  const items = base.map((v) => ({ ...v, label: t("ticketLabel", { event: v.eventTitle ?? "", type: v.typeName, when: v.when, price: v.price, original: v.original }) }));
-  if (items.length === 0) return <p className="mt-8 text-muted">{t("empty")}</p>;
-  return (
-    <ul className="mt-8 grid gap-4 md:grid-cols-2">
-      {items.map((v) => (
-        <li key={v.id}>
-          <MarketTicket t={v} labels={l} />
-        </li>
-      ))}
-    </ul>
-  );
+  if (base.length === 0) return <p className="mt-8 text-muted">{t("empty")}</p>;
+  const items: MarketItem[] = base.map((v, i) => {
+    const x = listings[i];
+    return {
+      view: { ...v, label: t("ticketLabel", { event: v.eventTitle ?? "", type: v.typeName, when: v.when, price: v.price, original: v.original }) },
+      title: x.event.title,
+      venue: x.event.venue,
+      city: x.event.city,
+      genres: x.event.genres,
+      startsAt: x.event.startsAt,
+      vip: x.vip,
+      priceRon: x.currency === "EUR" ? Math.round(x.priceCents * EUR_TO_RON) : x.priceCents,
+      savePct: v.savePct,
+    };
+  });
+  return <MarketBrowser items={items} labels={l} />;
 }
