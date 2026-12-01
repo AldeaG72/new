@@ -111,4 +111,10 @@ function localDate(isoString: string) {
   return new Date(`${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}:${p.second}Z`);
 }
 
-const csv = (s: string) => (/[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s);
+// Audit 2026-12-01, finding 7: text that starts like a formula (=, +, -, @, tab, CR) would run
+// as one when the CSV is opened in Excel; it gets a leading apostrophe. Plain numbers stay numbers.
+const defuse = (s: string) => (/^[=+\-@\t\r]/.test(s) && !/^[-+]?\d+(\.\d+)?$/.test(s) ? `'${s}` : s);
+const csv = (raw: string) => {
+  const s = defuse(raw);
+  return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};

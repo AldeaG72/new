@@ -5,6 +5,7 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { allow, limits } from "@/lib/redis";
+import { safeNext } from "@/lib/safe-next";
 
 const DEMO_ORGANIZER_EMAIL = "organizer@demo.pulse.test";
 
@@ -55,14 +56,10 @@ export async function demoLogin(formData: FormData) {
     redirect("/login?error=demo_unavailable");
   }
 
-  const safeNext = next.startsWith("/") && !next.startsWith("//") ? next : null;
-  redirect(safeNext ?? (role === "organizer" ? "/organizer" : role === "admin" ? "/admin" : "/"));
+  redirect(safeNext(next) ?? (role === "organizer" ? "/organizer" : role === "admin" ? "/admin" : "/"));
 }
 
-const safePath = (next: FormDataEntryValue | null) => {
-  const s = String(next ?? "");
-  return s.startsWith("/") && !s.startsWith("//") ? s : null;
-};
+const safePath = (next: FormDataEntryValue | null) => safeNext(next);
 const homeFor = (role: string | undefined) => (role === "organizer" ? "/organizer" : role === "admin" ? "/admin" : role === "staff" ? "/scan" : "/");
 
 function loginUrl(params: Record<string, string | null | undefined>) {

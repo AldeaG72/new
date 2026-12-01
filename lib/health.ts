@@ -4,7 +4,7 @@ import { redis } from "@/lib/redis";
 import { stripe, stripeConfigured } from "@/lib/stripe";
 import { createServiceClient } from "@/lib/supabase/server";
 
-export type Check = { name: "database" | "redis" | "stripe" | "ai"; ok: boolean; ms: number; detail: string };
+export type Check = { name: "database" | "redis" | "stripe" | "ai" | "antibot"; ok: boolean; ms: number; detail: string };
 
 async function timed(name: Check["name"], fn: () => Promise<string>): Promise<Check> {
   const t0 = Date.now();
@@ -32,6 +32,11 @@ export async function healthChecks(): Promise<Check[]> {
       if (!stripeConfigured()) throw new Error("not configured");
       const b = await stripe().balance.retrieve();
       return b.livemode ? "LIVE MODE (should never happen)" : "test mode";
+    }),
+    // Audit 2026-12-01, finding 6: with Cloudflare's test keys the queue check always passes.
+    timed("antibot", async () => {
+      if (!process.env.TURNSTILE_SECRET_KEY || !process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) throw new Error("Turnstile test keys: every visitor passes the bot check");
+      return "Turnstile keys configured";
     }),
     timed("ai", async () => {
       if (!aiConfigured()) throw new Error("no API key — template + saved examples in use");

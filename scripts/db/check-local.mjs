@@ -326,3 +326,12 @@ console.log("demo roles after seed:", JSON.stringify(await one(`select u.email, 
   const forged = await as("authenticated", FAN, `insert into public.event_reminders (user_id, event_id, notify_at, source) values ('${FAN}', '${ev}', now(), 'artist') on conflict do nothing returning 1`).then(() => "accepted", () => "refused");
   console.log("artist alerts:", JSON.stringify({ artistSource: ok, unknownSource: bad, fanForgesArtistAlert: forged, bios: (await one(`select count(*) filter (where bio is not null and bio_ro is not null)::int n, count(*)::int total from public.artists where slug is not null`))[0] }));
 }
+
+// ───────── 0015: organizers can edit their texts and logo, not the verified badge or the name ─────────
+{
+  const org = (await one(`select id from public.organizers where owner_id = $1`, [ORG]))[0].id;
+  const verified = await as("authenticated", ORG, `update public.organizers set verified = true where id = '${org}' returning id`).then(() => "accepted", () => "refused");
+  const renamed = await as("authenticated", ORG, `update public.organizers set name = 'Untold' where id = '${org}' returning id`).then(() => "accepted", () => "refused");
+  const bio = await as("authenticated", ORG, `update public.organizers set bio = coalesce(bio, '') where id = '${org}' returning id`).then((r) => `ok (${r.length} row)`, (e) => e.message);
+  console.log("organizer columns:", JSON.stringify({ setVerified: verified, rename: renamed, editBio: bio }));
+}

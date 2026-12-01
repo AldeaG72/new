@@ -550,7 +550,8 @@
       "database": "Baza de date (Supabase Postgres)",
       "redis": "Motorul de lansare (Upstash Redis)",
       "stripe": "Plăți (Stripe, mod test)",
-      "ai": "Creare de eveniment cu AI (Claude)"
+      "ai": "Creare de eveniment cu AI (Claude)",
+      "antibot": "Protecție anti-bot la coadă (Cloudflare Turnstile)"
     }
   },
   "admin": {

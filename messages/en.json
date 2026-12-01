@@ -550,7 +550,8 @@
       "database": "Database (Supabase Postgres)",
       "redis": "Launch engine (Upstash Redis)",
       "stripe": "Payments (Stripe, test mode)",
-      "ai": "AI event creation (Claude)"
+      "ai": "AI event creation (Claude)",
+      "antibot": "Bot check at the queue (Cloudflare Turnstile)"
     }
   },
   "admin": {
